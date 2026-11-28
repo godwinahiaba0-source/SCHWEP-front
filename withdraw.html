@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Withdrawal - SCHWEP</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#eab308">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="sch12.jpg">
+
+  <script>
+    let userInactivityTimer;
+    const USER_INACTIVITY_TIMEOUT = 60 * 60 * 1000;
+
+    function logoutUserSession() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('userToken');
+      localStorage.removeItem('userBankCard');
+      alert('Session expired due to 1 hour of inactivity.');
+      window.location.href = 'login.html';
+    }
+
+    function resetUserInactivityTimer() {
+      clearTimeout(userInactivityTimer);
+      userInactivityTimer = setTimeout(logoutUserSession, USER_INACTIVITY_TIMEOUT);
+    }
+
+    window.onload = resetUserInactivityTimer;
+    document.onmousemove = resetUserInactivityTimer;
+    document.onkeypress = resetUserInactivityTimer;
+    document.onclick = resetUserInactivityTimer;
+    document.onscroll = resetUserInactivityTimer;
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 55%, #0f172a 100%);
+      padding: 12px 16px 32px 16px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.14);
+      overflow-x: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 46px;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .back-btn {
+      color: #facc15;
+      text-decoration: none;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .header-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+    }
+
+    .bound-card {
+      background-color: #ffffff;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+      margin-bottom: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .bound-card:hover {
+      background-color: #fefce8;
+    }
+
+    .bound-label {
+      font-size: 0.9rem;
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .bound-info-group {
+      display: flex;
+      align-items: center;
+    }
+
+    .bound-details {
+      text-align: right;
+    }
+
+    .bound-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #ca8a04;
+      letter-spacing: 0.3px;
+    }
+
+    .bound-address {
+      font-size: 0.82rem;
+      color: #ef4444;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .bound-address.has-card {
+      color: #475569;
+      font-weight: 500;
+    }
+
+    .form-container {
+      background-color: #ffffff;
+      border-radius: 14px;
+      padding: 18px 16px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+      margin-bottom: 24px;
+    }
+
+    .balance-row {
+      display: flex;
+      align-items: center;
+      padding-bottom: 14px;
+    }
+
+    .balance-label {
+      font-size: 0.9rem;
+      color: #334155;
+      width: 130px;
+      font-weight: 600;
+    }
+
+    .balance-value {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      padding: 14px 0;
+    }
+
+    .form-label {
+      font-size: 0.9rem;
+      color: #334155;
+      width: 130px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .form-input-wrapper {
+      flex: 1;
+    }
+
+    .form-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #0f172a;
+      background: transparent;
+      padding: 4px 0;
+      border-bottom: 1.5px solid transparent;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-input:focus {
+      border-bottom-color: #eab308;
+    }
+
+    .form-input::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .form-input:disabled {
+      cursor: not-allowed;
+      color: #94a3b8;
+    }
+
+    .conversion-row {
+      padding: 2px 0 12px 0;
+    }
+
+    .conversion-text {
+      font-size: 0.85rem;
+      color: #ca8a04;
+      font-weight: 700;
+    }
+
+    .fee-row {
+      display: flex;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid #f1f5f9;
+      margin-top: 4px;
+    }
+
+    .fee-label {
+      font-size: 0.9rem;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .fee-value {
+      font-size: 0.9rem;
+      color: #0f172a;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      height: 46px;
+      background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+      color: #0f172a;
+      border: none;
+      border-radius: 23px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(234, 179, 8, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-submit:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-submit:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="header">
+      <a href="me.html" class="back-btn">❮</a>
+      <span class="header-title">SCHWEP Withdrawal</span>
+      <div style="width: 16px;"></div>
+    </div>
+
+    <div class="bound-card" onclick="redirectToBind()">
+      <span class="bound-label">Withdrawal method</span>
+      <div class="bound-info-group">
+        <div class="bound-details">
+          <div class="bound-title" id="display-method" style="display: none;"></div>
+          <div class="bound-address" id="display-address">Please bind card</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-container">
+      <div class="balance-row">
+        <span class="balance-label">Balance</span>
+        <span class="balance-value" id="display-balance">0.00</span>
+      </div>
+
+      <div class="form-row">
+        <span class="form-label">Withdrawal<br>amount</span>
+        <div class="form-input-wrapper">
+          <input type="number" id="withdraw-amount" class="form-input" placeholder="Min. withdrawal 20.00 GHS" oninput="updateCalculations()">
+        </div>
+      </div>
+
+      <div class="conversion-row">
+        <span class="conversion-text" id="conversion-display">≈0.00</span>
+      </div>
+
+      <div class="form-row">
+        <span class="form-label">Fund<br>password</span>
+        <div class="form-input-wrapper">
+          <input type="password" id="fund-password" class="form-input" maxlength="6" inputmode="numeric" placeholder="Please input fund password">
+        </div>
+      </div>
+
+      <div class="fee-row">
+        <span class="fee-label">Handling fee:</span>
+        <span class="fee-value" id="fee-display">0.00</span>
+      </div>
+    </div>
+
+    <button class="btn-submit" id="submit-btn" onclick="handleWithdrawal()">Submit</button>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="toast.js"></script>
+  <script>
+    let activeCard = null;
+
+    function resolveBaseUrl() {
+      if (typeof API_BASE_URL !== 'undefined' && API_BASE_URL) {
+        return API_BASE_URL;
+      }
+      const hostname = window.location.hostname;
+      if (hostname === 'localhost' || hostname === '127.0.0.1') {
+        return 'http://localhost:8080';
+      }
+      return '[https://schwep-back-production.up.railway.app](https://schwep-back-production.up.railway.app)';
+    }
+
+    function redirectToBind() {
+      window.location.href = 'bankcard.html';
+    }
+
+    function getStoredCard() {
+      const specificKeys = [
+        'userBankCard', 'bankCard', 'bank_card', 'schwep_bound_bank',
+        'user_bank_card', 'bank_details', 'bound_card', 'saved_bank_card',
+        'cardInfo', 'bank', 'cards', 'wallet'
+      ];
+
+      for (const key of specificKeys) {
+        try {
+          const item = localStorage.getItem(key);
+          if (item) {
+            const parsed = JSON.parse(item);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed[parsed.length - 1];
+            }
+            if (parsed && typeof parsed === 'object') {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadUserData();
+    });
+
+    async function loadUserData() {
+      const savedCard = getStoredCard();
+      if (savedCard) {
+        activeCard = savedCard;
+        renderCardInfo(savedCard);
+      }
+
+      const token = localStorage.getItem('token') || localStorage.getItem('userToken');
+      let baseUrl = resolveBaseUrl();
+      if (!baseUrl.startsWith('http')) {
+        baseUrl = 'https://' + baseUrl;
+      }
+
+      if (token) {
+        try {
+          const res = await fetch(`${baseUrl}/api/user/profile`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const payload = data.user || data.data || data.profile || data;
+            const balance = payload.balance !== undefined ? payload.balance : (data.balance !== undefined ? data.balance : 0);
+            document.getElementById('display-balance').textContent = parseFloat(balance).toFixed(2);
+          }
+        } catch (e) {
+          console.error('Failed to load profile:', e);
+        }
+
+        try {
+          const statusRes = await fetch(`${baseUrl}/api/withdraw/history`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (statusRes.ok) {
+            const histData = await statusRes.json();
+            const records = histData.data || histData.history || histData.withdrawals || histData || [];
+
+            const hasPending = Array.isArray(records) && records.some(r => {
+              const s = String(r.status || '').toLowerCase();
+              return s === 'pending' || s === 'processing' || s === 'requested' || s === 'under_review';
+            });
+
+            if (hasPending) {
+              lockFormWithWarning("You have a pending withdrawal request.");
+            }
+          }
+        } catch (e) {
+          console.error('Failed to check withdrawal history:', e);
+        }
+
+        if (!activeCard) {
+          try {
+            const res = await fetch(`${baseUrl}/api/user/bank-card`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+              const data = await res.json();
+              const cardData = data.bankCard || data.userCard || data.bank || data.card || data.data;
+              if (cardData) {
+                activeCard = cardData;
+                localStorage.setItem('userBankCard', JSON.stringify(cardData));
+                renderCardInfo(cardData);
+              }
+            }
+          } catch (e) {}
+        }
+      }
+    }
+
+    function lockFormWithWarning(message) {
+      const submitBtn = document.getElementById('submit-btn');
+      const amountInput = document.getElementById('withdraw-amount');
+      const passwordInput = document.getElementById('fund-password');
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Pending Withdrawal Exists';
+      }
+      if (amountInput) amountInput.disabled = true;
+      if (passwordInput) passwordInput.disabled = true;
+
+      notifyUser(message, "warning");
+    }
+
+    function renderCardInfo(card) {
+      if (!card) return;
+
+      const methodElem = document.getElementById('display-method');
+      const addressElem = document.getElementById('display-address');
+
+      const rawChannel = String(
+        card.channel || card.bankName || card.bank_name || card.bank || card.network || card.method || card.type || ''
+      ).toUpperCase();
+
+      const account = String(
+        card.account_number || card.accountNumber || card.account || card.bankCardNumber || card.phone || card.mobile || card.address || card.walletAddress || ''
+      ).trim();
+
+      if (account && account !== 'undefined' && account !== 'null' && account !== '') {
+        let networkDisplay = "MTN";
+
+        if (rawChannel.includes("USDT") || card.isUsdt) {
+          networkDisplay = "USDT-TRC20";
+        } else if (rawChannel.includes("TELECEL") || rawChannel.includes("VODAFONE")) {
+          networkDisplay = "TELECEL";
+        } else if (rawChannel.includes("AT") || rawChannel.includes("AIRTEL")) {
+          networkDisplay = "AT";
+        } else if (rawChannel.includes("MTN")) {
+          networkDisplay = "MTN";
+        } else if (rawChannel) {
+          networkDisplay = rawChannel;
+        }
+
+        methodElem.style.display = 'block';
+        methodElem.textContent = networkDisplay;
+
+        addressElem.textContent = maskAccount(account);
+        addressElem.classList.add('has-card');
+      } else {
+        methodElem.style.display = 'none';
+        addressElem.textContent = "Please bind card";
+        addressElem.classList.remove('has-card');
+      }
+      updateCalculations();
+    }
+
+    function maskAccount(acc) {
+      if (!acc) return '';
+      const str = String(acc).trim();
+      if (str.length < 8) return str;
+      return str.substring(0, 4) + '****' + str.substring(str.length - 4);
+    }
+
+    function updateCalculations() {
+      const grossAmount = parseFloat(document.getElementById('withdraw-amount').value) || 0;
+      const rawChannel = activeCard ? String(activeCard.channel || activeCard.bankName || activeCard.bank_name || activeCard.bank || activeCard.network || activeCard.method || 'MTN').toUpperCase() : 'MTN';
+
+      const fee = grossAmount * 0.05;
+      document.getElementById('fee-display').textContent = fee > 0 ? fee.toFixed(2) : '0.00';
+
+      const displayElem = document.getElementById('conversion-display');
+      if (rawChannel.includes("USDT")) {
+        const dollars = (grossAmount / 12.5).toFixed(2);
+        displayElem.textContent = `≈${dollars} USDT`;
+      } else {
+        let networkName = "MTN";
+        if (rawChannel.includes("TELECEL") || rawChannel.includes("VODAFONE")) networkName = "TELECEL";
+        if (rawChannel.includes("AT")) networkName = "AT";
+
+        displayElem.textContent = `≈${grossAmount.toFixed(2)} ${networkName}`;
+      }
+    }
+
+    function notifyUser(msg, type = 'info') {
+      if (typeof showToast === 'function') {
+        showToast(msg, type);
+      } else {
+        alert(msg);
+      }
+    }
+
+    async function handleWithdrawal() {
+      const submitBtn = document.getElementById('submit-btn');
+      if (submitBtn.disabled) return;
+
+      const account = activeCard ? (activeCard.account_number || activeCard.accountNumber || activeCard.account || activeCard.bankCardNumber || activeCard.phone || activeCard.address) : null;
+
+      if (!activeCard || !account) {
+        notifyUser("Please bind a withdrawal card first.", "warning");
+        setTimeout(() => {
+          window.location.href = 'bankcard.html';
+        }, 1200);
+        return;
+      }
+
+      const amount = parseFloat(document.getElementById('withdraw-amount').value) || 0;
+      const password = document.getElementById('fund-password').value.trim();
+
+      if (!amount || amount < 20) {
+        notifyUser("Minimum withdrawal amount is 20.00 GHS.", "warning");
+        return;
+      }
+
+      const pinRegex = /^\d{4,6}$/;
+      if (!password) {
+        notifyUser("Please enter your fund password.", "warning");
+        return;
+      }
+      if (!pinRegex.test(password)) {
+        notifyUser("Fund password must be 4 to 6 numeric digits.", "warning");
+        return;
+      }
+
+      const currentBalance = parseFloat(document.getElementById('display-balance').textContent) || 0;
+      if (amount > currentBalance) {
+        notifyUser("Insufficient balance for this withdrawal.", "error");
+        return;
+      }
+
+      const fee = amount * 0.05;
+      const netToReceive = amount - fee;
+      const method = activeCard.channel || activeCard.bankName || activeCard.bank_name || activeCard.bank || activeCard.network || activeCard.method || 'MTN';
+
+      const payload = {
+        amount: amount,
+        handlingFee: fee,
+        netAmountToReceive: netToReceive,
+        method: method,
+        accountDetails: account,
+        accountNumber: account,
+        fundPassword: password,
+        password: password
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+
+      const token = localStorage.getItem('token') || localStorage.getItem('userToken');
+      const baseUrl = resolveBaseUrl();
+
+      const endpoints = [
+        `${baseUrl}/api/user/withdraw`
+      ];
+
+      let success = false;
+      let responseData = null;
+
+      for (const endpoint of endpoints) {
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': token ? `Bearer ${token}` : ''
+            },
+            body: JSON.stringify(payload)
+          });
+
+          if (response.status !== 404) {
+            try {
+              responseData = await response.json();
+            } catch (err) {
+              responseData = {};
+            }
+
+            if (response.ok && (responseData.success || responseData.status === 'success' || responseData.status === 200)) {
+              success = true;
+              break;
+            } else if (responseData.message) {
+              notifyUser(responseData.message, "error");
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Submit';
+              return;
+            }
+          }
+        } catch (err) {
+          console.error(`Failed request to ${endpoint}:`, err);
+        }
+      }
+
+      if (success) {
+        notifyUser(responseData?.message || "Withdrawal submitted successfully!", "success");
+        setTimeout(() => {
+          window.location.href = 'wrec.html';
+        }, 1200);
+      } else {
+        if (responseData && responseData.message) {
+          notifyUser(responseData.message, "error");
+        } else {
+          notifyUser("Withdrawal request failed. Please try again.", "error");
+        }
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit';
+      }
+    }
+  </script>
+</body>
+</html>

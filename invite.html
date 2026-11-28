@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Partner Hub - SCHWEP</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#eab308">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="sch12.jpg">
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => console.log('Service Worker registered!'))
+          .catch(err => console.log('Service Worker registration failed', err));
+      });
+    }
+  </script>
+
+  <!-- QRCode.js Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --schwep-gold: #eab308;
+      --schwep-gold-bright: #facc15;
+      --schwep-gold-dark: #a16207;
+      --schwep-gold-soft: #fefce8;
+      --schwep-gold-border: #fde047;
+      --schwep-dark: #0f172a;
+      --schwep-navy: #1e293b;
+      --schwep-slate: #334155;
+      --schwep-muted: #64748b;
+      --schwep-surface: #ffffff;
+      --schwep-bg: #f1f5f9;
+      --schwep-border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--schwep-bg);
+      color: var(--schwep-dark);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: hidden;
+      padding-bottom: 82px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: #f8fafc;
+      position: relative;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.06);
+    }
+
+    /* TOP BANNER BAR */
+    .partner-topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--schwep-gold);
+    }
+
+    .partner-user {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--schwep-gold-bright);
+      background-color: var(--schwep-navy);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .partner-titles {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .partner-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+    }
+
+    .partner-sub {
+      font-size: 0.7rem;
+      color: var(--schwep-gold-bright);
+      font-weight: 500;
+    }
+
+    .team-link-btn {
+      background: var(--schwep-gold-bright);
+      color: var(--schwep-dark);
+      border: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease;
+    }
+
+    .team-link-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* MAIN CONTENT */
+    .content-box {
+      padding: 12px 14px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* DATE RANGE FILTER */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--schwep-surface);
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--schwep-border);
+    }
+
+    .date-input {
+      flex: 1;
+      padding: 6px 4px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--schwep-dark);
+      background: #f8fafc;
+      text-align: center;
+      outline: none;
+    }
+
+    .date-input:focus {
+      border-color: var(--schwep-gold);
+      background: #ffffff;
+    }
+
+    .date-sep {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--schwep-muted);
+    }
+
+    .filter-btn {
+      background: var(--schwep-dark);
+      color: var(--schwep-gold-bright);
+      border: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* 3-COLUMN SUMMARY STRIP + SECONDARY COUNTS */
+    .summary-card {
+      background: var(--schwep-surface);
+      border-radius: 14px;
+      border: 1px solid var(--schwep-border);
+      padding: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .card-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .card-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--schwep-slate);
+    }
+
+    .card-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: var(--schwep-gold-soft);
+      color: var(--schwep-gold-dark);
+      border: 1px solid var(--schwep-gold-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .triple-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .triple-box {
+      background: var(--schwep-gold-soft);
+      border: 1px solid var(--schwep-gold-border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .triple-box.dark-tone {
+      background: #f8fafc;
+      border-color: var(--schwep-border);
+    }
+
+    .metric-caption {
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--schwep-muted);
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+
+    .metric-num {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--schwep-dark);
+    }
+
+    .sub-counts-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--schwep-border);
+      padding-top: 10px;
+      text-align: center;
+    }
+
+    .sub-count-item {
+      border-right: 1px solid var(--schwep-border);
+      padding: 0 4px;
+    }
+
+    .sub-count-item:last-child {
+      border-right: none;
+    }
+
+    .sub-count-val {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--schwep-gold-dark);
+    }
+
+    /* TIER MATRIX & REBATE RATES */
+    .tiers-card {
+      background: var(--schwep-surface);
+      border-radius: 14px;
+      border: 1px solid var(--schwep-border);
+      padding: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .tier-selector-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .level-tab {
+      background: #f8fafc;
+      border: 1px solid var(--schwep-border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .level-tab .tier-name {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--schwep-slate);
+    }
+
+    .level-tab .tier-rebate {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--schwep-gold-dark);
+      margin-top: 2px;
+    }
+
+    .level-tab.active {
+      background: var(--schwep-dark);
+      border-color: var(--schwep-dark);
+    }
+
+    .level-tab.active .tier-name {
+      color: #ffffff;
+    }
+
+    .level-tab.active .tier-rebate {
+      color: var(--schwep-gold-bright);
+    }
+
+    .selected-tier-detail {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .detail-cell {
+      background: #f8fafc;
+      border: 1px solid var(--schwep-border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .detail-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--schwep-muted);
+      margin-bottom: 3px;
+    }
+
+    .detail-value {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--schwep-dark);
+    }
+
+    /* INVITE LINK & QR CARD */
+    .share-card {
+      background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+
+    .share-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .share-copy-block {
+      flex: 1;
+    }
+
+    .share-heading {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--schwep-gold-bright);
+      margin-bottom: 4px;
+    }
+
+    .share-desc {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .code-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px dashed rgba(250, 204, 21, 0.5);
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+
+    .ref-code-display {
+      font-size: 0.72rem;
+      color: #e2e8f0;
+    }
+
+    .ref-code-display span {
+      font-weight: 800;
+      color: var(--schwep-gold-bright);
+      font-size: 0.86rem;
+      letter-spacing: 0.6px;
+    }
+
+    .copy-code-btn {
+      background: rgba(250, 204, 21, 0.18);
+      color: var(--schwep-gold-bright);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qr-box-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .qr-container {
+      background: #ffffff;
+      padding: 6px;
+      border-radius: 10px;
+      min-width: 96px;
+      min-height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .save-qr-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .link-wrapper {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .invite-input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      font-size: 0.72rem;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.65);
+      outline: none;
+    }
+
+    .copy-btn {
+      background: var(--schwep-gold-bright);
+      color: var(--schwep-dark);
+      border: none;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.74rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* UNIFORM BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: var(--schwep-surface);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 0 6px 0;
+      border-top: 1px solid var(--schwep-border);
+      z-index: 1000;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: var(--schwep-muted);
+      font-size: 11px;
+      font-weight: 500;
+      flex: 1;
+    }
+
+    .nav-item i {
+      font-size: 18px;
+      margin-bottom: 3px;
+    }
+
+    .nav-item.active {
+      color: var(--schwep-gold-dark);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- TOP PARTNER HEADER -->
+    <div class="partner-topbar">
+      <div class="partner-user">
+        <div class="avatar">
+          <img id="userAvatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" alt="SCHWEP Partner">
+        </div>
+        <div class="partner-titles">
+          <span class="partner-title">SCHWEP Partner</span>
+          <span class="partner-sub">Team & Referral Center</span>
+        </div>
+      </div>
+      <button class="team-link-btn" onclick="window.location.href='team-members.html'">
+        <i class="fa-solid fa-users"></i> My Team
+      </button>
+    </div>
+
+    <div class="content-box">
+      <!-- DATE RANGE FILTER -->
+      <div class="filter-bar">
+        <input type="date" class="date-input" id="startDate">
+        <span class="date-sep">-</span>
+        <input type="date" class="date-input" id="endDate">
+        <button class="filter-btn" onclick="fetchTeamMetrics()">
+          <i class="fa-solid fa-filter"></i> Apply
+        </button>
+      </div>
+
+      <!-- SUMMARY METRICS -->
+      <div class="summary-card">
+        <div class="card-label-row">
+          <span class="card-label">Team Summary</span>
+          <span class="card-pill">GHS Totals</span>
+        </div>
+
+        <div class="triple-metrics">
+          <div class="triple-box">
+            <div class="metric-caption">Team Recharge</div>
+            <div class="metric-num" id="teamRecharge">0.00</div>
+          </div>
+          <div class="triple-box dark-tone">
+            <div class="metric-caption">Team Withdraw</div>
+            <div class="metric-num" id="teamWithdraw">0.00</div>
+          </div>
+          <div class="triple-box dark-tone">
+            <div class="metric-caption">Team Size</div>
+            <div class="metric-num" id="teamSize">0</div>
+          </div>
+        </div>
+
+        <div class="sub-counts-strip">
+          <div class="sub-count-item">
+            <div class="metric-caption">New Members</div>
+            <div class="sub-count-val" id="newTeamCount">0</div>
+          </div>
+          <div class="sub-count-item">
+            <div class="metric-caption">First Charge</div>
+            <div class="sub-count-val" id="firstChargeCount">0</div>
+          </div>
+          <div class="sub-count-item">
+            <div class="metric-caption">First Push</div>
+            <div class="sub-count-val" id="firstPushCount">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIER BREAKDOWN & REBATE RATES -->
+      <div class="tiers-card">
+        <div class="card-label-row">
+          <span class="card-label">Tier Breakdown & Rebates</span>
+          <span class="card-pill">10% · 3% · 1%</span>
+        </div>
+
+        <div class="tier-selector-row">
+          <div class="level-tab active" onclick="switchLevel(1, this)">
+            <span class="tier-name">Level 1</span>
+            <span class="tier-rebate">10% Rebate</span>
+          </div>
+          <div class="level-tab" onclick="switchLevel(2, this)">
+            <span class="tier-name">Level 2</span>
+            <span class="tier-rebate">3% Rebate</span>
+          </div>
+          <div class="level-tab" onclick="switchLevel(3, this)">
+            <span class="tier-name">Level 3</span>
+            <span class="tier-rebate">1% Rebate</span>
+          </div>
+        </div>
+
+        <div class="selected-tier-detail">
+          <div class="detail-cell">
+            <div class="detail-label">Recharge Amount (GHS)</div>
+            <div class="detail-value" id="rechargeAmount">0.00</div>
+          </div>
+          <div class="detail-cell">
+            <div class="detail-label">Recharge Count</div>
+            <div class="detail-value" id="rechargeNumber">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INVITE CODE, LINK & QR -->
+      <div class="share-card">
+        <div class="share-top">
+          <div class="share-copy-block">
+            <div class="share-heading">Invite Friends to SCHWEP</div>
+            <div class="share-desc">Share your code or link to earn referral rebates across 3 team levels.</div>
+            <div class="code-badge-row">
+              <div class="ref-code-display">Code: <span id="displayRefCode">------</span></div>
+              <button class="copy-code-btn" onclick="copyCode()">Copy</button>
+            </div>
+          </div>
+
+          <div class="qr-box-side">
+            <div class="qr-container" id="qrcode"></div>
+            <button class="save-qr-btn" onclick="saveQRCode()">
+              <i class="fa-solid fa-download"></i> Save QR
+            </button>
+          </div>
+        </div>
+
+        <div class="link-wrapper">
+          <input type="text" id="referralLink" class="invite-input" value="Generating link..." readonly />
+          <button class="copy-btn" onclick="copyLink()">Copy Link</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <div class="bottom-nav">
+      <a href="home.html" class="nav-item">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </a>
+      <a href="invite.html" class="nav-item active">
+        <i class="fa-solid fa-user-group"></i>
+        <span>Team</span>
+      </a>
+      <a href="device.html" class="nav-item">
+        <i class="fa-solid fa-headset"></i>
+        <span>Device</span>
+      </a>
+      <a href="profit.html" class="nav-item">
+        <i class="fa-solid fa-chart-column"></i>
+        <span>Profit</span>
+      </a>
+      <a href="me.html" class="nav-item">
+        <i class="fa-solid fa-user"></i>
+        <span>My</span>
+      </a>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="auth-guard.js"></script>
+  <script src="toast.js"></script>
+
+  <script>
+    let teamDataCache = null;
+    let currentSelectedLevel = 1;
+
+    function formatDateToYYYYMMDD(dateObj) {
+      const year = dateObj.getFullYear();
+      const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const day = String(dateObj.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function setupDefaultDateRange(userRegDate) {
+      const today = new Date();
+      document.getElementById('endDate').value = formatDateToYYYYMMDD(today);
+
+      if (userRegDate) {
+        const regDate = new Date(userRegDate);
+        if (!isNaN(regDate.getTime())) {
+          document.getElementById('startDate').value = formatDateToYYYYMMDD(regDate);
+          return;
+        }
+      }
+
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(today.getDate() - 30);
+      document.getElementById('startDate').value = formatDateToYYYYMMDD(thirtyDaysAgo);
+    }
+
+    async function loadUserProfileAndTeam() {
+      let refCode = localStorage.getItem('referral_code') || localStorage.getItem('referralCode');
+      const token = localStorage.getItem('token') || localStorage.getItem('userToken');
+      const baseUrl = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : 'https://schwep-back-production.up.railway.app';
+
+      if (refCode) {
+        renderQRCodeAndLink(refCode);
+      }
+
+      if (token) {
+        Promise.all([
+          fetch(`${baseUrl}/api/user/profile`, {
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            }
+          }).then(res => res.ok ? res.json() : null).catch(() => null),
+
+          fetch(`${baseUrl}/api/team/report?startDate=${encodeURIComponent(document.getElementById('startDate').value)}&endDate=${encodeURIComponent(document.getElementById('endDate').value)}`, {
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            }
+          }).then(res => res.ok ? res.json() : null).catch(() => null)
+        ]).then(([profileRes, teamRes]) => {
+          if (profileRes) {
+            const user = profileRes.data || profileRes.user || profileRes;
+            refCode = user.referral_code || user.referralCode || user.code;
+            if (refCode) {
+              localStorage.setItem('referral_code', refCode);
+              renderQRCodeAndLink(refCode);
+            }
+          }
+
+          if (teamRes && teamRes.success !== false) {
+            teamDataCache = teamRes;
+            populateMetrics(teamRes);
+          }
+        });
+      }
+    }
+
+    async function fetchTeamMetrics() {
+      const token = localStorage.getItem('token') || localStorage.getItem('userToken');
+      const startDateVal = document.getElementById('startDate').value;
+      const endDateVal = document.getElementById('endDate').value;
+      const baseUrl = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : 'https://schwep-back-production.up.railway.app';
+
+      if (!startDateVal || !endDateVal) return;
+
+      try {
+        const endpointUrl = `${baseUrl}/api/team/report?startDate=${encodeURIComponent(startDateVal)}&endDate=${encodeURIComponent(endDateVal)}`;
+
+        const response = await fetch(endpointUrl, {
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': token ? `Bearer ${token}` : ''
+          }
+        });
+
+        if (response.status === 401 || response.status === 403) {
+          localStorage.removeItem('token');
+          localStorage.removeItem('userToken');
+          window.location.href = 'login.html';
+          return;
+        }
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data) {
+            teamDataCache = data;
+            populateMetrics(data);
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn("Team report API endpoint not reachable yet, using empty metrics view.", err);
+      }
+
+      populateMetrics({
+        teamRecharge: 0, firstChargeCount: 0, teamSize: 0,
+        teamWithdraw: 0, firstPushCount: 0, newTeamCount: 0,
+        levels: { 1: {rechargeAmount: 0, rechargeNumber: 0}, 2: {rechargeAmount: 0, rechargeNumber: 0}, 3: {rechargeAmount: 0, rechargeNumber: 0} }
+      });
+    }
+
+    function populateMetrics(data) {
+      document.getElementById('teamRecharge').innerText = parseFloat(data.teamRecharge || data.team_recharge || 0).toFixed(2);
+      document.getElementById('firstChargeCount').innerText = parseInt(data.firstChargeCount || data.first_charge_count || 0, 10);
+      document.getElementById('teamSize').innerText = parseInt(data.teamSize || data.team_size || 0, 10);
+      document.getElementById('teamWithdraw').innerText = parseFloat(data.teamWithdraw || data.team_withdraw || 0).toFixed(2);
+      document.getElementById('firstPushCount').innerText = parseInt(data.firstPushCount || data.first_push_count || 0, 10);
+      document.getElementById('newTeamCount').innerText = parseInt(data.newTeamCount || data.new_team_count || 0, 10);
+
+      renderLevelDetails(currentSelectedLevel);
+    }
+
+    function renderLevelDetails(level) {
+      if (!teamDataCache || !teamDataCache.levels || !teamDataCache.levels[level]) {
+        document.getElementById('rechargeAmount').innerText = '0.00';
+        document.getElementById('rechargeNumber').innerText = '0';
+        return;
+      }
+
+      const lvlData = teamDataCache.levels[level];
+      document.getElementById('rechargeAmount').innerText = parseFloat(lvlData.rechargeAmount || lvlData.recharge_amount || 0).toFixed(2);
+      document.getElementById('rechargeNumber').innerText = lvlData.rechargeNumber || lvlData.recharge_number || 0;
+    }
+
+    function switchLevel(level, element) {
+      currentSelectedLevel = level;
+      document.querySelectorAll('.level-tab').forEach(tab => tab.classList.remove('active'));
+      element.classList.add('active');
+      renderLevelDetails(level);
+    }
+
+    function copyCode() {
+      navigator.clipboard.writeText(document.getElementById("displayRefCode").innerText)
+        .then(() => { if (typeof showToast === 'function') showToast('Partner code copied!', 'success'); });
+    }
+
+    function copyLink() {
+      navigator.clipboard.writeText(document.getElementById("referralLink").value)
+        .then(() => { if (typeof showToast === 'function') showToast('Invitation link copied!', 'success'); });
+    }
+
+    function saveQRCode() {
+      const qrCanvas = document.querySelector("#qrcode canvas");
+      if (!qrCanvas) return;
+      const downloadLink = document.createElement("a");
+      downloadLink.href = qrCanvas.toDataURL("image/png");
+      downloadLink.download = "schwep_partner_qr.png";
+      downloadLink.click();
+      if (typeof showToast === 'function') showToast('QR Code saved!', 'success');
+    }
+
+    function renderQRCodeAndLink(code) {
+      document.getElementById('displayRefCode').innerText = code;
+      const baseDomain = window.location.origin + window.location.pathname.replace('invite.html', 'auth.html');
+      const fullReferralUrl = `${baseDomain}?ref=${code}`;
+
+      document.getElementById('referralLink').value = fullReferralUrl;
+
+      const qrElem = document.getElementById("qrcode");
+      if (qrElem) {
+        qrElem.innerHTML = "";
+        new QRCode(qrElem, {
+          text: fullReferralUrl,
+          width: 84,
+          height: 84,
+          colorDark: "#0f172a",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      }
+    }
+
+    window.addEventListener('pageshow', () => {
+      try {
+        const userData = JSON.parse(localStorage.getItem('userData'));
+        if (userData && (userData.createdAt || userData.registeredAt || userData.created_at)) {
+          setupDefaultDateRange(userData.createdAt || userData.registeredAt || userData.created_at);
+        } else {
+          setupDefaultDateRange(null);
+        }
+      } catch(e) {
+        setupDefaultDateRange(null);
+      }
+
+      loadUserProfileAndTeam();
+    });
+  </script>
+</body>
+</html>

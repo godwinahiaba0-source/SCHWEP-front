@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App Platform - Welcome</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#eab308">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="sch11.jpg">
+
+  <style>
+    :root {
+      --primary-color: #eab308;      /* Schweppes Gold */
+      --primary-hover: #ca8a04;      /* Deeper Gold on hover */
+      --primary-tint: #fefce8;       /* Soft Gold tint for secondary hover */
+      --primary-text: #1a202c;       /* High-contrast dark text on gold */
+      --secondary-accent: #1e293b;   /* Deep Slate Charcoal for secondary actions */
+      --bg-input: #f8fafc;
+      --border-input: #e2e8f0;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --control-height: 48px;
+      --control-radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #ffffff;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    .screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+      background-color: #ffffff;
+    }
+
+    .hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #welcome-screen {
+      position: relative;
+    }
+
+    .bg-image {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+
+    .circle-countdown {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 2;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.7);
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    #auth-screen {
+      z-index: 3;
+    }
+
+    .auth-container {
+      width: 100%;
+      max-width: 360px;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .logo-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .logo-img {
+      width: 82px;
+      height: 82px;
+      border-radius: 18px;
+      object-fit: cover;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+      margin-bottom: 10px;
+    }
+
+    .logo-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .auth-form {
+      width: 100%;
+      display: none;
+    }
+
+    .auth-form.active {
+      display: block;
+    }
+
+    /* Uniform Input Fields */
+    .input-field {
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-input);
+      border: 1.5px solid var(--border-input);
+      border-radius: var(--control-radius);
+      padding: 0 14px;
+      height: var(--control-height);
+      margin-bottom: 14px;
+      position: relative;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .input-field:focus-within {
+      border-color: var(--primary-color);
+      background-color: #ffffff;
+    }
+
+    .input-icon {
+      width: 20px;
+      height: 20px;
+      color: #94a3b8;
+      margin-right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .input-icon svg {
+      width: 100%;
+      height: 100%;
+      fill: currentColor;
+    }
+
+    .input-field input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .input-field input::placeholder {
+      color: #94a3b8;
+    }
+
+    .eye-btn {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      transition: color 0.2s;
+    }
+
+    .eye-btn:hover {
+      color: var(--text-main);
+    }
+
+    .eye-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .captcha-badge {
+      background: var(--primary-tint);
+      color: #854d0e;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px dashed #eab308;
+      cursor: pointer;
+      user-select: none;
+      margin-left: 8px;
+      flex-shrink: 0;
+      transition: background-color 0.2s;
+    }
+
+    .captcha-badge:hover {
+      background: #fef08a;
+    }
+
+    .remember-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .remember-option input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary-color);
+      cursor: pointer;
+    }
+
+    /* Uniform Button System */
+    .btn {
+      width: 100%;
+      height: var(--control-height);
+      border-radius: var(--control-radius);
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .main-btn {
+      background-color: var(--primary-color);
+      color: var(--primary-text);
+      border: 1.5px solid var(--primary-color);
+      box-shadow: 0 2px 6px rgba(234, 179, 8, 0.25);
+    }
+
+    .main-btn:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .main-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .secondary-btn,
+    .download-app-btn {
+      background-color: #ffffff;
+      color: var(--secondary-accent);
+      border: 1.5px solid var(--border-input);
+    }
+
+    .secondary-btn:hover,
+    .download-app-btn:hover {
+      background-color: var(--primary-tint);
+      border-color: var(--primary-color);
+      color: var(--primary-text);
+    }
+
+    .login-footer-link {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .login-footer-link span {
+      color: #ca8a04;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .login-footer-link span:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- WELCOME / COUNTDOWN SCREEN -->
+  <div id="welcome-screen" class="screen">
+    <img src="sch11.jpg" alt="Welcome Background" class="bg-image" />
+    <div class="circle-countdown" id="timer">5</div>
+  </div>
+
+  <!-- LOGIN / SIGNUP SCREEN -->
+  <div id="auth-screen" class="screen hidden">
+    <div class="auth-container">
+      <div class="logo-box">
+        <img src="sch12.jpg" alt="Logo" class="logo-img" />
+        <span class="logo-title">SCHWEP</span>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" class="auth-form active" onsubmit="handleLogin(event)">
+        <div class="input-field">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
+          </span>
+          <input type="tel" id="login-phone" placeholder="Please enter your phone number" pattern="[0-9]{9,10}" maxlength="10" required />
+        </div>
+
+        <div class="input-field">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+          </span>
+          <input type="password" id="login-password" placeholder="Please enter the login password" required />
+          <button type="button" class="eye-btn" onclick="togglePasswordVisibility('login-password', this)">
+            <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+          </button>
+        </div>
+
+        <label class="remember-option">
+          <input type="checkbox" id="remember-me" checked />
+          Remember username/password
+        </label>
+
+        <button type="submit" id="login-submit-btn" class="btn main-btn">Log In</button>
+        <button type="button" class="btn secondary-btn" onclick="showForm('signup')">Register now</button>
+      </form>
+
+      <!-- SIGNUP FORM -->
+      <form id="signup-form" class="auth-form" onsubmit="handleSignup(event)">
+        <div class="input-field">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
+          </span>
+          <input type="tel" id="signup-phone" placeholder="Please enter your phone number" pattern="[0-9]{9,10}" maxlength="10" required />
+        </div>
+
+        <div class="input-field">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+          </span>
+          <input type="password" id="signup-password" placeholder="Please enter the login password" required />
+          <button type="button" class="eye-btn" onclick="togglePasswordVisibility('signup-password', this)">
+            <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+          </button>
+        </div>
+
+        <div class="input-field">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+          </span>
+          <input type="password" id="confirm-password" placeholder="Please confirm your password" required />
+          <button type="button" class="eye-btn" onclick="togglePasswordVisibility('confirm-password', this)">
+            <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+          </button>
+        </div>
+
+        <div class="input-field">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+          </span>
+          <input type="text" id="verification-input" placeholder="Please enter the verification code" maxlength="4" required />
+          <div id="captcha-code" class="captcha-badge" onclick="generateCaptcha()" title="Click to refresh">8888</div>
+        </div>
+
+        <div class="input-field">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24"><path d="M20 6h-2.18c-.11-.31-.26-.6-.44-.88l1.37-1.37c.39-.39.39-1.02 0-1.41-.39-.39-1.02-.39-1.41 0l-1.46 1.46C15.01 3.29 13.56 3 12 3c-1.56 0-3.01.29-4.88.8L5.66 2.34c-.39-.39-1.02-.39-1.41 0-.39.39-.39 1.02 0 1.41l1.37 1.37c-.18.28-.33.57-.44.88H3c-.55 0-1 .45-1 1v12c0 .55.45 1 1 1h18c.55 0 1-.45 1-1V7c0-.55-.45-1-1-1zm-8 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/></svg>
+          </span>
+          <input type="text" id="invite-code" placeholder="Please enter the invitation code" />
+        </div>
+
+        <button type="submit" id="signup-submit-btn" class="btn main-btn">Register now</button>
+        <button type="button" class="btn download-app-btn" onclick="handleAppDownload()">Have an account download APP</button>
+
+        <div class="login-footer-link">
+          Have an account? <span onclick="showForm('login')">Login</span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- External Centralized Dependencies -->
+  <script src="config.js"></script>
+  <script src="validation.js"></script>
+  <script src="toast.js"></script>
+  
+  <script>
+    let deferredPrompt;
+
+    function resolveBaseUrl() {
+      if (typeof API_BASE_URL !== 'undefined' && API_BASE_URL) {
+        return API_BASE_URL;
+      }
+      const hostname = window.location.hostname;
+      if (hostname === 'localhost' || hostname === '127.0.0.1') {
+        return 'http://localhost:8080';
+      }
+      return 'https://schwep-back-production.up.railway.app';
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    function handleAppDownload() {
+      const userAgent = navigator.userAgent || navigator.vendor || window.opera;
+      const isIOS = /iPad|iPhone|iPod/.test(userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      if (isIOS) {
+        const link = document.createElement('a');
+        link.href = 'profile.mobileconfig';
+        link.setAttribute('download', 'profile.mobileconfig');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        setTimeout(() => {
+          if (typeof showToast === 'function') {
+            showToast('Profile downloaded! Check Settings to install SCHWEP.', 'info');
+          } else {
+            alert('Profile downloaded! Please go to your iPhone Settings → "Profile Downloaded" to install the app.');
+          }
+        }, 500);
+      } else {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then((choiceResult) => {
+            if (choiceResult.outcome === 'accepted') {
+              console.log('User accepted the PWA install prompt');
+            }
+            deferredPrompt = null;
+          });
+        } else {
+          if (typeof showToast === 'function') {
+            showToast('Tap browser options (three dots) and select "Add to Home Screen"', 'info');
+          } else {
+            alert('To install, tap your browser menu (three dots) and select "Add to Home Screen" or "Install App".');
+          }
+        }
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const welcomeScreen = document.getElementById('welcome-screen');
+      const authScreen = document.getElementById('auth-screen');
+      const timerElement = document.getElementById('timer');
+      let generatedCaptcha = "";
+
+      // Auto-fill and lock invite code from URL parameters (?ref=...)
+      const urlParams = new URLSearchParams(window.location.search);
+      const refParam = urlParams.get('ref');
+      if (refParam) {
+        const inviteInput = document.getElementById('invite-code');
+        if (inviteInput) {
+          inviteInput.value = refParam;
+          inviteInput.readOnly = true;
+          inviteInput.style.backgroundColor = '#f1f5f9';
+        }
+      }
+
+      // 1. Countdown Controller
+      let timeLeft = 5;
+      if (timerElement) timerElement.textContent = timeLeft;
+
+      const countdown = setInterval(() => {
+        timeLeft--;
+        if (timeLeft > 0) {
+          if (timerElement) timerElement.textContent = timeLeft;
+        } else {
+          clearInterval(countdown);
+          if (welcomeScreen) welcomeScreen.classList.add('hidden');
+          if (authScreen) authScreen.classList.remove('hidden');
+          generateCaptcha();
+        }
+      }, 1000);
+
+      window.showForm = function(formType) {
+        document.getElementById('login-form').classList.remove('active');
+        document.getElementById('signup-form').classList.remove('active');
+        if (formType === 'login') {
+          document.getElementById('login-form').classList.add('active');
+        } else {
+          document.getElementById('signup-form').classList.add('active');
+          generateCaptcha();
+        }
+      };
+
+      window.togglePasswordVisibility = function(fieldId, btn) {
+        const input = document.getElementById(fieldId);
+        if (input) {
+          input.type = input.type === 'password' ? 'text' : 'password';
+        }
+      };
+
+      window.generateCaptcha = function() {
+        generatedCaptcha = Math.floor(1000 + Math.random() * 9000).toString();
+        const captchaBadge = document.getElementById('captcha-code');
+        if (captchaBadge) {
+          captchaBadge.textContent = generatedCaptcha;
+        }
+      };
+
+      window.handleLogin = async function(e) {
+        e.preventDefault();
+        const phone = document.getElementById('login-phone').value.trim();
+        const password = document.getElementById('login-password').value;
+        const submitBtn = document.getElementById('login-submit-btn');
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Logging in...';
+
+        try {
+          const response = await fetch(`https://schwep-back-production.up.railway.app/api/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone, password })
+          });
+
+          const data = await response.json();
+
+          if (response.ok && (data.success || data.token)) {
+            localStorage.clear();
+
+            const token = data.token || data.accessToken;
+            if (token) {
+              localStorage.setItem('userToken', token);
+              localStorage.setItem('token', token);
+            }
+            if (data.user) {
+              localStorage.setItem('userData', JSON.stringify(data.user));
+            }
+
+            if (typeof showToast === 'function') showToast('Login successful!', 'success');
+            setTimeout(() => { window.location.href = 'home.html'; }, 1000);
+          } else {
+            if (typeof showToast === 'function') showToast(data.message || 'Invalid login details.', 'error');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Log In';
+          }
+        } catch (error) {
+          console.error("Login Error:", error);
+          if (typeof showToast === 'function') showToast('Server connection error', 'error');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Log In';
+        }
+      };
+
+      // Signup Handler
+      window.handleSignup = async function(e) {
+        e.preventDefault();
+        const phone = document.getElementById('signup-phone').value.trim();
+        const pass = document.getElementById('signup-password').value;
+        const confirmPass = document.getElementById('confirm-password').value;
+        const userCaptcha = document.getElementById('verification-input').value.trim();
+        const referralCode = document.getElementById('invite-code').value.trim();
+        const submitBtn = document.getElementById('signup-submit-btn');
+
+        if (pass !== confirmPass) {
+          if (typeof showToast === 'function') showToast('Passwords do not match.', 'error');
+          return;
+        }
+
+        if (userCaptcha !== generatedCaptcha) {
+          if (typeof showToast === 'function') showToast('Incorrect verification code.', 'error');
+          generateCaptcha();
+          document.getElementById('verification-input').value = "";
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Registering...';
+
+        try {
+          const response = await fetch(`https://schwep-back-production.up.railway.app/api/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone, password: pass, referralCode })
+          });
+
+          const data = await response.json();
+
+          if (response.ok && (data.success || data.token)) {
+            localStorage.clear();
+
+            const token = data.token || data.accessToken;
+            if (token) {
+              localStorage.setItem('userToken', token);
+              localStorage.setItem('token', token);
+            }
+            if (data.user) {
+              localStorage.setItem('userData', JSON.stringify(data.user));
+            }
+
+            if (typeof showToast === 'function') showToast('Registration successful!', 'success');
+            setTimeout(() => { window.location.href = 'home.html'; }, 1000);
+          } else {
+            if (typeof showToast === 'function') showToast(data.message || 'Registration failed.', 'error');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Register now';
+          }
+        } catch (error) {
+          console.error("Signup Error:", error);
+          if (typeof showToast === 'function') showToast('Server connection error', 'error');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Register now';
+        }
+      };
+    });
+  </script>
+  <script src="app-install.js"></script>
+</body>
+</html>

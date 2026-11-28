@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About SCHWEP – Ghana</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#eab308">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="sch12.jpg">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      background-color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
+      overflow-x: hidden;
+    }
+
+    /* TOP HEADER BAR */
+    .header {
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      color: #facc15;
+      font-size: 1.15rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-logo {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      object-fit: cover;
+      box-shadow: 0 0 0 1.5px #facc15;
+    }
+
+    .header-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+    }
+
+    .header-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #0f172a;
+      background: linear-gradient(135deg, #facc15, #eab308);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    /* CONTENT BODY */
+    .content-body {
+      padding: 16px;
+      line-height: 1.6;
+      font-size: 0.88rem;
+      color: #334155;
+      padding-bottom: 36px;
+    }
+
+    /* HERO BANNER */
+    .hero-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 22px 18px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+    }
+
+    .hero-chip {
+      display: inline-block;
+      background: rgba(250, 204, 21, 0.16);
+      color: #facc15;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero-banner h2 {
+      font-size: 1.24rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    .hero-banner p {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    /* HIGHLIGHTS ROW */
+    .highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .highlight-box {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .highlight-value {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: #ca8a04;
+      margin-bottom: 2px;
+    }
+
+    .highlight-label {
+      font-size: 0.7rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    /* BORDERLESS INFO CARDS */
+    .info-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    .info-card h3 {
+      color: #0f172a;
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-card h3::before {
+      content: "";
+      width: 4px;
+      height: 15px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #facc15, #ca8a04);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .info-card p {
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    .info-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .values-tag-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .value-tag {
+      background-color: #fefce8;
+      color: #854d0e;
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      box-shadow: inset 0 0 0 1px rgba(234, 179, 8, 0.35);
+    }
+
+    .footer-slogan {
+      text-align: center;
+      padding: 16px;
+      margin-top: 6px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-radius: 14px;
+      color: #facc15;
+      font-weight: 800;
+      font-size: 0.88rem;
+      letter-spacing: 0.3px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Top Header Bar -->
+    <div class="header">
+      <div class="header-left">
+        <button class="back-btn" onclick="window.location.href='/home.html'" aria-label="Back to Home">❮</button>
+        <div class="header-brand">
+          <img src="sch12.jpg" alt="SCHWEP" class="header-logo">
+          <span class="header-title">ABOUT SCHWEP</span>
+        </div>
+      </div>
+      <span class="header-badge">GHANA</span>
+    </div>
+
+    <!-- Page Content -->
+    <div class="content-body">
+
+      <!-- Hero Banner -->
+      <div class="hero-banner">
+        <span class="hero-chip">Official Company Profile</span>
+        <h2 id="intro-hero-title">Welcome to SCHWEP – Ghana</h2>
+        <p id="intro-hero-subtitle">Smart Digital Growth • Built for Consistency & Community</p>
+      </div>
+
+      <!-- Highlights Row -->
+      <div class="highlights-grid">
+        <div class="highlight-box">
+          <div class="highlight-value">GHS</div>
+          <div class="highlight-label">Local Currency</div>
+        </div>
+        <div class="highlight-box">
+          <div class="highlight-value">24/7</div>
+          <div class="highlight-label">Platform Access</div>
+        </div>
+        <div class="highlight-box">
+          <div class="highlight-value">TEAM</div>
+          <div class="highlight-label">Shared Growth</div>
+        </div>
+      </div>
+
+      <!-- About Section -->
+      <div class="info-card">
+        <h3>Who We Are</h3>
+        <p id="intro-about-1"><strong>SCHWEP</strong> is a modern digital platform built to give members a clear, structured, and accessible way to participate in daily rewards, account plans, and community growth.</p>
+        <p id="intro-about-2">Designed with crisp usability and fast mobile performance in mind, SCHWEP brings together everyday convenience and disciplined participation tailored for members across Ghana.</p>
+        <p id="intro-about-3">From tracking balances and accounting history to growing your referral network and exploring interactive features, everything is organized in one seamless experience.</p>
+      </div>
+
+      <!-- Mission Section -->
+      <div class="info-card">
+        <h3>Our Mission</h3>
+        <p id="intro-mission">To deliver a reliable, transparent, and easy-to-use digital experience where members can manage activity, build steady momentum, and grow alongside a supportive community.</p>
+      </div>
+
+      <!-- Vision Section -->
+      <div class="info-card">
+        <h3>Our Vision</h3>
+        <p id="intro-vision">To stand out as Ghana's most recognizable and trusted digital community platform, setting a high standard for clarity, speed, and long-term member engagement.</p>
+      </div>
+
+      <!-- Teamwork Section -->
+      <div class="info-card">
+        <h3>Stronger Together: The Power of Teamwork</h3>
+        <p id="intro-teamwork-1">At SCHWEP, community momentum drives lasting progress. Inviting friends, sharing guidance, and staying active together helps everyone move forward with greater confidence.</p>
+        <p id="intro-teamwork-2">Every member plays a role in shaping a disciplined, welcoming ecosystem built on consistency and mutual support.</p>
+      </div>
+
+      <!-- Core Values Section -->
+      <div class="info-card">
+        <h3>Our Core Values</h3>
+        <div class="values-tag-container" id="values-container">
+          <span class="value-tag">Clarity & Trust</span>
+          <span class="value-tag">Team Synergy</span>
+          <span class="value-tag">Consistent Action</span>
+          <span class="value-tag">Smart Innovation</span>
+          <span class="value-tag">Member First</span>
+          <span class="value-tag">Sustainable Growth</span>
+        </div>
+      </div>
+
+      <!-- Commitment Section -->
+      <div class="info-card">
+        <h3>Our Commitment to Ghana</h3>
+        <p id="intro-commitment">SCHWEP is committed to serving members across Ghana with a responsive platform, clear account controls, and continuous improvements shaped by real user needs.</p>
+      </div>
+
+      <!-- Footer Slogan -->
+      <div class="footer-slogan" id="intro-slogan">
+        SCHWEP • Bold Energy. Smart Community. Lasting Momentum.
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Central Configuration and Toast Notification Scripts FIRST -->
+  <script src="config.js"></script>
+  <script src="toast.js"></script>
+
+  <script>
+    function resolveIntroBaseUrl() {
+      if (typeof API_BASE_URL !== 'undefined' && API_BASE_URL) {
+        return API_BASE_URL;
+      }
+      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        return 'http://localhost:8080';
+      }
+      return 'https://schwep-back-production.up.railway.app';
+    }
+
+    async function loadPlatformIntro() {
+      const token = localStorage.getItem('userToken') || localStorage.getItem('token');
+      const baseUrl = resolveIntroBaseUrl();
+
+      try {
+        const response = await fetch(`${baseUrl}/api/platform/intro`, {
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': token ? `Bearer ${token}` : ''
+          }
+        });
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+
+        if (data.heroTitle) document.getElementById('intro-hero-title').textContent = data.heroTitle;
+        if (data.heroSubtitle) document.getElementById('intro-hero-subtitle').textContent = data.heroSubtitle;
+        if (data.aboutText1) document.getElementById('intro-about-1').innerHTML = data.aboutText1;
+        if (data.aboutText2) document.getElementById('intro-about-2').textContent = data.aboutText2;
+        if (data.aboutText3) document.getElementById('intro-about-3').textContent = data.aboutText3;
+        if (data.mission) document.getElementById('intro-mission').textContent = data.mission;
+        if (data.vision) document.getElementById('intro-vision').textContent = data.vision;
+        if (data.teamworkText1) document.getElementById('intro-teamwork-1').textContent = data.teamworkText1;
+        if (data.teamworkText2) document.getElementById('intro-teamwork-2').textContent = data.teamworkText2;
+        if (data.commitment) document.getElementById('intro-commitment').textContent = data.commitment;
+        if (data.slogan) document.getElementById('intro-slogan').textContent = data.slogan;
+
+        if (Array.isArray(data.coreValues) && data.coreValues.length > 0) {
+          const container = document.getElementById('values-container');
+          container.innerHTML = '';
+          data.coreValues.forEach(val => {
+            const tag = document.createElement('span');
+            tag.className = 'value-tag';
+            tag.textContent = val;
+            container.appendChild(tag);
+          });
+        }
+      } catch (err) {
+        console.warn("Backend intro endpoint offline, showing default text.", err);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadPlatformIntro);
+  </script>
+</body>
+</html>

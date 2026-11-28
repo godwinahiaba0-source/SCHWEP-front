@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCHWEP - Home</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#eab308">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="sch12.jpg">
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => console.log('Service Worker registered!'))
+          .catch(err => console.log('Service Worker registration failed', err));
+      });
+    }
+  </script>
+
+  <script>
+    // 1-Hour Inactivity Auto-Logout Mechanism for Users
+    let userInactivityTimer;
+    const USER_INACTIVITY_TIMEOUT = 60 * 60 * 1000; // 1 hour in milliseconds
+
+    function logoutUserSession() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('userToken');
+      localStorage.removeItem('userBankCard');
+      alert('Session expired due to 1 hour of inactivity.');
+      window.location.href = 'login.html';
+    }
+
+    function resetUserInactivityTimer() {
+      clearTimeout(userInactivityTimer);
+      userInactivityTimer = setTimeout(logoutUserSession, USER_INACTIVITY_TIMEOUT);
+    }
+
+    window.onload = resetUserInactivityTimer;
+    document.onmousemove = resetUserInactivityTimer;
+    document.onkeypress = resetUserInactivityTimer;
+    document.onclick = resetUserInactivityTimer;
+    document.onscroll = resetUserInactivityTimer;
+  </script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --schwep-gold: #eab308;
+      --schwep-gold-dark: #ca8a04;
+      --schwep-amber: #f59e0b;
+      --schwep-dark: #0f172a;
+      --schwep-slate: #334155;
+      --schwep-muted: #64748b;
+      --schwep-surface: #ffffff;
+      --schwep-bg: #f8fafc;
+      --schwep-border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: var(--schwep-dark);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      width: 100vw;
+      max-width: 480px;
+      background-color: var(--schwep-surface);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-bottom: 78px;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.06);
+    }
+
+    /* FULL BLEED HERO BANNER SLIDER */
+    .banner-wrapper {
+      padding: 0;
+      width: 100%;
+    }
+
+    .top-banner {
+      width: 100%;
+      height: 176px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 0;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .top-banner::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 36px;
+      background: linear-gradient(to bottom, rgba(15, 23, 42, 0), rgba(15, 23, 42, 0.22));
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .banner-slide {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.45s ease-in-out;
+    }
+
+    .fade-in { opacity: 1; }
+    .fade-out { opacity: 0.15; }
+
+    /* MARQUEE NOTIFICATION WITH FIXED SPEAKER ICON */
+    .notice-bar {
+      background-color: #fefce8;
+      color: #854d0e;
+      font-size: 0.74rem;
+      font-weight: 500;
+      padding: 7px 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      border-bottom: 1px solid #fef08a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notice-speaker-icon {
+      color: #ca8a04;
+      font-size: 0.88rem;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      z-index: 2;
+    }
+
+    .notice-marquee-wrapper {
+      overflow: hidden;
+      width: 100%;
+      position: relative;
+    }
+
+    .notice-content {
+      display: inline-block;
+      animation: marquee 18s linear infinite;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* 4 GRID BUTTONS */
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .grid-btn {
+      height: 48px;
+      border-radius: 10px;
+      border: none;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.1);
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .grid-btn:active {
+      transform: scale(0.97);
+      opacity: 0.92;
+    }
+
+    .btn-recharge { background: linear-gradient(90deg, #eab308, #ca8a04); color: #0f172a; }
+    .btn-withdraw { background: linear-gradient(90deg, #2563eb, #1d4ed8); }
+    .btn-device { background: linear-gradient(90deg, #f97316, #ea580c); }
+    .btn-fund { background: linear-gradient(90deg, #16a34a, #15803d); }
+
+    /* UNIQUE SCHWEP FEATURE CARDS (PLATFORM INTRO & INVITE TO JOIN) */
+    .promo-section {
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .schwep-feature-card {
+      display: flex;
+      width: 100%;
+      min-height: 74px;
+      border-radius: 16px;
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .schwep-feature-card:active {
+      transform: scale(0.985);
+    }
+
+    .schwep-feature-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .schwep-feature-icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1.2rem;
+    }
+
+    .schwep-feature-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .schwep-feature-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      line-height: 1.15;
+    }
+
+    /* Card 1: Platform Introduction — Crisp Citrus Gold & Charcoal */
+    .card-intro {
+      background: linear-gradient(120deg, #fefce8 0%, #fef08a 55%, #fde047 100%);
+      border: 1.5px solid #facc15;
+      color: var(--schwep-dark);
+      box-shadow: 0 4px 12px rgba(234, 179, 8, 0.18);
+    }
+
+    .card-intro .schwep-feature-icon-box {
+      background: var(--schwep-dark);
+      color: #facc15;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.2);
+    }
+
+    .card-intro .schwep-feature-title {
+      color: var(--schwep-dark);
+    }
+
+    .intro-pill-badge {
+      background: var(--schwep-dark);
+      color: #facc15;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      letter-spacing: 0.2px;
+    }
+
+    /* Card 2: Invite to Join — Deep Midnight Slate & Sparkling Gold */
+    .card-invite {
+      background: linear-gradient(120deg, #0f172a 0%, #1e293b 65%, #334155 100%);
+      border: 1.5px solid #475569;
+      color: #ffffff;
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.22);
+    }
+
+    .card-invite .schwep-feature-icon-box {
+      background: linear-gradient(135deg, #facc15, #eab308);
+      color: var(--schwep-dark);
+      box-shadow: 0 3px 10px rgba(250, 204, 21, 0.3);
+    }
+
+    .card-invite .schwep-feature-title {
+      color: #facc15;
+    }
+
+    .card-invite .schwep-feature-sub {
+      font-size: 0.72rem;
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    .sparkle-accent {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      animation: pulseSparkle 2.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseSparkle {
+      0% { transform: scale(0.9); opacity: 0.45; }
+      100% { transform: scale(1.25); opacity: 0.9; }
+    }
+
+    .card-chevron {
+      font-size: 0.85rem;
+      position: relative;
+      z-index: 2;
+      opacity: 0.8;
+    }
+
+    /* VERTICAL LIVE SCROLLING MEMBERSHIP LIST */
+    .membership-container {
+      padding: 0 12px 16px 12px;
+    }
+
+    .membership-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--schwep-dark);
+      margin-bottom: 10px;
+    }
+
+    .scroll-list-viewport {
+      height: 220px;
+      overflow: hidden;
+      position: relative;
+      background-color: var(--schwep-surface);
+      border-radius: 12px;
+      border: 1px solid var(--schwep-border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .scroll-list-track {
+      display: flex;
+      flex-direction: column;
+      animation: scrollUp 16s linear infinite;
+    }
+
+    .scroll-list-viewport:hover .scroll-list-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes scrollUp {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-50%); }
+    }
+
+    .member-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      height: 52px;
+    }
+
+    .member-user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .member-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      background-color: #e2e8f0;
+      border: 1.5px solid #facc15;
+      flex-shrink: 0;
+    }
+
+    .member-text {
+      font-size: 0.78rem;
+      color: var(--schwep-slate);
+      font-weight: 600;
+    }
+
+    .member-amount {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #ca8a04;
+    }
+
+    /* UNIFORM BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: var(--schwep-surface);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 0 6px 0;
+      border-top: 1px solid var(--schwep-border);
+      z-index: 1000;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: var(--schwep-muted);
+      font-size: 11px;
+      font-weight: 500;
+      flex: 1;
+    }
+
+    .nav-item i {
+      font-size: 18px;
+      margin-bottom: 3px;
+    }
+
+    .nav-item.active {
+      color: #ca8a04;
+      font-weight: 700;
+    }
+
+    /* MODAL POPUP */
+    .notice-modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .notice-modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 65%, #713f12 100%);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border: 1px solid rgba(250, 204, 21, 0.35);
+    }
+
+    .notice-modal-inner {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 16px 14px;
+      color: #f1f5f9;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      text-align: left;
+      margin-bottom: 24px;
+      width: 100%;
+    }
+
+    .notice-modal-inner p {
+      margin-bottom: 10px;
+      white-space: pre-line;
+    }
+
+    .notice-modal-close-btn {
+      position: absolute;
+      bottom: -60px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #facc15;
+      color: var(--schwep-dark);
+      border: none;
+      font-size: 1.15rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transition: transform 0.15s ease;
+    }
+
+    .notice-modal-close-btn:active {
+      transform: scale(0.92);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- SCHWEP TOP BANNER SLIDER (sch1.jpg - sch8.jpg) -->
+    <div class="banner-wrapper">
+      <div class="top-banner">
+        <img id="bannerImage" src="sch1.jpg" alt="SCHWEP Hero Banner" class="banner-slide fade-in">
+      </div>
+    </div>
+
+    <div class="notice-bar">
+      <i class="fa-solid fa-bullhorn notice-speaker-icon"></i>
+      <div class="notice-marquee-wrapper">
+        <div class="notice-content" id="noticeMarquee">
+          Welcome to SCHWEP! Congratulations to ****1357 for recommending a subordinate to become VIP2 and earning 20.00GHS commission!
+        </div>
+      </div>
+    </div>
+
+    <div class="action-grid">
+      <a href="recharge.html" class="grid-btn btn-recharge">Recharge</a>
+      <a href="withdraw.html" class="grid-btn btn-withdraw">Withdrawal</a>
+      <a href="device.html" class="grid-btn btn-device">Device</a>
+      <a href="raffle.html" class="grid-btn btn-fund">Raffle</a>
+    </div>
+
+    <!-- UNIQUE SCHWEP FEATURE CARDS -->
+    <div class="promo-section">
+      <a href="platform-intro.html" class="schwep-feature-card card-intro">
+        <div class="schwep-feature-left">
+          <div class="schwep-feature-icon-box">
+            <i class="fa-solid fa-layer-group"></i>
+          </div>
+          <div class="schwep-feature-text">
+            <span class="schwep-feature-title">Platform Introduction</span>
+            <span class="intro-pill-badge">Explore SCHWEP <i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+        </div>
+        <i class="fa-solid fa-chevron-right card-chevron"></i>
+      </a>
+
+      <a href="invite.html" class="schwep-feature-card card-invite">
+        <div class="sparkle-accent" style="top:10px; right:26%; width:7px; height:7px; background:#facc15;"></div>
+        <div class="sparkle-accent" style="bottom:12px; right:16%; width:5px; height:5px; background:#38bdf8; animation-delay:0.6s;"></div>
+        <div class="sparkle-accent" style="top:18px; right:10%; width:6px; height:6px; background:#4ade80; animation-delay:1.1s;"></div>
+
+        <div class="schwep-feature-left">
+          <div class="schwep-feature-icon-box">
+            <i class="fa-solid fa-gift"></i>
+          </div>
+          <div class="schwep-feature-text">
+            <span class="schwep-feature-title">Invite to Join</span>
+            <span class="schwep-feature-sub">Commission refund of administrative fee</span>
+          </div>
+        </div>
+        <i class="fa-solid fa-chevron-right card-chevron"></i>
+      </a>
+    </div>
+
+    <!-- VERTICAL LIVE SCROLLING MEMBERSHIP LIST WITH DISTINCT FACES -->
+    <div class="membership-container">
+      <h3 class="membership-title">Membership list</h3>
+
+      <div class="scroll-list-viewport">
+        <div class="scroll-list-track" id="membershipListTrack">
+          <div class="member-item">
+            <div class="member-user-info">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80" class="member-avatar" alt="member">
+              <span class="member-text">Congratulations ****7376</span>
+            </div>
+            <span class="member-amount">124.80GHS</span>
+          </div>
+
+          <div class="member-item">
+            <div class="member-user-info">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" class="member-avatar" alt="member">
+              <span class="member-text">Congratulations ****1357</span>
+            </div>
+            <span class="member-amount">908.88GHS</span>
+          </div>
+
+          <div class="member-item">
+            <div class="member-user-info">
+              <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80" class="member-avatar" alt="member">
+              <span class="member-text">Congratulations ****2825</span>
+            </div>
+            <span class="member-amount">6.24GHS</span>
+          </div>
+
+          <div class="member-item">
+            <div class="member-user-info">
+              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80" class="member-avatar" alt="member">
+              <span class="member-text">Congratulations ****9800</span>
+            </div>
+            <span class="member-amount">11.04GHS</span>
+          </div>
+
+          <div class="member-item">
+            <div class="member-user-info">
+              <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=100&q=80" class="member-avatar" alt="member">
+              <span class="member-text">Congratulations ****1141</span>
+            </div>
+            <span class="member-amount">68.16GHS</span>
+          </div>
+
+          <div class="member-item">
+            <div class="member-user-info">
+              <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=100&q=80" class="member-avatar" alt="member">
+              <span class="member-text">Congratulations ****1398</span>
+            </div>
+            <span class="member-amount">124.80GHS</span>
+          </div>
+
+          <div class="member-item">
+            <div class="member-user-info">
+              <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=100&q=80" class="member-avatar" alt="member">
+              <span class="member-text">Congratulations ****4520</span>
+            </div>
+            <span class="member-amount">416.64GHS</span>
+          </div>
+
+          <div class="member-item">
+            <div class="member-user-info">
+              <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80" class="member-avatar" alt="member">
+              <span class="member-text">Congratulations ****6019</span>
+            </div>
+            <span class="member-amount">215.50GHS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="home.html" class="nav-item active">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </a>
+      <a href="invite.html" class="nav-item">
+        <i class="fa-solid fa-user-group"></i>
+        <span>Team</span>
+      </a>
+      <a href="device.html" class="nav-item">
+        <i class="fa-solid fa-headset"></i>
+        <span>Device</span>
+      </a>
+      <a href="profit.html" class="nav-item">
+        <i class="fa-solid fa-chart-column"></i>
+        <span>Profit</span>
+      </a>
+      <a href="me.html" class="nav-item">
+        <i class="fa-solid fa-user"></i>
+        <span>My</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <div class="notice-modal-overlay" id="noticeModal">
+    <div class="notice-modal-card">
+      <div class="notice-modal-inner">
+        <p>Dear SCHWEP users:</p>
+        <p id="noticeModalText">SCHWEP's 15-day cycle YF Life fund has progressed to the fourth stage. The maximum investment can be 60,000GH, with an interest rate of 50%. After 15 days, the principal and income will be 90,000GH, which will be automatically returned to your SCHWEP account balance. If you have any questions, please check your group announcements or consult your team guide for details.</p>
+      </div>
+      <button class="notice-modal-close-btn" id="closeNoticeBtn">✕</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="config.js"></script>
+  <script src="toast.js"></script>
+
+  <script>
+    (function() {
+      // Banner slider using sch1.jpg through sch8.jpg
+      let bannerImages = [
+        'sch1.jpg',
+        'sch2.jpg',
+        'sch3.jpg',
+        'sch4.jpg',
+        'sch5.jpg',
+        'sch6.jpg',
+        'sch7.jpg',
+        'sch8.jpg'
+      ];
+      let currentIndex = 0;
+      const bannerImg = document.getElementById('bannerImage');
+
+      setInterval(() => {
+        if (!bannerImg || bannerImages.length === 0) return;
+        bannerImg.classList.remove('fade-in');
+        bannerImg.classList.add('fade-out');
+
+        setTimeout(() => {
+          currentIndex = (currentIndex + 1) % bannerImages.length;
+          bannerImg.src = bannerImages[currentIndex];
+          bannerImg.classList.remove('fade-out');
+          bannerImg.classList.add('fade-in');
+        }, 300);
+      }, 4000);
+
+      // Distinct avatar pool for dynamic backend memberships
+      const distinctAvatars = [
+        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80',
+        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80',
+        'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80',
+        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80',
+        'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=100&q=80',
+        'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=100&q=80',
+        'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=100&q=80',
+        'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80'
+      ];
+
+      // Duplicate initial list seamlessly for smooth marquee loop
+      const initialTrack = document.getElementById('membershipListTrack');
+      if (initialTrack) {
+        initialTrack.innerHTML = initialTrack.innerHTML + initialTrack.innerHTML;
+      }
+
+      // Modal Elements & LocalStorage Dismissal Logic
+      const modal = document.getElementById('noticeModal');
+      const closeBtn = document.getElementById('closeNoticeBtn');
+      let currentNoticeIdentifier = null;
+
+      closeBtn.addEventListener('click', () => {
+        if (currentNoticeIdentifier) {
+          localStorage.setItem('closedNoticeKey', String(currentNoticeIdentifier));
+        }
+        modal.style.display = 'none';
+      });
+
+      function displayModalNoticeIfNeeded(noticeObj) {
+        if (!noticeObj) return;
+
+        let noticeMessage = '';
+        let noticeId = null;
+
+        if (typeof noticeObj === 'string') {
+          noticeMessage = noticeObj;
+          noticeId = noticeObj;
+        } else if (typeof noticeObj === 'object') {
+          noticeMessage = noticeObj.message || noticeObj.popupNotice || '';
+          noticeId = noticeObj.id || noticeMessage;
+        }
+
+        if (!noticeMessage) return;
+
+        const dismissedNoticeKey = localStorage.getItem('closedNoticeKey');
+
+        if (dismissedNoticeKey !== String(noticeId)) {
+          currentNoticeIdentifier = noticeId;
+          document.getElementById('noticeModalText').innerText = noticeMessage;
+          modal.style.display = 'flex';
+        }
+      }
+
+      async function fetchStandaloneNotice() {
+        try {
+          const baseUrl = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '';
+          const response = await fetch(`${baseUrl}/api/notice`);
+          const data = await response.json();
+
+          if (data.success && data.notice) {
+            displayModalNoticeIfNeeded(data.notice);
+            if (data.notice.message) {
+              document.getElementById('noticeMarquee').innerText = data.notice.message;
+            }
+          }
+        } catch (err) {
+          console.warn("Standalone notice fetch skipped or unavailable:", err);
+        }
+      }
+
+      async function fetchHomeData() {
+        const token = localStorage.getItem('userToken');
+        let fetchedHomeData = false;
+
+        try {
+          const baseUrl = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '';
+          const response = await fetch(`${baseUrl}/api/home/config`, {
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': token ? `Bearer ${token}` : ''
+            }
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+
+            if (data.popupNotice) {
+              displayModalNoticeIfNeeded(data.popupNotice);
+              fetchedHomeData = true;
+            }
+
+            if (data.notice) {
+              document.getElementById('noticeMarquee').innerText = data.notice;
+            }
+
+            if (data.banners && Array.isArray(data.banners) && data.banners.length > 0) {
+              bannerImages = data.banners;
+              currentIndex = 0;
+              bannerImg.src = bannerImages[0];
+            }
+
+            if (data.memberships && Array.isArray(data.memberships) && data.memberships.length > 0) {
+              const track = document.getElementById('membershipListTrack');
+              const memberHTML = data.memberships.map((m, idx) => {
+                const avatarSrc = m.avatar || distinctAvatars[idx % distinctAvatars.length];
+                return `
+                  <div class="member-item">
+                    <div class="member-user-info">
+                      <img src="${avatarSrc}" class="member-avatar" alt="member">
+                      <span class="member-text">Congratulations ${m.username}</span>
+                    </div>
+                    <span class="member-amount">${m.amount}GHS</span>
+                  </div>
+                `;
+              }).join('');
+
+              track.innerHTML = memberHTML + memberHTML;
+            }
+          }
+        } catch (err) {
+          console.warn("Home dynamic data fetch unavailable, checking standalone notice route");
+        }
+
+        if (!fetchedHomeData) {
+          fetchStandaloneNotice();
+        }
+      }
+
+      fetchHomeData();
+
+      if (typeof io !== 'undefined') {
+        const socket = io();
+        socket.on('global_notice_updated', (data) => {
+          if (data && data.message) {
+            document.getElementById('noticeMarquee').innerText = data.message;
+            displayModalNoticeIfNeeded(data.message);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

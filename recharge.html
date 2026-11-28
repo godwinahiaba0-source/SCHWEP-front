@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recharge - SCHWEP</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#eab308">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="sch12.jpg">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 42%, #f8fafc 42%, #f8fafc 100%);
+      padding-bottom: 92px;
+      position: relative;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.1);
+      overflow-x: hidden;
+    }
+
+    .top-header {
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+      margin-bottom: 14px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .back-btn {
+      color: #facc15;
+      text-decoration: none;
+      font-size: 1.15rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-logo {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      object-fit: cover;
+      box-shadow: 0 0 0 1.5px #facc15;
+    }
+
+    .header-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #ffffff;
+    }
+
+    .header-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #0f172a;
+      background: linear-gradient(135deg, #facc15, #eab308);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    /* HERO STRIP ON SELECTION VIEW */
+    .recharge-hero {
+      margin: 0 16px 14px 16px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border-radius: 16px;
+      padding: 16px;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+    }
+
+    .recharge-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .recharge-hero-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #facc15;
+    }
+
+    .recharge-hero-min {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #facc15;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .recharge-hero-sub {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    /* GATEWAY SELECTION LIST */
+    .gateway-list {
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gateway-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .gateway-card:hover {
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+    }
+
+    .gateway-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .gateway-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #facc15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+    }
+
+    .gateway-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .gateway-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .gateway-subtext {
+      font-size: 0.76rem;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .gold-pay-btn {
+      background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+      color: #0f172a;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(234, 179, 8, 0.32);
+      transition: transform 0.12s ease, box-shadow 0.2s ease;
+    }
+
+    .gold-pay-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* PAYMENT DETAILS PAGE VIEW */
+    .detail-view {
+      padding: 0 16px;
+      display: none;
+    }
+
+    .form-group {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .form-label {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      outline: none;
+      color: #0f172a;
+      background-color: #f8fafc;
+      box-shadow: inset 0 0 0 1.5px transparent;
+      transition: box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .form-input:focus {
+      background-color: #fefce8;
+      box-shadow: inset 0 0 0 1.5px #eab308;
+    }
+
+    .form-input::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .input-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-addon {
+      font-weight: 800;
+      color: #ca8a04;
+      font-size: 0.88rem;
+      background: #fefce8;
+      padding: 10px 12px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .preset-chip {
+      border: none;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .preset-chip:hover {
+      background: #fef08a;
+      color: #0f172a;
+    }
+
+    .qr-container {
+      text-align: center;
+      padding: 14px;
+      background: #f8fafc;
+      border-radius: 12px;
+      margin: 10px 0 14px 0;
+      box-shadow: inset 0 0 0 1.5px #e2e8f0;
+    }
+
+    .qr-container img {
+      width: 156px;
+      height: 156px;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 6px;
+    }
+
+    .banner-container {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .banner-container img {
+      width: 104px;
+      height: 94px;
+      object-fit: cover;
+      border-radius: 14px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+    }
+
+    .copy-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 6px;
+      box-shadow: inset 0 0 0 1px #e2e8f0;
+    }
+
+    .copy-text {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #0f172a;
+      word-break: break-all;
+    }
+
+    .btn-copy {
+      background: #0f172a;
+      color: #facc15;
+      border: none;
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-left: 8px;
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-copy:hover {
+      background: #1e293b;
+    }
+
+    /* SCREENSHOT UPLOAD UI ELEMENTS */
+    .upload-box {
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      box-shadow: inset 0 0 0 1.5px dashed #cbd5e1;
+    }
+
+    .upload-box:hover {
+      background: #fefce8;
+      box-shadow: inset 0 0 0 1.5px dashed #eab308;
+    }
+
+    .upload-box input[type="file"] {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .upload-prompt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: #64748b;
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+
+    .upload-prompt i {
+      font-size: 24px;
+      color: #ca8a04;
+    }
+
+    .preview-container {
+      margin-top: 10px;
+      display: none;
+      text-align: center;
+      position: relative;
+    }
+
+    .preview-container img {
+      max-width: 100%;
+      max-height: 140px;
+      border-radius: 8px;
+      object-fit: contain;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    .remove-preview {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: #dc2626;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .info-row:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .info-label {
+      font-size: 0.84rem;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .info-value {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #0f172a;
+      text-align: right;
+    }
+
+    .submit-btn {
+      width: 100%;
+      height: 48px;
+      background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+      color: #0f172a;
+      border: none;
+      border-radius: 24px;
+      font-size: 0.96rem;
+      font-weight: 900;
+      margin-top: 8px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(234, 179, 8, 0.36);
+      transition: transform 0.12s ease, box-shadow 0.2s ease;
+    }
+
+    .submit-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* UNIFORM BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 0 6px 0;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+      z-index: 1000;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #64748b;
+      font-size: 11px;
+      flex: 1;
+    }
+
+    .nav-item i {
+      font-size: 18px;
+      margin-bottom: 3px;
+    }
+
+    .nav-item.active {
+      color: #ca8a04;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- Top Header -->
+    <div class="top-header">
+      <div class="header-left">
+        <span class="back-btn" onclick="handleHeaderBack()">❮</span>
+        <div class="header-brand">
+          <img src="sch12.jpg" alt="SCHWEP" class="header-logo">
+          <span class="header-title" id="pageHeaderTitle">SCHWEP Recharge</span>
+        </div>
+      </div>
+      <span class="header-tag">GHS</span>
+    </div>
+
+    <!-- MAIN PAGE: GATEWAY CARDS WITH GOLD PAY BUTTONS -->
+    <div id="selectionPageWrapper">
+      <div class="recharge-hero">
+        <div class="recharge-hero-top">
+          <span class="recharge-hero-title">Top Up Your SCHWEP Balance</span>
+          <span class="recharge-hero-min">Min. 100 GHS</span>
+        </div>
+        <p class="recharge-hero-sub">Select your preferred payment gateway below to fund your account quickly and securely.</p>
+      </div>
+
+      <div id="selectionPage" class="gateway-list">
+
+        <!-- BOX 1: USDT Pay -->
+        <div class="gateway-card">
+          <div class="gateway-left">
+            <div class="gateway-badge"><i class="fa-brands fa-expeditedssl"></i></div>
+            <div class="gateway-info">
+              <span class="gateway-title">USDT Pay</span>
+              <span class="gateway-subtext">Tron (TRC20) QR or Wallet Transfer</span>
+            </div>
+          </div>
+          <button class="gold-pay-btn" onclick="openPaymentDetail('usdtDetailView', 'USDT Pay')">Pay Now</button>
+        </div>
+
+        <!-- BOX 2: NX Pay (MTN) -->
+        <div class="gateway-card">
+          <div class="gateway-left">
+            <div class="gateway-badge"><i class="fa-solid fa-mobile-screen-button"></i></div>
+            <div class="gateway-info">
+              <span class="gateway-title">NX Pay</span>
+              <span class="gateway-subtext">MTN Mobile Money Instant Gateway</span>
+            </div>
+          </div>
+          <button class="gold-pay-btn" onclick="openPaymentDetail('nxDetailView', 'NX Pay')">Pay Now</button>
+        </div>
+
+        <!-- BOX 3: FIZZ Pay (Telecel) -->
+        <div class="gateway-card">
+          <div class="gateway-left">
+            <div class="gateway-badge"><i class="fa-solid fa-bolt"></i></div>
+            <div class="gateway-info">
+              <span class="gateway-title">FIZZ Pay</span>
+              <span class="gateway-subtext">Telecel Cash Payment Gateway</span>
+            </div>
+          </div>
+          <button class="gold-pay-btn" onclick="openPaymentDetail('fizzDetailView', 'FIZZ Pay')">Pay Now</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- DETAIL PAGE 1: USDT Pay -->
+    <div id="usdtDetailView" class="detail-view">
+      <div class="form-group">
+        <label class="form-label" for="usdtAmountInput">Recharge Amount (GHS)</label>
+        <div class="input-wrapper">
+          <input type="number" id="usdtAmountInput" class="form-input" placeholder="Enter GHS amount (Min. 100)" oninput="updateUsdtCalc()">
+          <span class="input-addon">GHS</span>
+        </div>
+        <div class="preset-row">
+          <button type="button" class="preset-chip" onclick="setPresetAmount('usdtAmountInput', 100, true)">100</button>
+          <button type="button" class="preset-chip" onclick="setPresetAmount('usdtAmountInput', 200, true)">200</button>
+          <button type="button" class="preset-chip" onclick="setPresetAmount('usdtAmountInput', 500, true)">500</button>
+          <button type="button" class="preset-chip" onclick="setPresetAmount('usdtAmountInput', 1000, true)">1,000</button>
+          <button type="button" class="preset-chip" onclick="setPresetAmount('usdtAmountInput', 2000, true)">2,000</button>
+        </div>
+        <div style="margin-top: 10px; font-size: 0.85rem; color: #ca8a04; font-weight: 800;">
+          USDT Equivalent: $<span id="usdtCalcDisplay">0.00</span> USDT
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Scan QR Code or Copy Address</label>
+        <div class="qr-container">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=TByjYGQHM4H29bngfATXPyQSepdfSKEABn" alt="USDT TRC20 QR Code">
+          <p style="font-size: 0.75rem; color: #64748b; font-weight: 600; margin-top: 6px;">Network: Tron (TRC20)</p>
+        </div>
+
+        <label class="form-label">Deposit Address</label>
+        <div class="copy-box">
+          <span class="copy-text" id="usdtAddressText">TByjYGQHM4H29bngfATXPyQSepdfSKEABn</span>
+          <button type="button" class="btn-copy" onclick="copyToClipboard('usdtAddressText')">Copy</button>
+        </div>
+
+        <!-- PAYMENT PROOF SCREENSHOT UPLOAD SECTION (MANDATORY FOR USDT) -->
+        <label class="form-label" style="margin-top: 14px;">Upload Payment Proof (Required Screenshot)</label>
+        <div class="upload-box" id="uploadBox">
+          <input type="file" id="usdtProofInput" accept="image/*" onchange="handleImagePreview(event)">
+          <div class="upload-prompt" id="uploadPromptText">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>Tap to select or take payment screenshot</span>
+            <span style="font-size: 0.7rem; color: #94a3b8;">Supports JPG, PNG</span>
+          </div>
+          <div class="preview-container" id="previewContainer">
+            <img id="previewImage" src="" alt="Payment Proof Preview">
+            <br>
+            <span class="remove-preview" onclick="clearImagePreview(event)">Remove Screenshot</span>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="submit-btn" id="btnUsdtSubmit" onclick="submitDeposit('USDT Pay')">I Have Transferred USDT</button>
+    </div>
+
+    <!-- DETAIL PAGE 2: NX Pay (MTN) -->
+    <div id="nxDetailView" class="detail-view">
+
+      <!-- Banner Image -->
+      <div class="banner-container">
+        <img src="NX.jpg" alt="MTN Mobile Money Banner">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="nxAmountInput">Recharge Amount (GHS)</label>
+        <div class="input-wrapper">
+          <input type="number" id="nxAmountInput" class="form-input" placeholder="Enter amount in GHS (Min. 100)">
+          <span class="input-addon">GHS</span>
+        </div>
+        <div class="preset-row">
+          <button type="button" class="preset-chip" onclick="setPresetAmount('nxAmountInput', 100, false)">100</button>
+          <button type="button" class="preset-chip" onclick="setPresetAmount('nxAmountInput', 200, false)">200</button>
+          <button type="button" class="preset-chip" onclick="setPresetAmount('nxAmountInput', 500, false)">500</button>
+          <button type="button" class="preset-chip" onclick="setPresetAmount('nxAmountInput', 1000, false)">1,000</button>
+          <button type="button" class="preset-chip" onclick="setPresetAmount('nxAmountInput', 2000, false)">2,000</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="info-row">
+          <span class="info-label">Payment Gateway:</span>
+          <span class="info-value">MTN Mobile Money (NX Pay)</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Recipient Name:</span>
+          <span class="info-value" id="nxRecipientName">MATHIAS KOFI LUMOR</span>
+        </div>
+
+        <label class="form-label" style="margin-top: 12px;">Payment Number</label>
+        <div class="copy-box">
+          <span class="copy-text" id="nxNumberText">0599432374</span>
+          <button type="button" class="btn-copy" onclick="copyToClipboard('nxNumberText')">Copy</button>
+        </div>
+
+        <label class="form-label" style="margin-top: 14px;">Payment Reference (Required)</label>
+        <div class="copy-box">
+          <span class="copy-text" id="nxReferenceText">-----</span>
+          <button type="button" class="btn-copy" onclick="copyToClipboard('nxReferenceText')">Copy</button>
+        </div>
+        <p style="font-size: 0.75rem; color: #64748b; margin-top: 6px;">Use this 5-letter code as your Mobile Money transaction reference.</p>
+      </div>
+
+      <button type="button" class="submit-btn" id="btnNxSubmit" onclick="submitDeposit('NX Pay (MTN)')">I Have Paid via MTN</button>
+    </div>
+
+    <!-- DETAIL PAGE 3: FIZZ Pay (Telecel) -->
+    <div id="fizzDetailView" class="detail-view">
+
+      <!-- Banner Image -->
+      <div class="banner-container">
+        <img src="fizz.jpg" alt="FIZZ Pay Banner">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="fizzAmountInput">Recharge Amount (GHS)</label>
+        <div class="input-wrapper">
+          <input type="number" id="fizzAmountInput" class="form-input" placeholder="Enter amount in GHS (Min. 100)">
+          <span class="input-addon">GHS</span>
+        </div>
+        <div class="preset-row">
+          <button type="button" class="preset-chip" onclick="setPresetAmount('fizzAmountInput', 100, false)">100</button>
+          <button type="button" class="preset-chip" onclick="setPresetAmount('fizzAmountInput', 200, false)">200</button>
+          <button type="button" class="preset-chip" onclick="setPresetAmount('fizzAmountInput', 500, false)">500</button>
+          <button type="button" class="preset-chip" onclick="setPresetAmount('fizzAmountInput', 1000, false)">1,000</button>
+          <button type="button" class="preset-chip" onclick="setPresetAmount('fizzAmountInput', 2000, false)">2,000</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="info-row">
+          <span class="info-label">Payment Gateway:</span>
+          <span class="info-value">Telecel Cash (FIZZ Pay)</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Recipient Name:</span>
+          <span class="info-value" id="fizzRecipientName">GODWIN K.TIMOTHY AHIABA</span>
+        </div>
+
+        <label class="form-label" style="margin-top: 12px;">Payment Number</label>
+        <div class="copy-box">
+          <span class="copy-text" id="fizzNumberText">0504387431</span>
+          <button type="button" class="btn-copy" onclick="copyToClipboard('fizzNumberText')">Copy</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="fizzTxnIdInput">Transaction ID</label>
+        <input type="text" id="fizzTxnIdInput" class="form-input" placeholder="e.g., 00012345">
+        <p style="font-size: 0.75rem; color: #64748b; margin-top: 6px;">Enter the Transaction ID received in your Telecel SMS confirmation.</p>
+      </div>
+
+      <button type="button" class="submit-btn" id="btnFizzSubmit" onclick="submitDeposit('FIZZ Pay (Telecel)')">I Have Paid via Telecel</button>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+      <a href="home.html" class="nav-item">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </a>
+      <a href="invite.html" class="nav-item">
+        <i class="fa-solid fa-user-group"></i>
+        <span>Team</span>
+      </a>
+      <a href="device.html" class="nav-item">
+        <i class="fa-solid fa-headset"></i>
+        <span>Device</span>
+      </a>
+      <a href="profit.html" class="nav-item">
+        <i class="fa-solid fa-chart-column"></i>
+        <span>Profit</span>
+      </a>
+      <a href="me.html" class="nav-item active">
+        <i class="fa-solid fa-user"></i>
+        <span>Me</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Central Configuration, Auth Guard, Validation and Toast Notification Scripts -->
+  <script src="config.js"></script>
+  <script src="auth-guard.js"></script>
+  <script src="validation.js"></script>
+  <script src="toast.js"></script>
+
+  <script>
+    let EXCHANGE_RATE = 12.5; // Default fallback: 12.5 GHS = $1.00 USD
+    let activeDetailView = null;
+    let selectedProofFile = null;
+
+    function resolveRechargeBaseUrl() {
+      if (typeof API_BASE_URL !== 'undefined' && API_BASE_URL) {
+        return API_BASE_URL;
+      }
+      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        return 'http://localhost:8080';
+      }
+      return 'https://schwep-back-production.up.railway.app';
+    }
+
+    function generateRandomReference() {
+      const letters = 'abcdefghijklmnopqrstuvwxyz';
+      let result = '';
+      for (let i = 0; i < 5; i++) {
+        result += letters.charAt(Math.floor(Math.random() * letters.length));
+      }
+      return result;
+    }
+
+    function setPresetAmount(inputId, amount, isUsdt) {
+      const input = document.getElementById(inputId);
+      if (input) {
+        input.value = amount;
+        if (isUsdt) updateUsdtCalc();
+      }
+    }
+
+    function handleImagePreview(event) {
+      const file = event.target.files[0];
+      if (file) {
+        selectedProofFile = file;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById('previewImage').src = e.target.result;
+          document.getElementById('uploadPromptText').style.display = 'none';
+          document.getElementById('previewContainer').style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function clearImagePreview(event) {
+      if (event) event.stopPropagation();
+      selectedProofFile = null;
+      document.getElementById('usdtProofInput').value = '';
+      document.getElementById('previewImage').src = '';
+      document.getElementById('previewContainer').style.display = 'none';
+      document.getElementById('uploadPromptText').style.display = 'flex';
+    }
+
+    async function loadRechargeConfig() {
+      try {
+        const baseUrl = resolveRechargeBaseUrl();
+        const response = await fetchWithAuth(`${baseUrl}/api/recharge/config`);
+        if (!response || !response.ok) return;
+
+        const data = await response.json();
+        if (data.exchangeRate) EXCHANGE_RATE = parseFloat(data.exchangeRate);
+
+        if (data.usdtAddress) document.getElementById('usdtAddressText').innerText = data.usdtAddress;
+        if (data.nxNumber || data.kbNumber) {
+          document.getElementById('nxNumberText').innerText = data.nxNumber || data.kbNumber;
+        }
+        if (data.nxName || data.kbName) {
+          document.getElementById('nxRecipientName').innerText = data.nxName || data.kbName;
+        }
+        if (data.fizzNumber || data.solNumber) {
+          document.getElementById('fizzNumberText').innerText = data.fizzNumber || data.solNumber;
+        }
+        if (data.fizzName || data.solName) {
+          document.getElementById('fizzRecipientName').innerText = data.fizzName || data.solName;
+        }
+      } catch (err) {
+        console.warn("Backend recharge config offline, using local fallback values.", err);
+      }
+    }
+
+    function openPaymentDetail(detailId, title) {
+      document.getElementById('selectionPageWrapper').style.display = 'none';
+
+      const details = document.querySelectorAll('.detail-view');
+      details.forEach(d => d.style.display = 'none');
+
+      document.getElementById(detailId).style.display = 'block';
+      document.getElementById('pageHeaderTitle').innerText = `SCHWEP • ${title}`;
+      activeDetailView = detailId;
+
+      if (detailId === 'nxDetailView') {
+        document.getElementById('nxReferenceText').innerText = generateRandomReference();
+      }
+    }
+
+    function handleHeaderBack() {
+      if (activeDetailView) {
+        document.getElementById(activeDetailView).style.display = 'none';
+        document.getElementById('selectionPageWrapper').style.display = 'block';
+        document.getElementById('pageHeaderTitle').innerText = 'SCHWEP Recharge';
+        activeDetailView = null;
+      } else {
+        window.location.href = 'me.html';
+      }
+    }
+
+    function updateUsdtCalc() {
+      const ghsVal = parseFloat(document.getElementById('usdtAmountInput').value) || 0;
+      const usdtVal = ghsVal / EXCHANGE_RATE;
+      document.getElementById('usdtCalcDisplay').innerText = usdtVal.toFixed(2);
+    }
+
+    function copyToClipboard(elementId) {
+      const textToCopy = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        showToast('Copied to clipboard: ' + textToCopy, 'success');
+      }).catch(err => {
+        console.error('Failed to copy: ', err);
+        showToast('Failed to copy text', 'error');
+      });
+    }
+
+    async function submitDeposit(channelName) {
+      let amountInput = '';
+      let reference = null;
+      let transactionId = null;
+      let targetBtnId = '';
+
+      if (channelName === 'USDT Pay') {
+        amountInput = document.getElementById('usdtAmountInput').value;
+        targetBtnId = 'btnUsdtSubmit';
+
+        if (!selectedProofFile) {
+          showToast('Please upload your payment proof screenshot before submitting request.', 'error');
+          return;
+        }
+      } else if (channelName === 'NX Pay (MTN)') {
+        amountInput = document.getElementById('nxAmountInput').value;
+        reference = document.getElementById('nxReferenceText').innerText;
+        targetBtnId = 'btnNxSubmit';
+      } else if (channelName === 'FIZZ Pay (Telecel)') {
+        amountInput = document.getElementById('fizzAmountInput').value;
+        transactionId = document.getElementById('fizzTxnIdInput').value.trim();
+        targetBtnId = 'btnFizzSubmit';
+
+        if (typeof Validator !== 'undefined' && !Validator.isNotEmpty(transactionId)) {
+          showToast('Please enter your Transaction ID before proceeding.', 'error');
+          return;
+        }
+      }
+
+      const amount = parseFloat(amountInput);
+      if (isNaN(amount) || amount < 100) {
+        showToast('Minimum deposit amount is GHS 100.', 'error');
+        return;
+      }
+
+      const submitBtn = document.getElementById(targetBtnId);
+
+      if (typeof setButtonLoading === 'function') {
+        setButtonLoading(submitBtn, true, 'Submitting...');
+      }
+
+      const baseUrl = resolveRechargeBaseUrl();
+
+      try {
+        let response;
+
+        if (channelName === 'USDT Pay') {
+          const formData = new FormData();
+          formData.append('amount', amount);
+          formData.append('channel', channelName);
+          formData.append('transactionId', 'USDT_' + Date.now());
+          formData.append('proofImage', selectedProofFile);
+
+          const token = localStorage.getItem('token') || localStorage.getItem('authToken') || localStorage.getItem('userToken');
+          const headers = {};
+          if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+          }
+
+          response = await fetch(`${baseUrl}/api/recharge/submit-with-proof`, {
+            method: 'POST',
+            headers: headers,
+            body: formData
+          });
+        } else {
+          const newDepositPayload = {
+            amount: amount,
+            channel: channelName,
+            transactionId: transactionId || reference || 'REC_' + Date.now(),
+            reference: reference
+          };
+
+          response = await fetchWithAuth(`${baseUrl}/api/recharge/submit`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newDepositPayload)
+          });
+        }
+
+        if (response && response.ok) {
+          const data = await response.json();
+
+          if (data.newBalance !== undefined) {
+            localStorage.setItem('userBalance', data.newBalance);
+            showToast(`Deposit confirmed! New Balance: GH₵ ${parseFloat(data.newBalance).toFixed(2)}`, 'success');
+          } else {
+            showToast(`Your ${channelName} deposit of GH₵ ${amount.toFixed(2)} has been submitted!`, 'success');
+          }
+        } else {
+          const errData = await response.json().catch(() => ({}));
+          showToast(errData.message || `Failed to submit deposit. Please check your network.`, 'error');
+        }
+      } catch (err) {
+        console.error('Deposit submit error:', err);
+        showToast(`Network error submitting deposit. Please try again later.`, 'error');
+      } finally {
+        if (typeof setButtonLoading === 'function') {
+          setButtonLoading(submitBtn, false);
+        }
+
+        document.getElementById('usdtAmountInput').value = '';
+        document.getElementById('nxAmountInput').value = '';
+        document.getElementById('fizzAmountInput').value = '';
+        document.getElementById('fizzTxnIdInput').value = '';
+        document.getElementById('usdtCalcDisplay').innerText = '0.00';
+        clearImagePreview();
+
+        setTimeout(() => {
+          handleHeaderBack();
+        }, 1200);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadRechargeConfig);
+  </script>
+</body>
+</html>

@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fund Password - SCHWEP</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#eab308">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="sch12.jpg">
+
+  <!-- Font Awesome for Navigation Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      background-color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-bottom: 86px;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
+      overflow-x: hidden;
+    }
+
+    /* TOP DARK SLATE & GOLD HERO HEADER */
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+    }
+
+    .back-btn {
+      color: #facc15;
+      text-decoration: none;
+      font-size: 1.15rem;
+      font-weight: bold;
+    }
+
+    .brand-header-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-mini-logo {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      object-fit: cover;
+      box-shadow: 0 0 0 1.5px #facc15;
+    }
+
+    .header-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .form-wrapper {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* REAL-TIME USER BAR (BORDERLESS) */
+    .user-profile-bar {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .user-phone {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #facc15;
+    }
+
+    .user-status {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+    }
+
+    .status-badge {
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      background-color: rgba(250, 204, 21, 0.16);
+      color: #facc15;
+    }
+
+    .status-badge.configured {
+      background: linear-gradient(135deg, #facc15, #eab308);
+      color: #0f172a;
+    }
+
+    /* SECURITY NOTICE BANNER (BORDERLESS) */
+    .info-note {
+      background-color: #fefce8;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      color: #854d0e;
+      font-weight: 500;
+      line-height: 1.45;
+      box-shadow: 0 3px 10px rgba(234, 179, 8, 0.12);
+    }
+
+    /* FORM CARD (BORDERLESS) */
+    .fund-card {
+      background-color: #ffffff;
+      border-radius: 16px;
+      padding: 18px 16px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      background-color: #f8fafc;
+      color: #0f172a;
+      outline: none;
+      box-shadow: inset 0 0 0 1.5px transparent, 0 2px 6px rgba(15, 23, 42, 0.04);
+      transition: box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .form-control:focus {
+      background-color: #fefce8;
+      box-shadow: inset 0 0 0 1.5px #eab308, 0 3px 8px rgba(234, 179, 8, 0.16);
+    }
+
+    .form-control::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+      color: #0f172a;
+      border: none;
+      border-radius: 24px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+      box-shadow: 0 6px 14px rgba(234, 179, 8, 0.35);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      opacity: 0.95;
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .submit-btn:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* UNIFORM BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 0 6px 0;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+      z-index: 1000;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #64748b;
+      font-size: 11px;
+      flex: 1;
+    }
+
+    .nav-item i {
+      font-size: 18px;
+      margin-bottom: 3px;
+    }
+
+    .nav-item.active {
+      color: #ca8a04;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="header">
+      <a href="me.html" class="back-btn">❮</a>
+      <div class="brand-header-group">
+        <img src="sch12.jpg" alt="SCHWEP" class="brand-mini-logo">
+        <span class="header-title">SCHWEP Fund Password</span>
+      </div>
+      <div style="width: 16px;"></div>
+    </div>
+
+    <div class="form-wrapper">
+      <!-- Real-Time System User Account Card -->
+      <div class="user-profile-bar" id="userProfileBar">
+        <div class="user-info">
+          <span class="user-phone" id="displayUserPhone">Loading account...</span>
+          <span class="user-status" id="displayUserId">System ID: --</span>
+        </div>
+        <span class="status-badge" id="displayFundStatus">Checking...</span>
+      </div>
+
+      <div class="info-note">
+        Your Fund Password is required to authorize all future withdrawals. Confirm your main Account Password to set or update your 4–6 digit PIN.
+      </div>
+
+      <form id="fundPasswordForm" class="fund-card" onsubmit="handleSaveFundPassword(event)">
+        <div class="form-group">
+          <label class="form-label" for="accountPassword">Account Login Password</label>
+          <input type="password" id="accountPassword" class="form-control" placeholder="Enter main account password" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="newFundPassword">New Fund Password</label>
+          <input type="password" id="newFundPassword" class="form-control" placeholder="Enter fund password (4-6 digits)" required minlength="4" maxlength="6" inputmode="numeric" pattern="\d{4,6}" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirmFundPassword">Confirm Fund Password</label>
+          <input type="password" id="confirmFundPassword" class="form-control" placeholder="Re-enter fund password" required minlength="4" maxlength="6" inputmode="numeric" pattern="\d{4,6}" />
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">Save Fund Password</button>
+      </form>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <div class="bottom-nav">
+      <a href="home.html" class="nav-item">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </a>
+      <a href="invite.html" class="nav-item">
+        <i class="fa-solid fa-user-group"></i>
+        <span>Team</span>
+      </a>
+      <a href="device.html" class="nav-item">
+        <i class="fa-solid fa-headset"></i>
+        <span>Device</span>
+      </a>
+      <a href="profit.html" class="nav-item">
+        <i class="fa-solid fa-chart-column"></i>
+        <span>Profit</span>
+      </a>
+      <a href="me.html" class="nav-item active">
+        <i class="fa-solid fa-user"></i>
+        <span>My</span>
+      </a>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="toast.js"></script>
+
+  <script>
+    function notifyUser(message, type = 'info') {
+      if (typeof showToast === 'function') {
+        showToast(message, type);
+      } else {
+        alert(message);
+      }
+    }
+
+    function getBaseUrl() {
+      return typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : 'https://schwep-back-production.up.railway.app';
+    }
+
+    function getAuthToken() {
+      return localStorage.getItem('userToken') || localStorage.getItem('token');
+    }
+
+    async function fetchAndStoreUserProfile() {
+      const token = getAuthToken();
+      if (!token) {
+        notifyUser('Session expired. Please log in again.', 'error');
+        window.location.href = 'login.html';
+        return;
+      }
+
+      try {
+        const response = await fetch(`${getBaseUrl()}/api/user/profile`, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          const user = data.user;
+
+          sessionStorage.setItem('schwep_user_system_data', JSON.stringify({
+            id: user.id,
+            phone: user.phone,
+            isFundPasswordSet: user.hasFundPassword,
+            updatedAt: new Date().toISOString()
+          }));
+
+          document.getElementById('displayUserPhone').innerText = user.phone || 'User Account';
+          document.getElementById('displayUserId').innerText = `ID: ${user.id}`;
+
+          const statusBadge = document.getElementById('displayFundStatus');
+          if (user.hasFundPassword) {
+            statusBadge.innerText = 'Password Set';
+            statusBadge.classList.add('configured');
+          } else {
+            statusBadge.innerText = 'Not Set';
+            statusBadge.classList.remove('configured');
+          }
+        } else {
+          notifyUser(data.message || 'Unable to retrieve user details.', 'error');
+        }
+      } catch (err) {
+        console.error('Real-time system detail fetch error:', err);
+      }
+    }
+
+    async function handleSaveFundPassword(event) {
+      event.preventDefault();
+
+      const accountPassword = document.getElementById('accountPassword').value.trim();
+      const newFundPassword = document.getElementById('newFundPassword').value.trim();
+      const confirmFundPassword = document.getElementById('confirmFundPassword').value.trim();
+      const submitBtn = document.getElementById('submitBtn');
+
+      if (!/^\d{4,6}$/.test(newFundPassword)) {
+        notifyUser('Fund password must be 4-6 numeric digits.', 'error');
+        return;
+      }
+
+      if (newFundPassword !== confirmFundPassword) {
+        notifyUser('Fund passwords do not match.', 'error');
+        return;
+      }
+
+      const token = getAuthToken();
+      submitBtn.disabled = true;
+      submitBtn.innerText = 'Saving...';
+
+      try {
+        const response = await fetch(`${getBaseUrl()}/api/auth/set-fund-password`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            accountPassword,
+            fundPassword: newFundPassword,
+            confirmFundPassword
+          })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          const systemData = JSON.parse(sessionStorage.getItem('schwep_user_system_data') || '{}');
+          systemData.isFundPasswordSet = true;
+          sessionStorage.setItem('schwep_user_system_data', JSON.stringify(systemData));
+
+          notifyUser('Fund password updated successfully!', 'success');
+          setTimeout(() => {
+            window.location.href = 'me.html';
+          }, 1200);
+        } else {
+          notifyUser(data.message || 'Failed to update fund password.', 'error');
+        }
+      } catch (err) {
+        console.error('Backend request error:', err);
+        notifyUser('Server communication error.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Save Fund Password';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', fetchAndStoreUserProfile);
+  </script>
+</body>
+</html>
