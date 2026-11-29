@@ -698,21 +698,27 @@
       const finalPrizeLabel = spinResult.rewardLabel || PRIZES[winningIndex].label;
 
       const canvas = document.getElementById('wheelCanvas');
-const sliceDeg = 360 / PRIZES.length;
-const sliceCenterDeg = winningIndex * sliceDeg + sliceDeg / 2;
-const targetDeg = 6 * 360 + (((360 - sliceCenterDeg) % 360 + 360) % 360);
+      const sliceDeg = 360 / PRIZES.length;
+      const sliceCenterDeg = winningIndex * sliceDeg + sliceDeg / 2;
+      const stopAngleMod = (((360 - sliceCenterDeg) % 360) + 360) % 360;
+      const targetDeg = 6 * 360 + stopAngleMod;
 
-canvas.style.transition = 'none';
-canvas.style.transform = 'rotate(0deg)';
-canvas.getBoundingClientRect();
+      canvas.style.transition = 'none';
+      canvas.style.transform = 'none';
+      canvas.animate(
+        [
+          { transform: 'rotate(0deg)' },
+          { transform: `rotate(${targetDeg}deg)` }
+        ],
+        {
+          duration: 4400,
+          easing: 'cubic-bezier(0.16, 0.88, 0.22, 1)',
+          fill: 'forwards'
+        }
+      );
 
-requestAnimationFrame(() => {
-  canvas.style.transition = 'transform 4.4s cubic-bezier(0.16, 0.88, 0.22, 1)';
-  canvas.style.transform = `rotate(${targetDeg}deg)`;
-});
-
-document.getElementById('resultBanner').textContent =
-  `-${SPIN_COST.toFixed(2)} GHS charged • Wheel spinning...`;
+      document.getElementById('resultBanner').textContent =
+        `-${SPIN_COST.toFixed(2)} GHS charged • Wheel spinning...`;
 
       setTimeout(async () => {
         if (spinResult.balance !== undefined && !Number.isNaN(parseFloat(spinResult.balance))) {
