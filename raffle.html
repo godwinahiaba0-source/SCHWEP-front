@@ -700,15 +700,15 @@
       // Slice i center starts at (i * sliceDeg + sliceDeg / 2) clockwise from 12 o'clock.
       // Rotating clockwise by (360 - sliceCenterDeg) brings that slice center directly under the top pointer.
       const canvas = document.getElementById('wheelCanvas');
-      const sliceDeg = 360 / PRIZES.length;
-      const sliceCenterDeg = winningIndex * sliceDeg + sliceDeg / 2;
-      const desiredModDeg = (((360 - sliceCenterDeg) % 360) + 360) % 360;
-      const currentModDeg = ((currentRotation % 360) + 360) % 360;
-      let deltaDeg = (desiredModDeg - currentModDeg + 360) % 360;
-      if (deltaDeg < 15) deltaDeg += 360;
+const sliceDeg = 360 / PRIZES.length;
+const sliceCenterDeg = winningIndex * sliceDeg + sliceDeg / 2;
+const desiredModDeg = (((360 - sliceCenterDeg) % 360) + 360) % 360;
+const currentModDeg = ((currentRotation % 360) + 360) % 360;
+let deltaDeg = (desiredModDeg - currentModDeg + 360) % 360;
+if (deltaDeg < 36) deltaDeg += 360;
 
-      currentRotation += 6 * 360 + deltaDeg;
-      canvas.style.transform = `rotate(${currentRotation}deg)`;
+currentRotation += 6 * 360 + deltaDeg;
+canvas.style.transform = `rotate(${currentRotation}deg)`;
       document.getElementById('resultBanner').textContent =
         `-${SPIN_COST.toFixed(2)} GHS charged • Wheel spinning...`;
 
