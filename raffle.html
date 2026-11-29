@@ -374,7 +374,7 @@
     </div>
 
     <div class="result-banner" id="resultBanner">
-      Each spin costs 5.00 GHS from your balance and can be played anytime!
+      Each spin costs 5.00 GHS from your balance and settles live on the server.
     </div>
 
     <div class="history-card">
@@ -411,7 +411,7 @@
   <script>
     const SPIN_COST = 5;
 
-    // Exact prizes and backend winning probabilities (total = 100%)
+    // Must stay aligned with PRIZES in spinController.js
     const PRIZES = [
       { label: '0.50 GHS', amount: 0.5, weight: 17 },
       { label: '1.00 GHS', amount: 1, weight: 20 },
@@ -442,6 +442,10 @@
       return 'https://schwep-back-production.up.railway.app';
     }
 
+    function getAuthToken() {
+      return localStorage.getItem('token') || localStorage.getItem('userToken');
+    }
+
     function notify(msg, type = 'info') {
       if (typeof showToast === 'function') {
         showToast(msg, type);
@@ -451,32 +455,22 @@
     }
 
     function persistCachedBalance(balanceValue) {
+      const numeric = Number(balanceValue);
+      if (Number.isNaN(numeric)) return;
+      localStorage.setItem('val_balance', numeric.toFixed(2));
       try {
         const cachedUser = JSON.parse(localStorage.getItem('userData') || '{}');
         if (cachedUser && typeof cachedUser === 'object') {
-          cachedUser.balance = Number(balanceValue.toFixed(2));
+          cachedUser.balance = Number(numeric.toFixed(2));
           localStorage.setItem('userData', JSON.stringify(cachedUser));
         }
       } catch (e) {}
     }
 
-    function pickWeightedPrizeIndex() {
-      const totalWeight = PRIZES.reduce((sum, item) => sum + item.weight, 0);
-      let roll = Math.random() * totalWeight;
-      for (let i = 0; i < PRIZES.length; i++) {
-        roll -= PRIZES[i].weight;
-        if (roll <= 0) {
-          return i;
-        }
-      }
-      return 0;
-    }
-
     function findPrizeIndexByAmount(amount) {
       const numeric = Number(amount);
       if (Number.isNaN(numeric)) return -1;
-      const exactIdx = PRIZES.findIndex(p => Math.abs(p.amount - numeric) < 0.001);
-      return exactIdx;
+      return PRIZES.findIndex(p => Math.abs(p.amount - numeric) < 0.001);
     }
 
     function drawWheel() {
@@ -517,7 +511,7 @@
       });
     }
 
-    function loadSpinHistory() {
+    function loadCachedHistory() {
       try {
         const saved = JSON.parse(localStorage.getItem(SPIN_HISTORY_KEY) || '[]');
         spinHistory = Array.isArray(saved) ? saved : [];
@@ -527,11 +521,11 @@
       updateUI();
     }
 
-    function saveSpinHistory() {
+    function saveCachedHistory() {
       localStorage.setItem(SPIN_HISTORY_KEY, JSON.stringify(spinHistory.slice(0, 10)));
     }
 
-    async function fetchUserBalance() {
+    async function fetchLiveBalance() {
       try {
         const cachedUser = JSON.parse(localStorage.getItem('userData') || '{}');
         if (cachedUser && cachedUser.balance !== undefined) {
@@ -540,7 +534,7 @@
         }
       } catch (e) {}
 
-      const token = localStorage.getItem('token') || localStorage.getItem('userToken');
+      const token = getAuthToken();
       if (!token) return;
 
       let baseUrl = resolveBaseUrl();
@@ -566,9 +560,9 @@
       }
     }
 
-    async function syncSpinWithBackend(prize) {
-      const token = localStorage.getItem('token') || localStorage.getItem('userToken');
-      if (!token) return null;
+    async function fetchLiveHistory() {
+      const token = getAuthToken();
+      if (!token) return;
 
       let baseUrl = resolveBaseUrl();
       if (!baseUrl.startsWith('http')) {
@@ -576,27 +570,56 @@
       }
 
       try {
-        const res = await fetch(`${baseUrl}/api/spin/claim`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            spinCost: SPIN_COST,
-            rewardAmount: prize.amount,
-            rewardLabel: prize.label,
-            probability: prize.weight
-          })
+        const res = await fetch(`${baseUrl}/api/spin/history`, {
+          headers: { 'Authorization': `Bearer ${token}` }
         });
-
-        if (res.ok) {
-          return await res.json();
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.success && Array.isArray(data.history)) {
+          spinHistory = data.history.map(row => {
+            const amt = Number(row.reward_amount) || 0;
+            const timeLabel = row.created_at
+              ? new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+              : 'Recent';
+            return {
+              label: amt > 0 ? `Won ${row.reward_label}` : 'No Prize (0.00 GHS)',
+              amount: amt,
+              time: timeLabel
+            };
+          });
+          saveCachedHistory();
+          renderHistory();
         }
       } catch (e) {
-        // Keep local balance update if backend spin endpoint is not deployed yet
+        console.error('Spin history sync error:', e);
       }
-      return null;
+    }
+
+    async function requestLiveSpinClaim() {
+      const token = getAuthToken();
+      if (!token) {
+        throw new Error('Please log in first to spin.');
+      }
+
+      let baseUrl = resolveBaseUrl();
+      if (!baseUrl.startsWith('http')) {
+        baseUrl = 'https://' + baseUrl;
+      }
+
+      const res = await fetch(`${baseUrl}/api/spin/claim`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ spinCost: SPIN_COST })
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Unable to process spin with server.');
+      }
+      return data;
     }
 
     function updateUI() {
@@ -645,7 +668,7 @@
       }).join('');
     }
 
-    function startSpin() {
+    async function startSpin() {
       if (isSpinning) return;
 
       if (currentBalance < SPIN_COST) {
@@ -654,51 +677,46 @@
         return;
       }
 
-      // Deduct 5.00 GHS upfront before spinning
-      currentBalance = Number((currentBalance - SPIN_COST).toFixed(2));
-      persistCachedBalance(currentBalance);
       isSpinning = true;
       updateUI();
+      document.getElementById('resultBanner').textContent = 'Authorizing spin with server...';
+
+      let spinResult;
+      try {
+        spinResult = await requestLiveSpinClaim();
+      } catch (err) {
+        isSpinning = false;
+        updateUI();
+        notify(err.message, 'error');
+        document.getElementById('resultBanner').textContent = err.message;
+        return;
+      }
+
+      const finalPrizeAmount = Number(spinResult.rewardAmount) || 0;
+      const matchedIdx = findPrizeIndexByAmount(finalPrizeAmount);
+      const winningIndex = matchedIdx >= 0 ? matchedIdx : PRIZES.length - 1;
+      const finalPrizeLabel = spinResult.rewardLabel || PRIZES[winningIndex].label;
 
       const canvas = document.getElementById('wheelCanvas');
       const sliceDeg = 360 / PRIZES.length;
-      const winningIndex = pickWeightedPrizeIndex();
-      const winningPrize = PRIZES[winningIndex];
-
-      // Align the center of winningIndex under the top pointer
       const sliceCenterDeg = winningIndex * sliceDeg + sliceDeg / 2;
       const targetAngleInCycle = (360 - sliceCenterDeg) % 360;
       const currentCycleMod = currentRotation % 360;
       let delta = targetAngleInCycle - currentCycleMod;
       if (delta < 0) delta += 360;
 
-      const extraSpins = 6 * 360;
-      currentRotation += extraSpins + delta;
+      currentRotation += 6 * 360 + delta;
       canvas.style.transform = `rotate(${currentRotation}deg)`;
-
       document.getElementById('resultBanner').textContent =
-        `-${SPIN_COST.toFixed(2)} GHS deducted • Wheel spinning...`;
+        `-${SPIN_COST.toFixed(2)} GHS charged • Wheel spinning...`;
 
       setTimeout(async () => {
-        const backendData = await syncSpinWithBackend(winningPrize);
-        let finalPrizeAmount = winningPrize.amount;
-        let finalPrizeLabel = winningPrize.label;
-
-        const serverReward = backendData?.rewardAmount ?? backendData?.prizeAmount ?? backendData?.data?.rewardAmount;
-        if (serverReward !== undefined && !Number.isNaN(parseFloat(serverReward))) {
-          finalPrizeAmount = parseFloat(serverReward);
-          const matchedIdx = findPrizeIndexByAmount(finalPrizeAmount);
-          finalPrizeLabel = matchedIdx >= 0 ? PRIZES[matchedIdx].label : `${finalPrizeAmount.toFixed(2)} GHS`;
-        }
-
-        const serverBalance = backendData?.balance ?? backendData?.user?.balance ?? backendData?.data?.balance;
-        if (serverBalance !== undefined && !Number.isNaN(parseFloat(serverBalance))) {
-          currentBalance = parseFloat(serverBalance);
+        if (spinResult.balance !== undefined && !Number.isNaN(parseFloat(spinResult.balance))) {
+          currentBalance = parseFloat(spinResult.balance);
+          persistCachedBalance(currentBalance);
         } else {
-          currentBalance = Number((currentBalance + finalPrizeAmount).toFixed(2));
+          await fetchLiveBalance();
         }
-
-        persistCachedBalance(currentBalance);
 
         const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         spinHistory.unshift({
@@ -706,8 +724,8 @@
           amount: finalPrizeAmount,
           time: `Today, ${nowTime}`
         });
-
-        saveSpinHistory();
+        saveCachedHistory();
+        await fetchLiveHistory();
 
         const netChange = finalPrizeAmount - SPIN_COST;
         const netLabel = netChange >= 0 ? `+${netChange.toFixed(2)}` : netChange.toFixed(2);
@@ -729,8 +747,9 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       drawWheel();
-      loadSpinHistory();
-      fetchUserBalance();
+      loadCachedHistory();
+      fetchLiveBalance();
+      fetchLiveHistory();
     });
   </script>
 </body>
