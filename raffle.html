@@ -697,20 +697,23 @@
       const winningIndex = matchedIdx >= 0 ? matchedIdx : PRIZES.length - 1;
       const finalPrizeLabel = spinResult.rewardLabel || PRIZES[winningIndex].label;
 
-      // Slice i center starts at (i * sliceDeg + sliceDeg / 2) clockwise from 12 o'clock.
-      // Rotating clockwise by (360 - sliceCenterDeg) brings that slice center directly under the top pointer.
       const canvas = document.getElementById('wheelCanvas');
 const sliceDeg = 360 / PRIZES.length;
 const sliceCenterDeg = winningIndex * sliceDeg + sliceDeg / 2;
-const desiredModDeg = (((360 - sliceCenterDeg) % 360) + 360) % 360;
-const currentModDeg = ((currentRotation % 360) + 360) % 360;
-let deltaDeg = (desiredModDeg - currentModDeg + 360) % 360;
-if (deltaDeg < 36) deltaDeg += 360;
+const targetDeg = 6 * 360 + ((360 - sliceCenterDeg) % 360);
 
-currentRotation += 6 * 360 + deltaDeg;
-canvas.style.transform = `rotate(${currentRotation}deg)`;
-      document.getElementById('resultBanner').textContent =
-        `-${SPIN_COST.toFixed(2)} GHS charged • Wheel spinning...`;
+// Reset to 0deg instantaneously before animating to targetDeg so modulo drift cannot happen
+canvas.style.transition = 'none';
+canvas.style.transform = 'rotate(0deg)';
+canvas.getBoundingClientRect(); // force reflow
+
+requestAnimationFrame(() => {
+  canvas.style.transition = 'transform 4.4s cubic-bezier(0.16, 0.88, 0.22, 1)';
+  canvas.style.transform = `rotate(${targetDeg}deg)`;
+});
+
+document.getElementById('resultBanner').textContent =
+  `-${SPIN_COST.toFixed(2)} GHS charged • Wheel spinning...`;
 
       setTimeout(async () => {
         if (spinResult.balance !== undefined && !Number.isNaN(parseFloat(spinResult.balance))) {
