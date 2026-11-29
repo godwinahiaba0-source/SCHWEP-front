@@ -219,6 +219,43 @@
           </form>
         </div>
 
+        <!-- Bonus Code Generator Panel -->
+        <div class="card">
+          <h2>Bonus Code Generator</h2>
+          <form onsubmit="createBonusCodeAdmin(event)">
+            <div class="form-group">
+              <label>Bonus Code</label>
+              <div style="display: flex; gap: 6px;">
+                <input type="text" id="bonusCodeValue" placeholder="e.g. SCHWEP50" maxlength="32" style="text-transform: uppercase;" required>
+                <button type="button" class="btn" style="background:#334155; white-space:nowrap;" onclick="generateRandomBonusCode()">Auto</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Reward Amount (GHS)</label>
+              <input type="number" step="0.01" min="0.01" id="bonusCodeAmount" placeholder="e.g. 20.00" required>
+            </div>
+            <div class="form-group">
+              <label>Max Total Claims (Users)</label>
+              <input type="number" min="1" id="bonusCodeMaxClaims" value="100" required>
+            </div>
+            <div class="form-group">
+              <label>Expiry Date & Time (Optional)</label>
+              <input type="datetime-local" id="bonusCodeExpiresAt">
+            </div>
+            <button type="submit" class="btn btn-success" style="width:100%;">Create Bonus Code</button>
+          </form>
+
+          <div style="margin-top: 14px; border-top: 1px solid #1f2937; padding-top: 12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="font-size:0.82rem; color:#38bdf8;">Created Bonus Codes</strong>
+              <button type="button" class="action-btn btn" style="font-size:0.7rem;" onclick="loadAdminBonusCodes()">Reload</button>
+            </div>
+            <div id="adminBonusCodesList" style="display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto;">
+              <div style="color:#9ca3af; font-size:0.78rem; text-align:center; padding:8px 0;">No bonus codes loaded yet.</div>
+            </div>
+          </div>
+        </div>
+
         <!-- Manual Balance Adjuster -->
         <div class="card">
           <h2>Manual Balance Adjustment</h2>
@@ -854,6 +891,102 @@
         `;
       } catch (e) {
         document.getElementById('treeModalContent').innerHTML = `<p style="color:#ef4444; text-align:center; padding:20px;">Failed to fetch referral tree.</p>`;
+      }
+    }
+
+    function generateRandomBonusCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let suffix = '';
+      for (let i = 0; i < 6; i++) {
+        suffix += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      document.getElementById('bonusCodeValue').value = `SCHWEP${suffix}`;
+    }
+
+    async function createBonusCodeAdmin(e) {
+      e.preventDefault();
+      const code = document.getElementById('bonusCodeValue').value.trim().toUpperCase();
+      const amount = parseFloat(document.getElementById('bonusCodeAmount').value);
+      const maxClaims = parseInt(document.getElementById('bonusCodeMaxClaims').value, 10) || 100;
+      const expiresRaw = document.getElementById('bonusCodeExpiresAt').value;
+      const expiresAt = expiresRaw ? new Date(expiresRaw).toISOString() : null;
+
+      if (!code || Number.isNaN(amount) || amount <= 0) {
+        alert('Enter a valid bonus code and positive GHS amount.');
+        return;
+      }
+
+      try {
+        const res = await apiRequest('/api/bonus/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, amount, maxClaims, expiresAt })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          showToast(data.message || `Created code ${code}`);
+          document.getElementById('bonusCodeValue').value = '';
+          document.getElementById('bonusCodeAmount').value = '';
+          document.getElementById('bonusCodeExpiresAt').value = '';
+          copyText(code);
+          loadAdminBonusCodes();
+        } else {
+          alert(data.message || 'Failed to create bonus code.');
+        }
+      } catch (err) {
+        alert('Error creating bonus code.');
+      }
+    }
+
+    async function loadAdminBonusCodes() {
+      const container = document.getElementById('adminBonusCodesList');
+      if (!container) return;
+      try {
+        const res = await apiRequest('/api/bonus/list');
+        if (!res.ok) return;
+        const data = await res.json();
+        const codes = data.codes || data.bonusCodes || [];
+        if (!codes.length) {
+          container.innerHTML = `<div style="color:#9ca3af; font-size:0.78rem; text-align:center; padding:8px 0;">No bonus codes created yet.</div>`;
+          return;
+        }
+        container.innerHTML = codes.map(c => {
+          const active = Boolean(c.is_active);
+          return `
+            <div style="background:#030712; border:1px solid #1f2937; border-radius:8px; padding:8px 10px; font-size:0.78rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <span class="copy-pill" onclick="copyText('${c.code}')">${c.code} 📋</span>
+                <strong style="color:#22c55e;">+${parseFloat(c.amount || 0).toFixed(2)} GHS</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; color:#9ca3af; font-size:0.72rem;">
+                <span>Claims: ${c.claimed_count || 0} / ${c.max_claims || 100}</span>
+                <span>
+                  <span class="badge ${active ? 'badge-approved' : 'badge-rejected'}" style="margin-right:4px;">${active ? 'ACTIVE' : 'PAUSED'}</span>
+                  <button type="button" class="action-btn ${active ? 'btn-warning' : 'btn-success'}" style="padding:2px 6px; font-size:0.68rem;" onclick="toggleBonusCodeStatus(${c.id}, ${active ? 0 : 1})">${active ? 'Pause' : 'Activate'}</button>
+                </span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {}
+    }
+
+    async function toggleBonusCodeStatus(id, isActive) {
+      try {
+        const res = await apiRequest('/api/bonus/toggle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, isActive })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          showToast(data.message || 'Bonus code status updated');
+          loadAdminBonusCodes();
+        } else {
+          alert(data.message || 'Failed to update code status.');
+        }
+      } catch (e) {
+        alert('Error updating bonus code status.');
       }
     }
 
