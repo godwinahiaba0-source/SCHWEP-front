@@ -202,7 +202,7 @@
     .btn-device { background: linear-gradient(90deg, #f97316, #ea580c); }
     .btn-fund { background: linear-gradient(90deg, #16a34a, #15803d); }
 
-    /* UNIQUE SCHWEP FEATURE CARDS (PLATFORM INTRO & INVITE TO JOIN) */
+    /* UNIQUE SCHWEP FEATURE CARDS */
     .promo-section {
       padding: 0 12px;
       display: flex;
@@ -319,6 +319,30 @@
       font-weight: 500;
     }
 
+    /* Card 3: Bonus Code — Amber Gold & Dark Slate */
+    .card-bonus {
+      background: linear-gradient(120deg, #fffbeb 0%, #fef3c7 60%, #fde68a 100%);
+      border: 1.5px solid #eab308;
+      color: var(--schwep-dark);
+      box-shadow: 0 4px 12px rgba(202, 138, 4, 0.16);
+    }
+
+    .card-bonus .schwep-feature-icon-box {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #facc15;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.2);
+    }
+
+    .card-bonus .schwep-feature-title {
+      color: var(--schwep-dark);
+    }
+
+    .card-bonus .schwep-feature-sub {
+      font-size: 0.72rem;
+      color: var(--schwep-slate);
+      font-weight: 600;
+    }
+
     .sparkle-accent {
       position: absolute;
       border-radius: 50%;
@@ -338,59 +362,7 @@
       z-index: 2;
       opacity: 0.8;
     }
-  </style>
 
-  <!-- BONUS CODE BANNER CARD -->
-  <a href="bonus.html" style="
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-    border-radius: 16px;
-    padding: 14px 16px;
-    margin-top: 12px;
-    margin-bottom: 14px;
-    text-decoration: none;
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
-    border: 1.5px solid rgba(250, 204, 21, 0.45);
-  ">
-    <div style="display: flex; align-items: center; gap: 12px;">
-      <div style="
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #0f172a;
-        font-size: 1.2rem;
-        font-weight: 900;
-        box-shadow: 0 4px 10px rgba(234, 179, 8, 0.35);
-        flex-shrink: 0;
-      ">
-        <i class="fa-solid fa-ticket"></i>
-      </div>
-      <div>
-        <div style="
-          color: #facc15;
-          font-size: 0.92rem;
-          font-weight: 900;
-          letter-spacing: 0.4px;
-          text-transform: uppercase;
-        ">BONUS CODE</div>
-        <div style="
-          color: #cbd5e1;
-          font-size: 0.76rem;
-          font-weight: 600;
-          margin-top: 2px;
-        ">Enter promo or gift code to claim GHS</div>
-      </div>
-    </div>
-    <div style="color: #facc15; font-size: 1rem; font-weight: 800;">❯</div>
-  </a>
-
-  <style>
     /* VERTICAL LIVE SCROLLING MEMBERSHIP LIST */
     .membership-container {
       padding: 0 12px 16px 12px;
@@ -580,19 +552,17 @@
 
   <div class="app-container">
 
-    <!-- SCHWEP TOP BANNER SLIDER (sch1.jpg - sch8.jpg) -->
+    <!-- SCHWEP TOP BANNER SLIDER -->
     <div class="banner-wrapper">
       <div class="top-banner">
-        <img id="bannerImage" src="sch1.jpg" alt="SCHWEP Hero Banner" class="banner-slide fade-in">
+        <img id="bannerImage" src="" alt="SCHWEP Hero Banner" class="banner-slide fade-in">
       </div>
     </div>
 
     <div class="notice-bar">
       <i class="fa-solid fa-bullhorn notice-speaker-icon"></i>
       <div class="notice-marquee-wrapper">
-        <div class="notice-content" id="noticeMarquee">
-          Welcome to SCHWEP! Congratulations to ****1357 for recommending a subordinate to become VIP2 and earning 20.00GHS commission!
-        </div>
+        <div class="notice-content" id="noticeMarquee"></div>
       </div>
     </div>
 
@@ -634,78 +604,27 @@
         </div>
         <i class="fa-solid fa-chevron-right card-chevron"></i>
       </a>
+
+      <a href="bonus.html" class="schwep-feature-card card-bonus">
+        <div class="schwep-feature-left">
+          <div class="schwep-feature-icon-box">
+            <i class="fa-solid fa-ticket"></i>
+          </div>
+          <div class="schwep-feature-text">
+            <span class="schwep-feature-title">Bonus Code</span>
+            <span class="schwep-feature-sub">Enter promo or gift code to claim GHS</span>
+          </div>
+        </div>
+        <i class="fa-solid fa-chevron-right card-chevron"></i>
+      </a>
     </div>
 
-    <!-- VERTICAL LIVE SCROLLING MEMBERSHIP LIST WITH DISTINCT FACES -->
+    <!-- VERTICAL LIVE SCROLLING MEMBERSHIP LIST -->
     <div class="membership-container">
       <h3 class="membership-title">Membership list</h3>
 
       <div class="scroll-list-viewport">
-        <div class="scroll-list-track" id="membershipListTrack">
-          <div class="member-item">
-            <div class="member-user-info">
-              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80" class="member-avatar" alt="member">
-              <span class="member-text">Congratulations ****1173</span>
-            </div>
-            <span class="member-amount">124.80GHS</span>
-          </div>
-
-          <div class="member-item">
-            <div class="member-user-info">
-              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" class="member-avatar" alt="member">
-              <span class="member-text">Congratulations ****4082</span>
-            </div>
-            <span class="member-amount">908.88GHS</span>
-          </div>
-
-          <div class="member-item">
-            <div class="member-user-info">
-              <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80" class="member-avatar" alt="member">
-              <span class="member-text">Congratulations ****8256</span>
-            </div>
-            <span class="member-amount">6.24GHS</span>
-          </div>
-
-          <div class="member-item">
-            <div class="member-user-info">
-              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80" class="member-avatar" alt="member">
-              <span class="member-text">Congratulations ****2373</span>
-            </div>
-            <span class="member-amount">11.04GHS</span>
-          </div>
-
-          <div class="member-item">
-            <div class="member-user-info">
-              <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=100&q=80" class="member-avatar" alt="member">
-              <span class="member-text">Congratulations ****0849</span>
-            </div>
-            <span class="member-amount">68.16GHS</span>
-          </div>
-
-          <div class="member-item">
-            <div class="member-user-info">
-              <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=100&q=80" class="member-avatar" alt="member">
-              <span class="member-text">Congratulations ****9332</span>
-            </div>
-            <span class="member-amount">124.80GHS</span>
-          </div>
-
-          <div class="member-item">
-            <div class="member-user-info">
-              <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=100&q=80" class="member-avatar" alt="member">
-              <span class="member-text">Congratulations ****0947</span>
-            </div>
-            <span class="member-amount">416.64GHS</span>
-          </div>
-
-          <div class="member-item">
-            <div class="member-user-info">
-              <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80" class="member-avatar" alt="member">
-              <span class="member-text">Congratulations ****9821</span>
-            </div>
-            <span class="member-amount">215.50GHS</span>
-          </div>
-        </div>
+        <div class="scroll-list-track" id="membershipListTrack"></div>
       </div>
     </div>
 
@@ -737,8 +656,7 @@
   <div class="notice-modal-overlay" id="noticeModal">
     <div class="notice-modal-card">
       <div class="notice-modal-inner">
-        <p>Dear SCHWEP users:</p>
-        <p id="noticeModalText">SCHWEP's 15-day cycle YF Life fund has progressed to the fourth stage. The maximum investment can be 60,000GH, with an interest rate of 50%. After 15 days, the principal and income will be 90,000GH, which will be automatically returned to your SCHWEP account balance. If you have any questions, please check your group announcements or consult your team guide for details.</p>
+        <p id="noticeModalText"></p>
       </div>
       <button class="notice-modal-close-btn" id="closeNoticeBtn">✕</button>
     </div>
@@ -750,17 +668,7 @@
 
   <script>
     (function() {
-      // Banner slider using sch1.jpg through sch8.jpg
-      let bannerImages = [
-        'sch1.jpg',
-        'sch2.jpg',
-        'sch3.jpg',
-        'sch4.jpg',
-        'sch5.jpg',
-        'sch6.jpg',
-        'sch7.jpg',
-        'sch8.jpg'
-      ];
+      let bannerImages = [];
       let currentIndex = 0;
       const bannerImg = document.getElementById('bannerImage');
 
@@ -777,25 +685,6 @@
         }, 300);
       }, 4000);
 
-      // Distinct avatar pool for dynamic backend memberships
-      const distinctAvatars = [
-        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80',
-        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80',
-        'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80',
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80',
-        'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=100&q=80',
-        'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=100&q=80',
-        'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=100&q=80',
-        'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80'
-      ];
-
-      // Duplicate initial list seamlessly for smooth marquee loop
-      const initialTrack = document.getElementById('membershipListTrack');
-      if (initialTrack) {
-        initialTrack.innerHTML = initialTrack.innerHTML + initialTrack.innerHTML;
-      }
-
-      // Modal Elements & LocalStorage Dismissal Logic
       const modal = document.getElementById('noticeModal');
       const closeBtn = document.getElementById('closeNoticeBtn');
       let currentNoticeIdentifier = null;
@@ -832,78 +721,50 @@
         }
       }
 
-      async function fetchStandaloneNotice() {
-        try {
-          const baseUrl = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '';
-          const response = await fetch(`${baseUrl}/api/notice`);
-          const data = await response.json();
-
-          if (data.success && data.notice) {
-            displayModalNoticeIfNeeded(data.notice);
-            if (data.notice.message) {
-              document.getElementById('noticeMarquee').innerText = data.notice.message;
-            }
-          }
-        } catch (err) {
-          console.warn("Standalone notice fetch skipped or unavailable:", err);
-        }
-      }
-
       async function fetchHomeData() {
         const token = localStorage.getItem('userToken');
-        let fetchedHomeData = false;
+        const baseUrl = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '';
 
-        try {
-          const baseUrl = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '';
-          const response = await fetch(`${baseUrl}/api/home/config`, {
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': token ? `Bearer ${token}` : ''
-            }
-          });
-
-          if (response.ok) {
-            const data = await response.json();
-
-            if (data.popupNotice) {
-              displayModalNoticeIfNeeded(data.popupNotice);
-              fetchedHomeData = true;
-            }
-
-            if (data.notice) {
-              document.getElementById('noticeMarquee').innerText = data.notice;
-            }
-
-            if (data.banners && Array.isArray(data.banners) && data.banners.length > 0) {
-              bannerImages = data.banners;
-              currentIndex = 0;
-              bannerImg.src = bannerImages[0];
-            }
-
-            if (data.memberships && Array.isArray(data.memberships) && data.memberships.length > 0) {
-              const track = document.getElementById('membershipListTrack');
-              const memberHTML = data.memberships.map((m, idx) => {
-                const avatarSrc = m.avatar || distinctAvatars[idx % distinctAvatars.length];
-                return `
-                  <div class="member-item">
-                    <div class="member-user-info">
-                      <img src="${avatarSrc}" class="member-avatar" alt="member">
-                      <span class="member-text">Congratulations ${m.username}</span>
-                    </div>
-                    <span class="member-amount">${m.amount}GHS</span>
-                  </div>
-                `;
-              }).join('');
-
-              track.innerHTML = memberHTML + memberHTML;
-            }
+        const response = await fetch(`${baseUrl}/api/home/config`, {
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': token ? `Bearer ${token}` : ''
           }
-        } catch (err) {
-          console.warn("Home dynamic data fetch unavailable, checking standalone notice route");
+        });
+
+        if (!response.ok) {
+          throw new Error(`Failed to load home config (${response.status})`);
         }
 
-        if (!fetchedHomeData) {
-          fetchStandaloneNotice();
+        const data = await response.json();
+
+        if (data.popupNotice) {
+          displayModalNoticeIfNeeded(data.popupNotice);
+        }
+
+        if (data.notice) {
+          document.getElementById('noticeMarquee').innerText = data.notice;
+        }
+
+        if (Array.isArray(data.banners) && data.banners.length > 0) {
+          bannerImages = data.banners;
+          currentIndex = 0;
+          bannerImg.src = bannerImages[0];
+        }
+
+        if (Array.isArray(data.memberships) && data.memberships.length > 0) {
+          const track = document.getElementById('membershipListTrack');
+          const memberHTML = data.memberships.map((m) => `
+            <div class="member-item">
+              <div class="member-user-info">
+                <img src="${m.avatar}" class="member-avatar" alt="member">
+                <span class="member-text">Congratulations ${m.username}</span>
+              </div>
+              <span class="member-amount">${m.amount}GHS</span>
+            </div>
+          `).join('');
+
+          track.innerHTML = memberHTML + memberHTML;
         }
       }
 
