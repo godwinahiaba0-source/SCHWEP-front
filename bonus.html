@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bonus Code - SCHWEP</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#eab308">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="sch12.jpg">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script src="config.js"></script>
+  <script src="auth-guard.js"></script>
+  <script src="toast.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding-bottom: 86px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 52%, #0f172a 100%);
+      padding: 14px 16px 96px 16px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.16);
+      overflow-x: hidden;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background-color: rgba(15, 23, 42, 0.92);
+      border-radius: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .back-btn {
+      color: #facc15;
+      text-decoration: none;
+      font-size: 1.15rem;
+      font-weight: bold;
+    }
+
+    .header-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+    }
+
+    /* BALANCE BANNER */
+    .wallet-banner {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+
+    .wallet-label {
+      font-size: 0.78rem;
+      color: #64748b;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .wallet-amount {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .wallet-currency {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #ca8a04;
+      margin-left: 4px;
+    }
+
+    .promo-pill {
+      background: #fefce8;
+      color: #854d0e;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: 999px;
+      box-shadow: inset 0 0 0 1.5px rgba(234, 179, 8, 0.45);
+      white-space: nowrap;
+    }
+
+    /* REDEEM CARD */
+    .redeem-card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 20px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+      text-align: center;
+    }
+
+    .gift-badge {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 12px auto;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0f172a;
+      font-size: 1.65rem;
+      box-shadow: 0 6px 16px rgba(234, 179, 8, 0.35);
+    }
+
+    .redeem-title {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .redeem-subtitle {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    .code-input-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .code-input {
+      width: 100%;
+      height: 50px;
+      border-radius: 14px;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      padding: 0 46px 0 16px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #0f172a;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .code-input:focus {
+      border-color: #eab308;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.22);
+    }
+
+    .code-input::placeholder {
+      letter-spacing: 0.4px;
+      font-weight: 600;
+      text-transform: none;
+      color: #94a3b8;
+    }
+
+    .paste-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: #fef08a;
+      color: #854d0e;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 6px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .claim-btn {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+      color: #0f172a;
+      font-size: 0.96rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(234, 179, 8, 0.38);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .claim-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .claim-btn:disabled {
+      background: #475569;
+      color: #cbd5e1;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* STATUS BANNER */
+    .result-banner {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      text-align: center;
+      color: #fef08a;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    /* RULES & HISTORY CARD */
+    .info-card {
+      width: 100%;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+
+    .rules-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.78rem;
+      color: #475569;
+    }
+
+    .rules-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .rules-list i {
+      color: #ca8a04;
+      margin-top: 2px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+    }
+
+    .history-code {
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 0.6px;
+    }
+
+    .history-time {
+      font-size: 0.72rem;
+      color: #64748b;
+    }
+
+    .history-amount {
+      font-weight: 900;
+      color: #16a34a;
+      text-align: right;
+    }
+
+    .empty-history {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.78rem;
+      padding: 10px 0;
+    }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 0 6px 0;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+      z-index: 1000;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #64748b;
+      font-size: 11px;
+      flex: 1;
+    }
+
+    .nav-item i {
+      font-size: 18px;
+      margin-bottom: 3px;
+    }
+
+    .nav-item.active {
+      color: #ca8a04;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="header">
+      <a href="home.html" class="back-btn">❮</a>
+      <span class="header-title">SCHWEP Bonus Code</span>
+      <div style="width: 16px;"></div>
+    </div>
+
+    <div class="wallet-banner">
+      <div>
+        <div class="wallet-label">Current Balance</div>
+        <div>
+          <span class="wallet-amount" id="balanceDisplay">0.00</span>
+          <span class="wallet-currency">GHS</span>
+        </div>
+      </div>
+      <div class="promo-pill">Instant GHS Credit</div>
+    </div>
+
+    <div class="redeem-card">
+      <div class="gift-badge">
+        <i class="fa-solid fa-gift"></i>
+      </div>
+      <div class="redeem-title">Redeem Your Bonus Code</div>
+      <div class="redeem-subtitle">
+        Paste or type the official SCHWEP reward code shared in our Telegram group to credit your balance instantly.
+      </div>
+
+      <div class="code-input-wrap">
+        <input
+          type="text"
+          id="bonusCodeInput"
+          class="code-input"
+          placeholder="Enter bonus code (e.g. SCHWEP50)"
+          maxlength="32"
+          autocomplete="off"
+        >
+        <button type="button" class="paste-btn" onclick="pasteCode()">PASTE</button>
+      </div>
+
+      <button type="button" class="claim-btn" id="claimBtn" onclick="claimBonusCode()">
+        CLAIM BONUS NOW
+      </button>
+    </div>
+
+    <div class="result-banner" id="resultBanner">
+      Each bonus code is valid once per account and credits directly to your wallet.
+    </div>
+
+    <div class="info-card">
+      <div class="section-title">Bonus Code Rules</div>
+      <ul class="rules-list">
+        <li><i class="fa-solid fa-circle-check"></i><span>Official bonus codes are dropped regularly in the SCHWEP community channel.</span></li>
+        <li><i class="fa-solid fa-circle-check"></i><span>Each user can redeem a given promo code only once before it expires or reaches max claims.</span></li>
+        <li><i class="fa-solid fa-circle-check"></i><span>Claimed GHS rewards are added immediately to your available balance.</span></li>
+      </ul>
+    </div>
+
+    <div class="info-card">
+      <div class="section-title">Recent Claimed Bonuses</div>
+      <div class="history-list" id="bonusHistoryList">
+        <div class="empty-history">No bonus codes claimed yet.</div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <a href="home.html" class="nav-item active">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </a>
+      <a href="invite.html" class="nav-item">
+        <i class="fa-solid fa-user-group"></i>
+        <span>Team</span>
+      </a>
+      <a href="device.html" class="nav-item">
+        <i class="fa-solid fa-headset"></i>
+        <span>Device</span>
+      </a>
+      <a href="profit.html" class="nav-item">
+        <i class="fa-solid fa-chart-column"></i>
+        <span>Profit</span>
+      </a>
+      <a href="me.html" class="nav-item">
+        <i class="fa-solid fa-user"></i>
+        <span>My</span>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const BONUS_HISTORY_KEY = 'schwep_bonus_history_v1';
+    let currentBalance = 0;
+    let isClaiming = false;
+    let bonusHistory = [];
+
+    function resolveBaseUrl() {
+      if (typeof API_BASE_URL !== 'undefined' && API_BASE_URL) {
+        return API_BASE_URL;
+      }
+      const hostname = window.location.hostname;
+      if (hostname === 'localhost' || hostname === '127.0.0.1') {
+        return 'http://localhost:8080';
+      }
+      return 'https://schwep-back-production.up.railway.app';
+    }
+
+    function getNormalizedBaseUrl() {
+      let baseUrl = resolveBaseUrl();
+      if (!baseUrl.startsWith('http')) {
+        baseUrl = 'https://' + baseUrl;
+      }
+      return baseUrl;
+    }
+
+    function getAuthToken() {
+      return localStorage.getItem('token') || localStorage.getItem('userToken');
+    }
+
+    function notify(msg, type = 'info') {
+      if (typeof showToast === 'function') {
+        showToast(msg, type);
+      } else {
+        alert(msg);
+      }
+    }
+
+    function persistCachedBalance(balanceValue) {
+      const numeric = Number(balanceValue);
+      if (Number.isNaN(numeric)) return;
+      localStorage.setItem('val_balance', numeric.toFixed(2));
+      try {
+        const cachedUser = JSON.parse(localStorage.getItem('userData') || '{}');
+        if (cachedUser && typeof cachedUser === 'object') {
+          cachedUser.balance = Number(numeric.toFixed(2));
+          localStorage.setItem('userData', JSON.stringify(cachedUser));
+        }
+      } catch (e) {}
+    }
+
+    function loadCachedHistory() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(BONUS_HISTORY_KEY) || '[]');
+        bonusHistory = Array.isArray(saved) ? saved : [];
+      } catch (e) {
+        bonusHistory = [];
+      }
+      renderHistory();
+    }
+
+    function saveCachedHistory() {
+      localStorage.setItem(BONUS_HISTORY_KEY, JSON.stringify(bonusHistory.slice(0, 10)));
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('bonusHistoryList');
+      if (!bonusHistory.length) {
+        list.innerHTML = '<div class="empty-history">No bonus codes claimed yet.</div>';
+        return;
+      }
+
+      list.innerHTML = bonusHistory.map(item => {
+        const amt = Number(item.amount) || 0;
+        return `
+          <div class="history-item">
+            <div>
+              <div class="history-code">${item.code}</div>
+              <div class="history-time">${item.time}</div>
+            </div>
+            <div class="history-amount">+${amt.toFixed(2)} GHS</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function pasteCode() {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          document.getElementById('bonusCodeInput').value = text.trim().toUpperCase();
+        }
+      } catch (e) {
+        notify('Please paste the code manually into the box.', 'info');
+      }
+    }
+
+    async function fetchLiveBalance() {
+      try {
+        const cachedUser = JSON.parse(localStorage.getItem('userData') || '{}');
+        if (cachedUser && cachedUser.balance !== undefined) {
+          currentBalance = parseFloat(cachedUser.balance) || 0;
+          document.getElementById('balanceDisplay').textContent = currentBalance.toFixed(2);
+        }
+      } catch (e) {}
+
+      const token = getAuthToken();
+      if (!token) return;
+
+      try {
+        const res = await fetch(`${getNormalizedBaseUrl()}/api/user/profile`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const payload = data.user || data.data || data.profile || data;
+          if (payload && payload.balance !== undefined) {
+            currentBalance = parseFloat(payload.balance) || 0;
+            persistCachedBalance(currentBalance);
+            document.getElementById('balanceDisplay').textContent = currentBalance.toFixed(2);
+          }
+        }
+      } catch (e) {
+        console.error('Balance sync error:', e);
+      }
+    }
+
+    async function fetchLiveHistory() {
+      const token = getAuthToken();
+      if (!token) return;
+
+      try {
+        const res = await fetch(`${getNormalizedBaseUrl()}/api/bonus/history`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.success && Array.isArray(data.history)) {
+          bonusHistory = data.history.map(row => ({
+            code: row.code || row.bonus_code || 'BONUS',
+            amount: Number(row.amount || row.reward_amount || 0),
+            time: row.created_at
+              ? new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+              : 'Recent'
+          }));
+          saveCachedHistory();
+          renderHistory();
+        }
+      } catch (e) {
+        console.error('Bonus history sync error:', e);
+      }
+    }
+
+    async function claimBonusCode() {
+      if (isClaiming) return;
+
+      const input = document.getElementById('bonusCodeInput');
+      const code = input.value.trim().toUpperCase();
+
+      if (!code) {
+        notify('Please enter a bonus code first.', 'warning');
+        input.focus();
+        return;
+      }
+
+      const token = getAuthToken();
+      if (!token) {
+        notify('Please log in first to claim a bonus code.', 'error');
+        return;
+      }
+
+      isClaiming = true;
+      const claimBtn = document.getElementById('claimBtn');
+      claimBtn.disabled = true;
+      claimBtn.textContent = 'VERIFYING CODE...';
+      document.getElementById('resultBanner').textContent = `Checking code "${code}" with server...`;
+
+      try {
+        const res = await fetch(`${getNormalizedBaseUrl()}/api/bonus/claim`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ code })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || 'Invalid, expired, or already claimed bonus code.');
+        }
+
+        const rewardAmount = Number(data.amount || data.rewardAmount || 0);
+        if (data.balance !== undefined && !Number.isNaN(parseFloat(data.balance))) {
+          currentBalance = parseFloat(data.balance);
+          persistCachedBalance(currentBalance);
+          document.getElementById('balanceDisplay').textContent = currentBalance.toFixed(2);
+        } else {
+          await fetchLiveBalance();
+        }
+
+        const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        bonusHistory.unshift({
+          code,
+          amount: rewardAmount,
+          time: `Today, ${nowTime}`
+        });
+        saveCachedHistory();
+        renderHistory();
+        await fetchLiveHistory();
+
+        input.value = '';
+        document.getElementById('resultBanner').textContent =
+          `Success! Code "${code}" credited +${rewardAmount.toFixed(2)} GHS to your balance.`;
+        notify(`Claimed +${rewardAmount.toFixed(2)} GHS!`, 'success');
+      } catch (err) {
+        document.getElementById('resultBanner').textContent = err.message;
+        notify(err.message, 'error');
+      } finally {
+        isClaiming = false;
+        claimBtn.disabled = false;
+        claimBtn.textContent = 'CLAIM BONUS NOW';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadCachedHistory();
+      fetchLiveBalance();
+      fetchLiveHistory();
+
+      document.getElementById('bonusCodeInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          claimBonusCode();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
