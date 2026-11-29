@@ -553,7 +553,7 @@
 
         if (response.ok && data.success) {
           if (typeof showToast === 'function') {
-            showToast(`Successfully purchased ${deviceName}! Daily yields will automatically credit to your balance.`, 'success');
+            showToast(`Successfully purchased ${deviceName}!`, 'success');
           }
           await loadDevices();
         } else {
