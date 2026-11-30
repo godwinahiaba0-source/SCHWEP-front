@@ -7,8 +7,10 @@
 
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#eab308">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/jpeg" href="sch12.jpg">
   <link rel="apple-touch-icon" href="sch12.jpg">
 
   <script>
@@ -324,13 +326,14 @@
       </div>
     </div>
 
-    <button class="btn-submit" id="submit-btn" onclick="handleWithdrawal()">Submit</button>
+    <button type="button" class="btn-submit" id="submit-btn" onclick="handleWithdrawal()">Submit</button>
   </div>
 
   <script src="config.js"></script>
   <script src="toast.js"></script>
   <script>
     let activeCard = null;
+    let hasShownPendingWarning = false;
 
     function resolveBaseUrl() {
       if (typeof API_BASE_URL !== 'undefined' && API_BASE_URL) {
@@ -340,7 +343,7 @@
       if (hostname === 'localhost' || hostname === '127.0.0.1') {
         return 'http://localhost:8080';
       }
-      return '[https://schwep-back-production.up.railway.app](https://schwep-back-production.up.railway.app)';
+      return 'https://schwep-back-production.up.railway.app';
     }
 
     function redirectToBind() {
@@ -371,8 +374,51 @@
       return null;
     }
 
+    function startSafeAutoSync(syncFn, intervalMs = 20000) {
+      let timerId = null;
+
+      function isUserBusy() {
+        const activeEl = document.activeElement;
+        return Boolean(activeEl && (
+          activeEl.tagName === 'INPUT' ||
+          activeEl.tagName === 'TEXTAREA' ||
+          activeEl.tagName === 'SELECT' ||
+          activeEl.isContentEditable
+        ));
+      }
+
+      function stopTimer() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        if (document.visibilityState !== 'visible') return;
+        timerId = setInterval(() => {
+          if (document.visibilityState === 'visible' && !isUserBusy()) {
+            syncFn();
+          }
+        }, intervalMs);
+      }
+
+      startTimer();
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          if (!isUserBusy()) syncFn();
+          startTimer();
+        } else {
+          stopTimer();
+        }
+      });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       loadUserData();
+      startSafeAutoSync(loadUserData, 20000);
     });
 
     async function loadUserData() {
@@ -390,7 +436,8 @@
 
       if (token) {
         try {
-          const res = await fetch(`${baseUrl}/api/user/profile`, {
+          const res = await fetch(`${baseUrl}/api/user/profile?_t=${Date.now()}`, {
+            cache: 'no-store',
             headers: { 'Authorization': `Bearer ${token}` }
           });
           if (res.ok) {
@@ -404,7 +451,8 @@
         }
 
         try {
-          const statusRes = await fetch(`${baseUrl}/api/withdraw/history`, {
+          const statusRes = await fetch(`${baseUrl}/api/withdraw/history?_t=${Date.now()}`, {
+            cache: 'no-store',
             headers: { 'Authorization': `Bearer ${token}` }
           });
           if (statusRes.ok) {
@@ -426,7 +474,8 @@
 
         if (!activeCard) {
           try {
-            const res = await fetch(`${baseUrl}/api/user/bank-card`, {
+            const res = await fetch(`${baseUrl}/api/user/bank-card?_t=${Date.now()}`, {
+              cache: 'no-store',
               headers: { 'Authorization': `Bearer ${token}` }
             });
             if (res.ok) {
@@ -455,7 +504,10 @@
       if (amountInput) amountInput.disabled = true;
       if (passwordInput) passwordInput.disabled = true;
 
-      notifyUser(message, "warning");
+      if (!hasShownPendingWarning) {
+        hasShownPendingWarning = true;
+        notifyUser(message, "warning");
+      }
     }
 
     function renderCardInfo(card) {
