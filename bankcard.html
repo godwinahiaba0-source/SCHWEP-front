@@ -3,10 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bind Withdrawal Account - SCHWEPPES</title>
-  <!-- Font Awesome for Taskbar Icons -->
+  <title>Bank Cards - SCHWEP</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#eab308">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="sch12.jpg">
+
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
+    :root {
+      --schwep-gold: #eab308;
+      --schwep-gold-bright: #facc15;
+      --schwep-gold-dark: #a16207;
+      --schwep-gold-soft: #fefce8;
+      --schwep-dark: #0f172a;
+      --schwep-slate: #334155;
+      --schwep-muted: #64748b;
+      --schwep-bg: #f8fafc;
+      --schwep-surface: #ffffff;
+      --schwep-border: #e2e8f0;
+      --accent-blue: #1d63ed;
+      --accent-blue-dark: #154ec2;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -15,92 +36,278 @@
     }
 
     body {
-      background-color: #ffffff;
-      color: #111827;
+      background-color: #f1f5f9;
+      color: var(--schwep-dark);
       display: flex;
       justify-content: center;
       min-height: 100vh;
       overflow-x: hidden;
-      padding-bottom: 75px;
+      padding-bottom: 84px;
     }
 
     .app-container {
-      width: 100vw;
+      width: 100%;
       max-width: 480px;
-      background-color: #ffffff;
+      background-color: var(--schwep-bg);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       position: relative;
-      padding: 20px;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.06);
     }
 
-    /* HEADER BAR */
+    /* TOP HEADER BAR */
     .header {
+      background-color: var(--schwep-surface);
+      padding: 14px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 16px;
-      border-bottom: 1px solid #f3f4f6;
-      margin-bottom: 24px;
+      border-bottom: 1px solid var(--schwep-border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
 
     .back-btn {
-      color: #111827;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--schwep-border);
+      background: #f8fafc;
+      color: var(--schwep-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       text-decoration: none;
-      font-size: 1.2rem;
-      font-weight: bold;
+      font-size: 0.9rem;
+      cursor: pointer;
     }
 
     .header-title {
       font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--schwep-dark);
+    }
+
+    .header-spacer {
+      width: 34px;
+    }
+
+    .page-body {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .loading-state {
+      text-align: center;
+      padding: 48px 16px;
+      font-size: 0.9rem;
+      color: var(--schwep-muted);
+      font-weight: 500;
+    }
+
+    /* BANK CARDS LIST VIEW (bn2.jpg style) */
+    .cards-list-view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .payout-card {
+      background: linear-gradient(125deg, #1d63ed 0%, #2563eb 58%, #1e40af 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 22px rgba(29, 99, 237, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .payout-card.inactive-card {
+      background: linear-gradient(125deg, #475569 0%, #334155 100%);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+    }
+
+    .payout-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .payout-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--schwep-gold-bright);
+      color: var(--schwep-dark);
+      font-size: 0.68rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.3px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .status-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
       font-weight: 700;
     }
 
-    /* LOADING SKELETON STATE */
-    .loading-state {
-      text-align: center;
-      padding: 40px 0;
-      font-size: 0.9rem;
-      color: #6b7280;
+    .status-pill.active {
+      background: rgba(16, 185, 129, 0.25);
+      color: #a7f3d0;
+      border: 1px solid rgba(167, 243, 208, 0.45);
     }
 
-    /* FORM STYLES */
+    .status-pill.inactive {
+      background: rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .payout-number {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 2.4px;
+      color: #ffffff;
+    }
+
+    .payout-card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .payout-holder {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-action-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .card-action-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .add-card-tile {
+      background: var(--schwep-surface);
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 26px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--schwep-muted);
+      transition: all 0.15s ease;
+    }
+
+    .add-card-tile:hover {
+      border-color: var(--schwep-gold);
+      background: var(--schwep-gold-soft);
+      color: var(--schwep-dark);
+    }
+
+    .add-plus-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: var(--schwep-slate);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .add-card-text {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* ADD / EDIT FORM VIEW (bn1.jpg style) */
     #bindForm {
       display: none;
+      flex-direction: column;
+      gap: 16px;
     }
 
     .form-group {
-      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
 
     .form-label {
-      display: block;
       font-size: 0.85rem;
-      font-weight: 600;
-      color: #374151;
-      margin-bottom: 8px;
+      font-weight: 700;
+      color: var(--schwep-dark);
     }
 
     .form-control {
       width: 100%;
-      padding: 12px 14px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      background-color: #ffffff;
-      color: #111827;
+      padding: 13px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background-color: #f8fafc;
+      color: var(--schwep-dark);
       outline: none;
-      transition: border-color 0.2s;
     }
 
     .form-control:focus {
-      border-color: #111827;
+      border-color: var(--accent-blue);
+      background-color: #ffffff;
     }
 
     select.form-control {
       appearance: none;
-      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%20111827' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
       background-repeat: no-repeat;
       background-position: right 12px center;
       background-size: 16px;
@@ -109,110 +316,100 @@
     .dynamic-fields {
       display: flex;
       flex-direction: column;
-      gap: 18px;
-    }
-
-    /* SUBMIT BUTTON */
-    .submit-btn {
-      width: 100%;
-      padding: 14px;
-      background-color: #111827;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 10px;
-    }
-
-    .submit-btn:hover {
-      background-color: #1f2937;
-    }
-
-    /* BOUND CARD STATE */
-    .bound-card-container {
-      display: none;
-      flex-direction: column;
       gap: 16px;
     }
 
-    .bank-card {
-      background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
-      color: #ffffff;
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .card-chip {
-      width: 42px;
-      height: 30px;
-      background: linear-gradient(135deg, #f3d078 0%, #d4a338 100%);
-      border-radius: 6px;
-      margin-bottom: 20px;
-    }
-
-    .card-channel {
-      position: absolute;
-      top: 24px;
-      right: 24px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 1px;
-      color: #f3f4f6;
-      text-transform: uppercase;
-      background: rgba(255, 255, 255, 0.1);
-      padding: 4px 10px;
-      border-radius: 20px;
-    }
-
-    .card-detail-group {
-      margin-bottom: 12px;
-    }
-
-    .card-detail-group:last-child {
-      margin-bottom: 0;
-    }
-
-    .card-label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #9ca3af;
-      margin-bottom: 2px;
-    }
-
-    .card-value {
-      font-size: 1.05rem;
-      font-weight: 600;
-      word-break: break-all;
-      letter-spacing: 0.5px;
-    }
-
-    .lock-notice {
+    .status-toggle-row {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
+      gap: 10px;
+    }
+
+    .status-option-btn {
+      padding: 8px 20px;
+      border-radius: 999px;
       font-size: 0.82rem;
-      color: #6b7280;
-      background-color: #f9fafb;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid #f3f4f6;
-      text-align: center;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--accent-blue);
+      background: #ffffff;
+      color: var(--accent-blue);
     }
 
-    .lock-notice svg {
-      width: 16px;
-      height: 16px;
-      fill: #6b7280;
+    .status-option-btn.selected {
+      background: var(--accent-blue);
+      color: #ffffff;
     }
 
-    /* UNIFORM BOTTOM NAVIGATION BAR */
+    /* TIPS CARD */
+    .tips-card {
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tips-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--schwep-dark);
+    }
+
+    .tips-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--schwep-muted);
+      line-height: 1.4;
+    }
+
+    /* FOOTER ACTION BUTTONS */
+    .form-actions-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .btn-cancel {
+      padding: 13px;
+      background: #ffffff;
+      color: var(--schwep-dark);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-confirm {
+      padding: 13px;
+      background: var(--accent-blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-confirm:hover:not(:disabled) {
+      background: var(--accent-blue-dark);
+    }
+
+    .btn-confirm:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* BOTTOM NAVIGATION BAR */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -220,12 +417,12 @@
       transform: translateX(-50%);
       width: 100%;
       max-width: 480px;
-      background: #ffffff;
+      background: var(--schwep-surface);
       display: flex;
       justify-content: space-around;
       align-items: center;
       padding: 8px 0 6px 0;
-      border-top: 1px solid #e2e8f0;
+      border-top: 1px solid var(--schwep-border);
       z-index: 1000;
     }
 
@@ -246,7 +443,8 @@
     }
 
     .nav-item.active {
-      color: #f95722;
+      color: var(--schwep-gold-dark);
+      font-weight: 700;
     }
   </style>
 </head>
@@ -256,44 +454,67 @@
 
     <!-- Top Header -->
     <div class="header">
-      <a href="me.html" class="back-btn">❮</a>
-      <span class="header-title">Bank Card / Wallet</span>
-      <div style="width: 16px;"></div>
+      <button type="button" id="topBackBtn" class="back-btn" onclick="handleBackAction()" aria-label="Back">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <span id="pageHeaderTitle" class="header-title">Bank Cards</span>
+      <div class="header-spacer"></div>
     </div>
 
-    <!-- Initial Loading Indicator -->
-    <div id="loadingIndicator" class="loading-state">
-      Checking account binding status...
-    </div>
-
-    <!-- Binding Form -->
-    <form id="bindForm" onsubmit="handleBindAccount(event)">
-      <div class="form-group">
-        <label class="form-label" for="channelSelect">Select Withdrawal Channel</label>
-        <select id="channelSelect" class="form-control" onchange="renderChannelInputs()" required>
-          <option value="MTN">MTN Mobile Money</option>
-          <option value="Telecel">Telecel Cash</option>
-          <option value="USDT">USDT TRC20</option>
-        </select>
+    <div class="page-body">
+      <!-- Initial Loading Indicator -->
+      <div id="loadingIndicator" class="loading-state">
+        Loading bank cards...
       </div>
 
-      <div id="dynamicContainer" class="dynamic-fields"></div>
-
-      <button type="submit" id="submitBtn" class="submit-btn">Bind Account</button>
-    </form>
-
-    <!-- Bound Card State -->
-    <div id="boundCardContainer" class="bound-card-container">
-      <div class="bank-card">
-        <div class="card-chip"></div>
-        <div class="card-channel" id="cardChannelBadge">--</div>
-        <div id="cardDetailsContent"></div>
+      <!-- Saved Bank Cards List View -->
+      <div id="cardsListView" class="cards-list-view">
+        <div id="cardsListContainer"></div>
+        <button type="button" id="addCardTileBtn" class="add-card-tile" onclick="openAddCardForm()">
+          <span class="add-plus-circle">+</span>
+          <span class="add-card-text">Add New Bank Card</span>
+        </button>
       </div>
 
-      <div class="lock-notice">
-        <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
-        Account bound. Contact support to modify details.
-      </div>
+      <!-- Add / Edit Bank Card Form -->
+      <form id="bindForm" onsubmit="handleBindAccount(event)">
+        <div class="form-group">
+          <label class="form-label" for="channelSelect">Bank / Channel Name</label>
+          <select id="channelSelect" class="form-control" onchange="renderChannelInputs()" required>
+            <option value="">Select Bank / Channel</option>
+            <option value="MTN">MTN Mobile Money</option>
+            <option value="Telecel">Telecel Cash</option>
+            <option value="USDT">USDT TRC20</option>
+          </select>
+        </div>
+
+        <div id="dynamicContainer" class="dynamic-fields"></div>
+
+        <div class="form-group">
+          <span class="form-label">Status</span>
+          <div class="status-toggle-row">
+            <button type="button" id="statusActiveBtn" class="status-option-btn selected" onclick="setCardStatus('Active')">Active</button>
+            <button type="button" id="statusInactiveBtn" class="status-option-btn" onclick="setCardStatus('Inactive')">Inactive</button>
+          </div>
+        </div>
+
+        <div class="tips-card">
+          <div class="tips-header">
+            <i class="fa-regular fa-lightbulb"></i>
+            <span>Tips</span>
+          </div>
+          <ul class="tips-list">
+            <li>Please ensure the card or wallet information is accurate to avoid withdrawal failures.</li>
+            <li>The cardholder or official name must match your registered account name.</li>
+            <li>You can save up to 5 payout accounts or cards.</li>
+          </ul>
+        </div>
+
+        <div class="form-actions-bar">
+          <button type="button" class="btn-cancel" onclick="cancelFormView()">Cancel</button>
+          <button type="submit" id="submitBtn" class="btn-confirm">Confirm</button>
+        </div>
+      </form>
     </div>
 
     <!-- Bottom Navigation Bar -->
@@ -326,55 +547,248 @@
   <script src="toast.js"></script>
 
   <script>
+    const MAX_CARDS = 5;
+    let savedCards = [];
+    let selectedStatus = 'Active';
+    let editingCardId = null;
+    let isFormOpen = false;
+    let fetchCounter = 0;
+
     function getBaseUrl() {
       return typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : 'https://schwep-back-production.up.railway.app';
     }
 
-    function renderChannelInputs() {
+    function getAuthToken() {
+      return localStorage.getItem('token') || localStorage.getItem('userToken');
+    }
+
+    function maskAccountNumber(value) {
+      const str = String(value || '').trim();
+      if (str.length <= 6) return str;
+      const start = str.slice(0, 4);
+      const end = str.slice(-4);
+      return `${start}**${end}`;
+    }
+
+    function setCardStatus(status) {
+      selectedStatus = status === 'Inactive' ? 'Inactive' : 'Active';
+      document.getElementById('statusActiveBtn').classList.toggle('selected', selectedStatus === 'Active');
+      document.getElementById('statusInactiveBtn').classList.toggle('selected', selectedStatus === 'Inactive');
+    }
+
+    function renderChannelInputs(prefill = {}) {
       const channel = document.getElementById('channelSelect').value;
       const container = document.getElementById('dynamicContainer');
+
+      if (!channel) {
+        container.innerHTML = `
+          <div class="form-group">
+            <label class="form-label" for="placeholderNumber">Account / Card Number</label>
+            <input type="text" id="placeholderNumber" class="form-control" placeholder="Enter account or card number" disabled />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="placeholderHolder">Account / Card Holder</label>
+            <input type="text" id="placeholderHolder" class="form-control" placeholder="Enter account holder name" disabled />
+          </div>
+        `;
+        return;
+      }
 
       if (channel === 'USDT') {
         container.innerHTML = `
           <div class="form-group">
             <label class="form-label" for="walletAddress">USDT (TRC20) Address</label>
-            <input type="text" id="walletAddress" class="form-control" placeholder="Paste TRC20 wallet address" required />
+            <input
+              type="text"
+              id="walletAddress"
+              class="form-control"
+              placeholder="Paste TRC20 wallet address"
+              value="${prefill.account_number || ''}"
+              required
+            />
           </div>
         `;
+        return;
+      }
+
+      const numberLabel = channel === 'MTN' ? 'MTN Mobile Number' : 'Telecel Mobile Number';
+      container.innerHTML = `
+        <div class="form-group">
+          <label class="form-label" for="phoneNumber">${numberLabel}</label>
+          <input
+            type="tel"
+            id="phoneNumber"
+            class="form-control"
+            placeholder="Enter number (e.g. 0534XXXX61)"
+            pattern="[0-9]{9,15}"
+            maxlength="15"
+            value="${prefill.account_number || ''}"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="accountName">Account / Card Holder</label>
+          <input
+            type="text"
+            id="accountName"
+            class="form-control"
+            placeholder="Enter cardholder or official name"
+            value="${prefill.official_name || ''}"
+            required
+          />
+        </div>
+      `;
+    }
+
+    function showListView() {
+      isFormOpen = false;
+      editingCardId = null;
+      document.getElementById('loadingIndicator').style.display = 'none';
+      document.getElementById('bindForm').style.display = 'none';
+      document.getElementById('cardsListView').style.display = 'flex';
+      document.getElementById('pageHeaderTitle').textContent = 'Bank Cards';
+      renderSavedCardsList();
+    }
+
+    function openAddCardForm(cardToEdit = null) {
+      isFormOpen = true;
+      editingCardId = cardToEdit ? (cardToEdit.id ?? '__single__') : null;
+      document.getElementById('loadingIndicator').style.display = 'none';
+      document.getElementById('cardsListView').style.display = 'none';
+      document.getElementById('bindForm').style.display = 'flex';
+      document.getElementById('pageHeaderTitle').textContent = cardToEdit ? 'Edit Bank Card' : 'Add Bank Card';
+
+      const channelSelect = document.getElementById('channelSelect');
+      channelSelect.value = cardToEdit ? (cardToEdit.channel || 'MTN') : '';
+      setCardStatus(cardToEdit ? (cardToEdit.status || 'Active') : 'Active');
+      renderChannelInputs(cardToEdit || {});
+    }
+
+    function cancelFormView() {
+      if (savedCards.length > 0) {
+        showListView();
       } else {
-        const labelText = channel === 'MTN' ? 'MTN Mobile Number' : 'Telecel Mobile Number';
-        container.innerHTML = `
-          <div class="form-group">
-            <label class="form-label" for="accountName">Official Account Name</label>
-            <input type="text" id="accountName" class="form-control" placeholder="Enter official name" required />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="phoneNumber">${labelText}</label>
-            <input type="tel" id="phoneNumber" class="form-control" placeholder="e.g. 024XXXXXXX" pattern="[0-9]{9,10}" maxlength="10" required />
+        window.location.href = 'me.html';
+      }
+    }
+
+    function handleBackAction() {
+      if (isFormOpen && savedCards.length > 0) {
+        showListView();
+      } else {
+        window.location.href = 'me.html';
+      }
+    }
+
+    function renderSavedCardsList() {
+      const listContainer = document.getElementById('cardsListContainer');
+      const addTile = document.getElementById('addCardTileBtn');
+      if (!listContainer) return;
+
+      listContainer.innerHTML = savedCards.map((card, index) => {
+        const channel = card.channel || 'MTN';
+        const status = card.status === 'Inactive' ? 'Inactive' : 'Active';
+        const displayChannel = channel === 'USDT' ? 'USDT TRC20' : channel;
+        const badgeShort = channel === 'USDT' ? 'USDT' : channel.slice(0, 4).toUpperCase();
+        const maskedNum = channel === 'USDT' ? card.account_number : maskAccountNumber(card.account_number);
+        const holderText = card.official_name || 'Account Holder';
+
+        return `
+          <div class="payout-card ${status === 'Inactive' ? 'inactive-card' : ''}">
+            <div class="payout-card-top">
+              <div class="payout-brand">
+                <span class="brand-icon-badge">${badgeShort}</span>
+                <span class="brand-name">${displayChannel}</span>
+              </div>
+              <span class="status-pill ${status === 'Inactive' ? 'inactive' : 'active'}">${status}</span>
+            </div>
+
+            <div class="payout-number">${maskedNum}</div>
+
+            <div class="payout-card-bottom">
+              <span class="payout-holder">${holderText}</span>
+              <div class="card-actions">
+                <button type="button" class="card-action-btn" onclick="editCardByIndex(${index})">Edit</button>
+                <button type="button" class="card-action-btn" onclick="deleteCardByIndex(${index})">Delete</button>
+              </div>
+            </div>
           </div>
         `;
+      }).join('');
+
+      if (addTile) {
+        addTile.style.display = savedCards.length >= MAX_CARDS ? 'none' : 'flex';
+      }
+    }
+
+    function editCardByIndex(index) {
+      const target = savedCards[index];
+      if (!target) return;
+      openAddCardForm(target);
+    }
+
+    async function deleteCardByIndex(index) {
+      const target = savedCards[index];
+      if (!target) return;
+
+      const token = getAuthToken();
+      const baseUrl = getBaseUrl();
+
+      try {
+        const query = target.id ? `?id=${encodeURIComponent(target.id)}` : '';
+        await fetch(`${baseUrl}/api/bankcard${query}`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+          }
+        }).catch(() => null);
+      } catch (_) {
+        // Ignore network error and update local state cleanly
+      }
+
+      savedCards.splice(index, 1);
+      if (savedCards.length > 0) {
+        localStorage.setItem('userBankCard', JSON.stringify(savedCards[0]));
+        showListView();
+      } else {
+        localStorage.removeItem('userBankCard');
+        openAddCardForm();
+      }
+
+      if (typeof showToast === 'function') {
+        showToast('Bank card removed.', 'info');
       }
     }
 
     async function fetchUserBankCard() {
+      const currentFetchId = ++fetchCounter;
       const loadingEl = document.getElementById('loadingIndicator');
-      const formEl = document.getElementById('bindForm');
-      const cardContainerEl = document.getElementById('boundCardContainer');
-      const token = localStorage.getItem('token') || localStorage.getItem('userToken');
+      const token = getAuthToken();
 
       if (!token) {
         window.location.href = 'login.html';
         return;
       }
 
+      if (!isFormOpen && savedCards.length === 0) {
+        loadingEl.style.display = 'block';
+        document.getElementById('cardsListView').style.display = 'none';
+        document.getElementById('bindForm').style.display = 'none';
+      }
+
       try {
-        const response = await fetch(`${getBaseUrl()}/api/bankcard`, {
+        const response = await fetch(`${getBaseUrl()}/api/bankcard?_t=${Date.now()}`, {
           method: 'GET',
+          cache: 'no-store',
           headers: {
             'Content-Type': 'application/json',
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
             'Authorization': `Bearer ${token}`
           }
         });
+
+        if (currentFetchId !== fetchCounter) return;
 
         if (response.status === 401 || response.status === 403) {
           localStorage.removeItem('token');
@@ -383,59 +797,47 @@
           return;
         }
 
-        loadingEl.style.display = 'none';
-
         if (response.ok) {
           const resData = await response.json();
-          const cardData = resData.card || resData.data;
+          const rawList = Array.isArray(resData.cards)
+            ? resData.cards
+            : (Array.isArray(resData.data) ? resData.data : []);
 
-          if (cardData && cardData.account_number) {
-            localStorage.setItem('userBankCard', JSON.stringify(cardData));
+          if (rawList.length > 0) {
+            savedCards = rawList.filter(item => item && item.account_number);
+          } else {
+            const singleCard = resData.card || (resData.data && !Array.isArray(resData.data) ? resData.data : null);
+            savedCards = singleCard && singleCard.account_number ? [singleCard] : [];
+          }
 
-            formEl.style.display = 'none';
-            cardContainerEl.style.display = 'flex';
-
-            const channel = cardData.channel || 'Mobile Money';
-            document.getElementById('cardChannelBadge').textContent = channel === 'USDT' ? 'USDT TRC20' : channel;
-
-            const detailsContainer = document.getElementById('cardDetailsContent');
-
-            if (channel === 'USDT') {
-              detailsContainer.innerHTML = `
-                <div class="card-detail-group">
-                  <div class="card-label">TRC20 Wallet Address</div>
-                  <div class="card-value">${cardData.account_number}</div>
-                </div>
-              `;
-            } else {
-              detailsContainer.innerHTML = `
-                <div class="card-detail-group">
-                  <div class="card-label">Official Name</div>
-                  <div class="card-value">${cardData.official_name}</div>
-                </div>
-                <div class="card-detail-group">
-                  <div class="card-label">Phone Number</div>
-                  <div class="card-value">${cardData.account_number}</div>
-                </div>
-              `;
+          if (savedCards.length > 0) {
+            localStorage.setItem('userBankCard', JSON.stringify(savedCards[0]));
+            if (!isFormOpen) {
+              showListView();
             }
             return;
           }
         }
       } catch (err) {
-        console.error("Error fetching bankcard data:", err);
-        loadingEl.innerText = "Network error loading details. Please refresh.";
+        console.error('Error fetching bankcard data:', err);
+        if (currentFetchId !== fetchCounter) return;
+        if (savedCards.length > 0 && !isFormOpen) {
+          showListView();
+          return;
+        }
+        loadingEl.style.display = 'none';
+        openAddCardForm();
         return;
       }
 
-      formEl.style.display = 'block';
-      cardContainerEl.style.display = 'none';
-      renderChannelInputs();
+      if (!isFormOpen) {
+        openAddCardForm();
+      }
     }
 
     async function handleBindAccount(event) {
       event.preventDefault();
-      const token = localStorage.getItem('token') || localStorage.getItem('userToken');
+      const token = getAuthToken();
       const submitBtn = document.getElementById('submitBtn');
 
       if (!token) {
@@ -444,6 +846,8 @@
       }
 
       const channel = document.getElementById('channelSelect').value;
+      if (!channel) return;
+
       let official_name = '';
       let account_number = '';
 
@@ -451,12 +855,20 @@
         official_name = 'USDT Wallet';
         account_number = document.getElementById('walletAddress').value.trim();
       } else {
-        official_name = document.getElementById('accountName').value.trim();
         account_number = document.getElementById('phoneNumber').value.trim();
+        official_name = document.getElementById('accountName').value.trim();
       }
 
       submitBtn.disabled = true;
-      submitBtn.innerText = "Binding Account...";
+      submitBtn.textContent = 'Saving...';
+
+      const payload = {
+        ...(editingCardId && editingCardId !== '__single__' ? { id: editingCardId } : {}),
+        channel,
+        official_name,
+        account_number,
+        status: selectedStatus
+      };
 
       try {
         const response = await fetch(`${getBaseUrl()}/api/bankcard`, {
@@ -465,40 +877,82 @@
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
           },
-          body: JSON.stringify({ channel, official_name, account_number })
+          body: JSON.stringify(payload)
         });
 
         if (response.ok) {
-          const newlyBoundCard = {
-            channel: channel,
-            official_name: official_name,
-            account_number: account_number
+          const resJson = await response.json().catch(() => ({}));
+          const savedItem = (resJson && (resJson.card || resJson.data)) || payload;
+          const normalizedItem = {
+            ...payload,
+            ...(typeof savedItem === 'object' && !Array.isArray(savedItem) ? savedItem : {}),
+            channel,
+            official_name,
+            account_number,
+            status: selectedStatus
           };
-          localStorage.setItem('userBankCard', JSON.stringify(newlyBoundCard));
+
+          if (editingCardId !== null) {
+            const idx = savedCards.findIndex(c => (c.id && c.id === editingCardId) || c.account_number === account_number);
+            if (idx >= 0) {
+              savedCards[idx] = normalizedItem;
+            } else {
+              savedCards[0] = normalizedItem;
+            }
+          } else {
+            savedCards.push(normalizedItem);
+          }
+
+          localStorage.setItem('userBankCard', JSON.stringify(savedCards[0]));
 
           if (typeof showToast === 'function') {
-            showToast('Withdrawal account bound successfully!', 'success');
+            showToast('Bank card saved successfully!', 'success');
           }
+
+          isFormOpen = false;
+          editingCardId = null;
+          showListView();
           fetchUserBankCard();
         } else {
           const errData = await response.json().catch(() => ({}));
           if (typeof showToast === 'function') {
-            showToast(errData.message || 'Failed to bind account.', 'error');
+            showToast(errData.message || 'Failed to save bank card.', 'error');
           }
-          submitBtn.disabled = false;
-          submitBtn.innerText = "Bind Account";
         }
       } catch (err) {
-        console.error("Failed to bind account:", err);
+        console.error('Failed to bind account:', err);
         if (typeof showToast === 'function') {
           showToast('Network error. Please try again.', 'error');
         }
+      } finally {
         submitBtn.disabled = false;
-        submitBtn.innerText = "Bind Account";
+        submitBtn.textContent = 'Confirm';
       }
     }
 
-    document.addEventListener('DOMContentLoaded', fetchUserBankCard);
+    function syncBankCardView() {
+      if (savedCards.length > 0 && !isFormOpen) {
+        showListView();
+      }
+      fetchUserBankCard();
+    }
+
+    document.querySelectorAll('.bottom-nav .nav-item').forEach(link => {
+      link.addEventListener('click', () => {
+        const href = link.getAttribute('href');
+        if (href && window.location.pathname.endsWith(href)) {
+          syncBankCardView();
+        }
+      });
+    });
+
+    window.addEventListener('DOMContentLoaded', syncBankCardView);
+    window.addEventListener('pageshow', syncBankCardView);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncBankCardView();
+      }
+    });
   </script>
 
 </body>
