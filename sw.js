@@ -1,5 +1,6 @@
-const CACHE_NAME = 'schwep-cache-v2';
+const CACHE_NAME = 'schwep-cache-v3';
 const CORE_ASSETS = [
+  'login.html',
   'me.html',
   'home.html',
   'device.html',
@@ -7,9 +8,15 @@ const CORE_ASSETS = [
   'profit.html',
   'recharge.html',
   'withdraw.html',
+  'raffle.html',
+  'about.html',
+  'change passwd.html',
+  'fund passwd.html',
   'config.js',
   'toast.js',
+  'whatsapp-assistive.js',
   'manifest.json',
+  'sch12.jpg',
   'wrec.html',
   'recrec.html',
   'accounting.html',
@@ -22,9 +29,13 @@ self.addEventListener('install', event => {
       await Promise.all(
         CORE_ASSETS.map(async url => {
           try {
-            const response = await fetch(url, { cache: 'no-store' });
+            const encodedUrl = encodeURI(url);
+            const response = await fetch(encodedUrl, { cache: 'no-store' });
             if (response.ok) {
-              await cache.put(url, response);
+              await cache.put(encodedUrl, response.clone());
+              if (encodedUrl !== url) {
+                await cache.put(url, response);
+              }
             }
           } catch (_) {
             // Skip individual asset if temporarily unavailable
@@ -75,7 +86,7 @@ self.addEventListener('fetch', event => {
         .catch(async () => {
           const cached = await caches.match(request);
           if (cached) return cached;
-          return caches.match('home.html');
+          return (await caches.match('home.html')) || caches.match('login.html');
         })
     );
     return;
@@ -94,6 +105,7 @@ self.addEventListener('fetch', event => {
         .catch(() => null);
 
       if (cachedResponse) {
+        event.waitUntil(networkFetch);
         return cachedResponse;
       }
 
