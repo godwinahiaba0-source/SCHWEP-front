@@ -16,7 +16,6 @@ const CORE_ASSETS = [
   'bankcard.html'
 ];
 
-// Install stage: cache available core files safely without failing the whole SW on one missing file
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async cache => {
@@ -37,7 +36,6 @@ self.addEventListener('install', event => {
   self.skipWaiting();
 });
 
-// Activate stage: clean up old obsolete caches
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(cacheNames =>
@@ -53,11 +51,9 @@ self.addEventListener('activate', event => {
   self.clients.claim();
 });
 
-// Fetch stage: Network-first for HTML/navigation, Stale-While-Revalidate for static assets
 self.addEventListener('fetch', event => {
   const { request } = event;
 
-  // Only handle same-origin GET requests
   if (request.method !== 'GET' || !request.url.startsWith(self.location.origin)) {
     return;
   }
