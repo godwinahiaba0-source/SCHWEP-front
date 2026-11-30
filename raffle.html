@@ -742,11 +742,11 @@
 
         if (finalPrizeAmount > 0) {
           document.getElementById('resultBanner').textContent =
-            `Won +${finalPrizeAmount.toFixed(2)} GHS! (Net ${netLabel} GHS after ${SPIN_COST.toFixed(2)} GHS spin cost)`;
+            `Won +${finalPrizeAmount.toFixed(2)} GHS!`;
           notify(`You won +${finalPrizeAmount.toFixed(2)} GHS!`, 'success');
         } else {
           document.getElementById('resultBanner').textContent =
-            `Landed on 0.00 GHS this spin. (Net ${netLabel} GHS after ${SPIN_COST.toFixed(2)} GHS spin cost)`;
+            `Landed on 0.00 GHS this spin.`;
           notify('Sorry, try your luck again!', 'warning');
         }
 
