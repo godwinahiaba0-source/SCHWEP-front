@@ -7,8 +7,10 @@
 
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#eab308">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/jpeg" href="sch12.jpg">
   <link rel="apple-touch-icon" href="sch12.jpg">
 
   <style>
@@ -182,8 +184,9 @@
       const baseUrl = getApiBaseUrl();
 
       try {
-        const response = await fetch(`${baseUrl}/api/accounting`, {
+        const response = await fetch(`${baseUrl}/api/accounting?_t=${Date.now()}`, {
           method: 'GET',
+          cache: 'no-store',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
@@ -256,7 +259,52 @@
       });
     }
 
-    window.onload = fetchAccountingRecords;
+    function startSafeAutoSync(syncFn, intervalMs = 20000) {
+      let timerId = null;
+
+      function isUserBusy() {
+        const activeEl = document.activeElement;
+        return Boolean(activeEl && (
+          activeEl.tagName === 'INPUT' ||
+          activeEl.tagName === 'TEXTAREA' ||
+          activeEl.tagName === 'SELECT' ||
+          activeEl.isContentEditable
+        ));
+      }
+
+      function stopTimer() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        if (document.visibilityState !== 'visible') return;
+        timerId = setInterval(() => {
+          if (document.visibilityState === 'visible' && !isUserBusy()) {
+            syncFn();
+          }
+        }, intervalMs);
+      }
+
+      startTimer();
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          if (!isUserBusy()) syncFn();
+          startTimer();
+        } else {
+          stopTimer();
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      fetchAccountingRecords();
+      startSafeAutoSync(fetchAccountingRecords, 20000);
+    });
   </script>
 </body>
 </html>
