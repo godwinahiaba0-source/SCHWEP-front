@@ -7,8 +7,10 @@
 
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#eab308">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/jpeg" href="sch12.jpg">
   <link rel="apple-touch-icon" href="sch12.jpg">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -810,7 +812,8 @@
       }
 
       try {
-        const res = await fetch(`${baseUrl}/api/user/profile`, {
+        const res = await fetch(`${baseUrl}/api/user/profile?_t=${Date.now()}`, {
+          cache: 'no-store',
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
@@ -837,7 +840,8 @@
       }
 
       try {
-        const res = await fetch(`${baseUrl}/api/spin/history`, {
+        const res = await fetch(`${baseUrl}/api/spin/history?_t=${Date.now()}`, {
+          cache: 'no-store',
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (!res.ok) return;
@@ -860,6 +864,55 @@
       } catch (e) {
         console.error('Spin history sync error:', e);
       }
+    }
+
+    function syncRaffleData() {
+      if (isSpinning) return;
+      fetchLiveBalance();
+      fetchLiveHistory();
+    }
+
+    function startSafeAutoSync(syncFn, intervalMs = 20000) {
+      let timerId = null;
+
+      function isUserBusy() {
+        const activeEl = document.activeElement;
+        const isTyping = activeEl && (
+          activeEl.tagName === 'INPUT' ||
+          activeEl.tagName === 'TEXTAREA' ||
+          activeEl.tagName === 'SELECT' ||
+          activeEl.isContentEditable
+        );
+        return Boolean(isSpinning || isTyping);
+      }
+
+      function stopTimer() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        if (document.visibilityState !== 'visible') return;
+        timerId = setInterval(() => {
+          if (document.visibilityState === 'visible' && !isUserBusy()) {
+            syncFn();
+          }
+        }, intervalMs);
+      }
+
+      startTimer();
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          if (!isSpinning) syncFn();
+          startTimer();
+        } else {
+          stopTimer();
+        }
+      });
     }
 
     async function requestLiveSpinClaim() {
@@ -1032,8 +1085,8 @@
     document.addEventListener('DOMContentLoaded', () => {
       drawWheel();
       loadCachedHistory();
-      fetchLiveBalance();
-      fetchLiveHistory();
+      syncRaffleData();
+      startSafeAutoSync(syncRaffleData, 20000);
     });
   </script>
 </body>
