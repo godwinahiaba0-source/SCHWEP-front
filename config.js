@@ -23,15 +23,22 @@ function clearAuthSession() {
 // ==========================================
 // INSTANT 0-DELAY PAGE TRANSITION ENGINE
 // ==========================================
+// ===================================
+// INSTANT 0-DELAY PAGE TRANSITION ENGINE
+// ===================================
 document.addEventListener("DOMContentLoaded", () => {
   const pageCache = {};
-  const navPages = ['home.html', 'invite.html', 'device.html', 'profit.html', 'me.html', 'yf-life fund.html'];
+  const navPages = ['home.html', 'invite.html', 'device.html', 'profit.html', 'me.html'];
 
-  // 1. Immediately pre-cache ALL navigation pages in the background on startup
+  // 1. Immediately pre-cache available navigation pages in the background on startup
   navPages.forEach(page => {
-    fetch(page)
-      .then(res => res.text())
-      .then(html => { pageCache[page] = html; })
+    fetch(encodeURI(page), { cache: 'no-store' })
+      .then(res => (res.ok ? res.text() : null))
+      .then(html => {
+        if (html) {
+          pageCache[page] = html;
+        }
+      })
       .catch(() => {});
   });
 
