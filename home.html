@@ -69,18 +69,25 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
+    html {
+      width: 100%;
+      overflow-x: clip;
+    }
+
     body {
+      width: 100%;
       background-color: #f1f5f9;
       color: var(--schwep-dark);
       display: flex;
       justify-content: center;
       min-height: 100vh;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     .app-container {
-      width: 100vw;
+      width: 100%;
       max-width: 480px;
+      margin: 0 auto;
       background-color: var(--schwep-surface);
       min-height: 100vh;
       display: flex;
@@ -88,6 +95,7 @@
       position: relative;
       padding-bottom: 78px;
       box-shadow: 0 0 24px rgba(15, 23, 42, 0.06);
+      overflow-x: clip;
     }
 
     /* FULL BLEED HERO BANNER SLIDER */
@@ -440,8 +448,10 @@
     .bottom-nav {
       position: fixed;
       bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      transform: none;
       width: 100%;
       max-width: 480px;
       background: var(--schwep-surface);
@@ -480,8 +490,8 @@
       position: fixed;
       top: 0;
       left: 0;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       background: rgba(15, 23, 42, 0.7);
       backdrop-filter: blur(2px);
       display: none;
