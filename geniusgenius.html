@@ -2,37 +2,175 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SCHWEPPES - Admin Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SCHWEP - Admin Login</title>
 
   <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0047ab">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="sch12.jpg">
+  <meta name="theme-color" content="#eab308">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SCHWEP">
+  <link rel="icon" type="image/jpeg" href="sch12.jpg">
+  <link rel="apple-touch-icon" href="sch12.jpg">
 
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { background-color: #0b0f19; color: #f1f5f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-    .login-card { background-color: #111827; border: 1px solid #1f2937; padding: 30px; border-radius: 12px; width: 100%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-    .logo-area { text-align: center; margin-bottom: 24px; }
-    .logo-area img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; margin-bottom: 10px; }
-    h1 { font-size: 1.4rem; color: #38bdf8; margin-bottom: 6px; text-align: center; }
-    p.sub { font-size: 0.85rem; color: #9ca3af; text-align: center; margin-bottom: 20px; }
-    .form-group { margin-bottom: 16px; }
-    label { display: block; font-size: 0.8rem; color: #9ca3af; margin-bottom: 6px; }
-    input { width: 100%; padding: 10px 14px; background-color: #030712; border: 1px solid #374151; border-radius: 6px; color: #fff; font-size: 0.95rem; }
-    input:focus { border-color: #38bdf8; outline: none; }
-    .btn { width: 100%; background-color: #0284c7; color: #fff; border: none; padding: 11px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.95rem; transition: 0.2s; margin-top: 6px; }
-    .btn:hover { background-color: #0369a1; }
-    #errorAlert { display: none; background: #7f1d1d; border: 1px solid #f87171; color: #fca5a5; padding: 10px; border-radius: 6px; margin-bottom: 16px; font-size: 0.85rem; text-align: center; font-weight: 600; }
+    :root {
+      --primary-color: #eab308;
+      --primary-bright: #facc15;
+      --primary-hover: #ca8a04;
+      --primary-tint: #fefce8;
+      --primary-text: #1a202c;
+      --surface-bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --input-bg: #f8fafc;
+      --border-input: #e2e8f0;
+      --text-main: #0f172a;
+      --text-body: #1e293b;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--surface-bg);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: calc(20px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+    }
+
+    .login-card {
+      background-color: var(--card-bg);
+      border-radius: 16px;
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+      border-top: 4px solid var(--primary-color);
+    }
+
+    .logo-area {
+      text-align: center;
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .logo-img {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      object-fit: cover;
+      background-color: var(--primary-tint);
+      box-shadow: 0 0 0 2px var(--text-main), 0 6px 14px rgba(15, 23, 42, 0.14);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      text-align: center;
+      letter-spacing: -0.2px;
+    }
+
+    p.sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-body);
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 14px;
+      background-color: var(--input-bg);
+      border: 1.5px solid var(--border-input);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    input::placeholder {
+      color: #94a3b8;
+    }
+
+    input:focus {
+      border-color: var(--primary-color);
+      background-color: var(--card-bg);
+      outline: none;
+    }
+
+    .btn {
+      width: 100%;
+      background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+      color: var(--primary-text);
+      border: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.92rem;
+      transition: all 0.2s ease;
+      margin-top: 6px;
+      box-shadow: 0 4px 12px rgba(234, 179, 8, 0.28);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    #errorAlert {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 4px solid #dc2626;
+      color: #991b1b;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      text-align: center;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
 
   <div class="login-card">
     <div class="logo-area">
-      <h1>Admin Portal</h1>
+      <img src="sch12.jpg" alt="SCHWEP Logo" class="logo-img">
+      <h1>SCHWEP Admin Portal</h1>
       <p class="sub">Enter your admin credentials to proceed</p>
     </div>
 
@@ -40,11 +178,11 @@
 
     <form onsubmit="handleAdminLogin(event)">
       <div class="form-group">
-        <label>Username</label>
+        <label for="username">Username</label>
         <input type="text" id="username" placeholder="Enter admin username" required autocomplete="username">
       </div>
       <div class="form-group">
-        <label>Password</label>
+        <label for="password">Password</label>
         <input type="password" id="password" placeholder="Enter password" required autocomplete="current-password">
       </div>
       <button type="submit" class="btn" id="loginBtn">Login to Dashboard</button>
@@ -55,7 +193,7 @@
     // Dynamic API Endpoint Resolver (Local vs Production Railway)
     const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
       ? "http://localhost:8080"
-      : "https://schwep-back-production.up.railway.app"; // Adjust to your production backend URL if different
+      : "https://schwep-back-production.up.railway.app";
 
     async function handleAdminLogin(e) {
       e.preventDefault();
@@ -83,7 +221,7 @@
             localStorage.setItem('adminToken', token);
             localStorage.setItem('token', token);
           }
-          window.location.href = 'realrealmadrid.ctrl.ctrl.html'; // Adjust to your admin control center filename if different
+          window.location.href = 'realrealmadrid.ctrl.ctrl.html';
         } else {
           alertBox.innerText = data.message || 'Invalid username or password.';
           alertBox.style.display = 'block';
