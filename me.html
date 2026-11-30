@@ -7,8 +7,10 @@
 
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#eab308">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/jpeg" href="sch12.jpg">
   <link rel="apple-touch-icon" href="sch12.jpg">
 
   <script>
@@ -337,7 +339,7 @@
     <div class="header-panel">
       <div class="user-profile">
         <div class="avatar-wrapper" onclick="openAvatarModal()" title="Change Avatar">
-          <img id="display-avatar" class="avatar" alt="Avatar">
+          <img id="display-avatar" src="sch12.jpg" class="avatar" alt="Avatar">
           <div class="edit-badge"><i class="fa-solid fa-pen"></i></div>
         </div>
         <span id="display-phone" class="user-name"></span>
@@ -349,35 +351,35 @@
     <div class="dashboard-card">
       <div class="metrics-grid">
         <div class="metric-box">
-          <div id="val-balance" class="metric-val"></div>
+          <div id="val-balance" class="metric-val">0.00</div>
           <div class="metric-label">Balance</div>
         </div>
         <div class="metric-box">
-          <div id="val-yesterday" class="metric-val"></div>
+          <div id="val-yesterday" class="metric-val">0.00</div>
           <div class="metric-label">Yesterday's earnings</div>
         </div>
         <div class="metric-box">
-          <div id="val-investment" class="metric-val"></div>
+          <div id="val-investment" class="metric-val">0.00</div>
           <div class="metric-label">Investment benefits</div>
         </div>
         <div class="metric-box">
-          <div id="val-today" class="metric-val"></div>
+          <div id="val-today" class="metric-val">0.00</div>
           <div class="metric-label">Today's earnings</div>
         </div>
         <div class="metric-box">
-          <div id="val-team" class="metric-val"></div>
+          <div id="val-team" class="metric-val">0.00</div>
           <div class="metric-label">Team benefits</div>
         </div>
         <div class="metric-box">
-          <div id="val-week" class="metric-val"></div>
+          <div id="val-week" class="metric-val">0.00</div>
           <div class="metric-label">This week's earnings</div>
         </div>
         <div class="metric-box">
-          <div id="val-referral" class="metric-val"></div>
+          <div id="val-referral" class="metric-val">0.00</div>
           <div class="metric-label">Referral rebate</div>
         </div>
         <div class="metric-box">
-          <div id="val-month" class="metric-val"></div>
+          <div id="val-month" class="metric-val">0.00</div>
           <div class="metric-label">This month's earnings</div>
         </div>
       </div>
@@ -523,13 +525,16 @@
       'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'
     ];
 
-    let currentUserAvatar = '';
+    let currentUserAvatar = 'sch12.jpg';
     let cachedProfile = null;
     let cachedSummary = null;
     let fetchCounter = 0;
 
     function getBaseUrl() {
-      return typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '';
+      if (typeof API_BASE_URL !== 'undefined' && API_BASE_URL) return API_BASE_URL;
+      return (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+        ? 'http://localhost:8080'
+        : 'https://schwep-back-production.up.railway.app';
     }
 
     function getAuthToken() {
@@ -629,8 +634,6 @@
       const currentFetchId = ++fetchCounter;
       const headers = {
         'Content-Type': 'application/json',
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        'Pragma': 'no-cache',
         'Authorization': `Bearer ${token}`
       };
       const baseUrl = getBaseUrl();
@@ -706,6 +709,51 @@
       fetchUserProfile(token);
     }
 
+    function startSafeAutoSync(syncFn, intervalMs = 20000) {
+      let timerId = null;
+
+      function isUserBusy() {
+        const activeEl = document.activeElement;
+        const isTyping = activeEl && (
+          activeEl.tagName === 'INPUT' ||
+          activeEl.tagName === 'TEXTAREA' ||
+          activeEl.tagName === 'SELECT' ||
+          activeEl.isContentEditable
+        );
+        const modal = document.getElementById('avatarModal');
+        const hasOpenModal = Boolean(modal && modal.style.display === 'flex');
+        return Boolean(isTyping || hasOpenModal);
+      }
+
+      function stopTimer() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        if (document.visibilityState !== 'visible') return;
+        timerId = setInterval(() => {
+          if (document.visibilityState === 'visible' && !isUserBusy()) {
+            syncFn();
+          }
+        }, intervalMs);
+      }
+
+      startTimer();
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          syncFn();
+          startTimer();
+        } else {
+          stopTimer();
+        }
+      });
+    }
+
     document.querySelectorAll('.bottom-nav .nav-item').forEach(link => {
       link.addEventListener('click', () => {
         const href = link.getAttribute('href');
@@ -715,13 +763,15 @@
       });
     });
 
-    window.addEventListener('DOMContentLoaded', syncAccountView);
-    window.addEventListener('pageshow', syncAccountView);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        syncAccountView();
-      }
+    window.addEventListener('DOMContentLoaded', () => {
+      syncAccountView();
+      startSafeAutoSync(() => {
+        const token = getAuthToken();
+        if (token) fetchUserProfile(token);
+      }, 20000);
     });
+
+    window.addEventListener('pageshow', syncAccountView);
   </script>
 </body>
 </html>
