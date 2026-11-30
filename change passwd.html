@@ -7,8 +7,10 @@
 
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#eab308">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/jpeg" href="sch12.jpg">
   <link rel="apple-touch-icon" href="sch12.jpg">
 
   <!-- Font Awesome for Navigation Icons -->
@@ -259,8 +261,8 @@
   <script>
     function getApiBaseUrl() {
       if (typeof API_BASE_URL !== 'undefined' && API_BASE_URL) return API_BASE_URL;
-      if (window.location.origin && window.location.origin.startsWith('http')) {
-        return window.location.origin;
+      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        return 'http://localhost:8080';
       }
       return 'https://schwep-back-production.up.railway.app';
     }
@@ -283,6 +285,13 @@
       if (newPassword !== confirmNewPassword) {
         if (typeof showToast === 'function') {
           showToast('New password and confirmation password do not match.', 'error');
+        }
+        return;
+      }
+
+      if (oldPassword === newPassword) {
+        if (typeof showToast === 'function') {
+          showToast('New password must be different from your old password.', 'warning');
         }
         return;
       }
