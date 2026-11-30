@@ -54,6 +54,31 @@
       padding: 14px 18px;
       background: rgba(0, 0, 0, 0.22);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 10px;
+    }
+
+    .rb-top-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rb-back-btn {
+      color: var(--schweppes-yellow);
+      text-decoration: none;
+      font-size: 1.15rem;
+      font-weight: 900;
+      line-height: 1;
+      padding: 2px 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .rb-back-btn:active {
+      transform: scale(0.9);
+      opacity: 0.85;
     }
 
     .rb-title {
@@ -449,7 +474,10 @@
 
   <section class="rb-game-shell" aria-label="Schweppes Red Black Card Game">
     <div class="rb-topbar">
-      <span class="rb-title">Red Black</span>
+      <div class="rb-top-left">
+        <a href="home.html" class="rb-back-btn" title="Back to Home" aria-label="Back to Home">❮</a>
+        <span class="rb-title">Red Black</span>
+      </div>
       <div class="rb-top-right">
         <span class="rb-badge">Schweppes Edition</span>
         <button type="button" class="rb-sound-btn" id="soundToggle" title="Toggle Sound">🔊</button>
