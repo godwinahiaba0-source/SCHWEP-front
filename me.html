@@ -337,47 +337,47 @@
     <div class="header-panel">
       <div class="user-profile">
         <div class="avatar-wrapper" onclick="openAvatarModal()" title="Change Avatar">
-          <img id="display-avatar" class="avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="Avatar" onerror="this.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80'">
+          <img id="display-avatar" class="avatar" alt="Avatar">
           <div class="edit-badge"><i class="fa-solid fa-pen"></i></div>
         </div>
-        <span id="display-phone" class="user-name">Guest User</span>
+        <span id="display-phone" class="user-name"></span>
       </div>
-      <span id="display-vip" class="vip-tag">LV 0</span>
+      <span id="display-vip" class="vip-tag"></span>
     </div>
 
     <!-- 2. Dashboard Card -->
     <div class="dashboard-card">
       <div class="metrics-grid">
         <div class="metric-box">
-          <div id="val-balance" class="metric-val">0.00</div>
+          <div id="val-balance" class="metric-val"></div>
           <div class="metric-label">Balance</div>
         </div>
         <div class="metric-box">
-          <div id="val-yesterday" class="metric-val">0.00</div>
+          <div id="val-yesterday" class="metric-val"></div>
           <div class="metric-label">Yesterday's earnings</div>
         </div>
         <div class="metric-box">
-          <div id="val-investment" class="metric-val">0.00</div>
+          <div id="val-investment" class="metric-val"></div>
           <div class="metric-label">Investment benefits</div>
         </div>
         <div class="metric-box">
-          <div id="val-today" class="metric-val">0.00</div>
+          <div id="val-today" class="metric-val"></div>
           <div class="metric-label">Today's earnings</div>
         </div>
         <div class="metric-box">
-          <div id="val-team" class="metric-val">0.00</div>
+          <div id="val-team" class="metric-val"></div>
           <div class="metric-label">Team benefits</div>
         </div>
         <div class="metric-box">
-          <div id="val-week" class="metric-val">0.00</div>
+          <div id="val-week" class="metric-val"></div>
           <div class="metric-label">This week's earnings</div>
         </div>
         <div class="metric-box">
-          <div id="val-referral" class="metric-val">0.00</div>
+          <div id="val-referral" class="metric-val"></div>
           <div class="metric-label">Referral rebate</div>
         </div>
         <div class="metric-box">
-          <div id="val-month" class="metric-val">0.00</div>
+          <div id="val-month" class="metric-val"></div>
           <div class="metric-label">This month's earnings</div>
         </div>
       </div>
@@ -504,9 +504,7 @@
         <span class="modal-title">Choose your Avatar</span>
         <button class="close-modal" onclick="closeAvatarModal()">×</button>
       </div>
-      <div class="avatar-grid" id="avatarGridContainer">
-        <!-- Avatars will be injected dynamically -->
-      </div>
+      <div class="avatar-grid" id="avatarGridContainer"></div>
     </div>
   </div>
 
@@ -514,37 +512,35 @@
   <script src="toast.js"></script>
 
   <script>
-    const DEFAULT_ONLINE_AVATAR = 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80';
-    const availableAvatars = [
-      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
-      'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
-      'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=150',
-      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150',
-      'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150',
-      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150',
-      'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150',
-      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'
-    ];
+    let currentUserAvatar = '';
+    let availableAvatars = [];
+
+    function getBaseUrl() {
+      return typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '';
+    }
+
+    function getAuthToken() {
+      return localStorage.getItem('userToken') || localStorage.getItem('token');
+    }
 
     window.addEventListener('pageshow', () => {
-      updateDisplayFromLocal();
-      buildAvatarGrid();
-
-      const token = localStorage.getItem('userToken') || localStorage.getItem('token');
-      if (token) {
-        fetchUserProfile(token);
+      const token = getAuthToken();
+      if (!token) {
+        window.location.href = 'login.html';
+        return;
       }
+      fetchUserProfile(token);
     });
 
-    function buildAvatarGrid() {
+    function buildAvatarGrid(avatars, selectedAvatar) {
       const container = document.getElementById('avatarGridContainer');
       container.innerHTML = '';
-      const currentAvatar = localStorage.getItem('userAvatar') || DEFAULT_ONLINE_AVATAR;
+      if (!Array.isArray(avatars)) return;
 
-      availableAvatars.forEach(avatarSrc => {
+      avatars.forEach(avatarSrc => {
         const img = document.createElement('img');
         img.src = avatarSrc;
-        img.className = `avatar-option ${currentAvatar === avatarSrc ? 'selected' : ''}`;
+        img.className = `avatar-option ${selectedAvatar === avatarSrc ? 'selected' : ''}`;
         img.onclick = () => selectNewAvatar(avatarSrc);
         container.appendChild(img);
       });
@@ -559,14 +555,8 @@
     }
 
     async function selectNewAvatar(avatarSrc) {
-      const token = localStorage.getItem('userToken') || localStorage.getItem('token');
-      const baseUrl = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : 'https://schwep-back-production.up.railway.app';
-
-      localStorage.setItem('userAvatar', avatarSrc);
-      document.getElementById('display-avatar').src = avatarSrc;
-      closeAvatarModal();
-      buildAvatarGrid();
-
+      const token = getAuthToken();
+      const baseUrl = getBaseUrl();
       if (!token) return;
 
       try {
@@ -580,11 +570,17 @@
         });
 
         const data = await res.json();
-        if (data.success && typeof showToast === 'function') {
-          showToast('Avatar updated successfully!', 'success');
+        if (res.ok && data.success) {
+          currentUserAvatar = data.avatar || avatarSrc;
+          document.getElementById('display-avatar').src = currentUserAvatar;
+          closeAvatarModal();
+          buildAvatarGrid(availableAvatars, currentUserAvatar);
+          if (typeof showToast === 'function') {
+            showToast(data.message, 'success');
+          }
         }
       } catch (err) {
-        console.warn('Error syncing avatar with server:', err);
+        console.error('Error updating avatar:', err);
       }
     }
 
@@ -593,95 +589,69 @@
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`
       };
-      const baseUrl = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : 'https://schwep-back-production.up.railway.app';
+      const baseUrl = getBaseUrl();
 
       try {
         const [profileRes, summaryRes] = await Promise.all([
-          fetch(`${baseUrl}/api/user/profile`, { headers }).catch(() => null),
-          fetch(`${baseUrl}/api/user/account-summary`, { headers }).catch(() => null)
+          fetch(`${baseUrl}/api/user/profile`, { headers }),
+          fetch(`${baseUrl}/api/user/account-summary`, { headers })
         ]);
 
-        if (profileRes && profileRes.ok) {
+        if (profileRes.status === 401 || summaryRes.status === 401) {
+          localStorage.removeItem('token');
+          localStorage.removeItem('userToken');
+          window.location.href = 'login.html';
+          return;
+        }
+
+        if (profileRes.ok) {
           const profileData = await profileRes.json();
           const p = profileData.data || profileData.user || profileData;
-          if (profileData.success || p) {
-            const identifier = p.phone || p.username || p.account_number || p.email;
-            if (identifier) {
-              const phoneElem = document.getElementById('display-phone');
-              if (phoneElem) phoneElem.textContent = identifier;
-              localStorage.setItem('userPhone', identifier);
-            }
 
-            if (p.avatar) {
-              const avatarElem = document.getElementById('display-avatar');
-              if (avatarElem) avatarElem.src = p.avatar;
-              localStorage.setItem('userAvatar', p.avatar);
-            }
+          const identifier = p.phone ?? p.username ?? p.account_number ?? p.email;
+          if (identifier !== undefined && identifier !== null) {
+            document.getElementById('display-phone').textContent = identifier;
+          }
 
-            const liveVipLevel = p.vipLevel ?? p.vip_level ?? 0;
-            const vipElem = document.getElementById('display-vip');
-            if (vipElem) vipElem.textContent = `LV ${liveVipLevel}`;
-            localStorage.setItem('userVipLevel', liveVipLevel);
+          if (p.avatar) {
+            currentUserAvatar = p.avatar;
+            document.getElementById('display-avatar').src = p.avatar;
+          }
+
+          if (Array.isArray(p.availableAvatars)) {
+            availableAvatars = p.availableAvatars;
+            buildAvatarGrid(availableAvatars, currentUserAvatar);
+          }
+
+          const liveVipLevel = p.vipLevel ?? p.vip_level;
+          if (liveVipLevel !== undefined && liveVipLevel !== null) {
+            document.getElementById('display-vip').textContent = `LV ${liveVipLevel}`;
           }
         }
 
-        if (summaryRes && summaryRes.ok) {
+        if (summaryRes.ok) {
           const summaryData = await summaryRes.json();
           const payload = summaryData.data || summaryData;
 
-          if (summaryData.success || payload) {
-            updateStat('val-balance', payload.balance, 'val_balance', 2);
-            updateStat('val-yesterday', payload.yesterdayEarnings, 'val_yesterday', 2);
-            updateStat('val-investment', payload.investmentBenefits, 'val_investment', 2);
-            updateStat('val-today', payload.todayEarnings, 'val_today', 2);
-            updateStat('val-team', payload.teamBenefits, 'val_team', 2);
-            updateStat('val-week', payload.thisWeekEarnings, 'val_week', 2);
-            updateStat('val-referral', payload.referralRebate, 'val_referral', 2);
-            updateStat('val-month', payload.thisMonthEarnings, 'val_month', 2);
-          }
+          setMetricValue('val-balance', payload.balance, 2);
+          setMetricValue('val-yesterday', payload.yesterdayEarnings, 2);
+          setMetricValue('val-investment', payload.investmentBenefits, 2);
+          setMetricValue('val-today', payload.todayEarnings, 2);
+          setMetricValue('val-team', payload.teamBenefits, 2);
+          setMetricValue('val-week', payload.thisWeekEarnings, 2);
+          setMetricValue('val-referral', payload.referralRebate, 2);
+          setMetricValue('val-month', payload.thisMonthEarnings, 2);
         }
       } catch (err) {
-        console.warn("API offline or unreachable, serving local cache");
+        console.error('Failed to load account data:', err);
       }
     }
 
-    function updateStat(elementId, val, storageKey, decimals = 2) {
-      if (val !== undefined && val !== null) {
-        const num = parseFloat(val) || 0;
-        const elem = document.getElementById(elementId);
-        if (elem) elem.textContent = num.toFixed(decimals);
-        localStorage.setItem(storageKey, num.toString());
-      }
-    }
-
-    function updateDisplayFromLocal() {
-      const cachedVip = localStorage.getItem('userVipLevel') || '0';
-      const vipElem = document.getElementById('display-vip');
-      if (vipElem) vipElem.textContent = `LV ${cachedVip}`;
-
-      const cachedPhone = localStorage.getItem('userPhone');
-      const phoneElem = document.getElementById('display-phone');
-      if (cachedPhone && phoneElem) phoneElem.textContent = cachedPhone;
-
-      const cachedAvatar = localStorage.getItem('userAvatar');
-      const avatarElem = document.getElementById('display-avatar');
-      if (avatarElem) avatarElem.src = cachedAvatar || DEFAULT_ONLINE_AVATAR;
-
-      setLocalText('val-balance', 'val_balance', 2);
-      setLocalText('val-yesterday', 'val_yesterday', 2);
-      setLocalText('val-investment', 'val_investment', 2);
-      setLocalText('val-today', 'val_today', 2);
-      setLocalText('val-team', 'val_team', 2);
-      setLocalText('val-week', 'val_week', 2);
-      setLocalText('val-referral', 'val_referral', 2);
-      setLocalText('val-month', 'val_month', 2);
-    }
-
-    function setLocalText(elementId, storageKey, decimals) {
+    function setMetricValue(elementId, val, decimals = 2) {
       const elem = document.getElementById(elementId);
-      if (elem) {
-        elem.textContent = (parseFloat(localStorage.getItem(storageKey)) || 0.00).toFixed(decimals);
-      }
+      if (!elem || val === undefined || val === null) return;
+      const num = Number(val);
+      elem.textContent = Number.isFinite(num) ? num.toFixed(decimals) : String(val);
     }
 
     function handleLogout() {
