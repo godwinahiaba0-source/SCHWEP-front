@@ -891,68 +891,84 @@
     }
 
     async function loadUserWalletAndHistory() {
-      if (!getAuthToken()) {
+  if (!getAuthToken()) {
+    isAuthenticated = false;
+    setControlsLock(false);
+    renderUI();
+    setStatus('Please log in to play Red Black with your wallet.', 'warn');
+    return;
+  }
+
+  const baseUrl = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '';
+  const headers = getAuthHeaders();
+  const profileEndpoints = [
+    `${baseUrl}/api/game/red-black/wallet`,
+    `${baseUrl}/api/user/profile`,
+    `${baseUrl}/api/auth/me`,
+    `${baseUrl}/api/wallet`
+  ];
+
+  let lastMessage = 'Unable to verify wallet session. Please log in again.';
+
+  for (const endpoint of profileEndpoints) {
+    try {
+      const res = await fetch(endpoint, { method: 'GET', headers });
+      if (res.status === 401 || res.status === 403) {
         isAuthenticated = false;
         setControlsLock(false);
         renderUI();
-        setStatus('Please log in to play Red Black with your wallet.', 'warn');
+        setStatus('Session expired. Please log in again.', 'warn');
         return;
       }
-
-      const headers = getAuthHeaders();
-      const profileEndpoints = ['/api/user/profile', '/api/auth/me', '/api/wallet'];
-
-      for (const endpoint of profileEndpoints) {
-        try {
-          const res = await fetch(endpoint, { method: 'GET', headers });
-          if (res.status === 401 || res.status === 403) {
-            isAuthenticated = false;
-            setControlsLock(false);
-            renderUI();
-            setStatus('Session expired. Please log in again.', 'warn');
-            return;
-          }
-          if (res.ok) {
-            const data = await res.json();
-            const fetchedBalance = extractBalanceFromProfile(data);
-            if (fetchedBalance !== null) {
-              balance = fetchedBalance;
-              isAuthenticated = true;
-              break;
-            }
-          }
-        } catch (_) {
-          // Try next profile endpoint
+      if (res.ok) {
+        const data = await res.json();
+        const fetchedBalance = extractBalanceFromProfile(data);
+        if (fetchedBalance !== null) {
+          balance = fetchedBalance;
+          isAuthenticated = true;
+          break;
+        }
+        if (data?.message) {
+          lastMessage = data.message;
+        }
+      } else {
+        const errData = await res.json().catch(() => null);
+        if (errData?.message) {
+          lastMessage = errData.message;
         }
       }
-
-      if (!isAuthenticated) {
-        setControlsLock(false);
-        renderUI();
-        setStatus('Unable to verify wallet session. Please log in again.', 'warn');
-        return;
-      }
-
-      try {
-        const histRes = await fetch('/api/game/red-black/history', { method: 'GET', headers });
-        if (histRes.ok) {
-          const histData = await histRes.json();
-          if (Array.isArray(histData.history)) {
-            recentColors = histData.history
-              .slice()
-              .reverse()
-              .map((row) => row.outcome_color)
-              .filter((c) => c === 'red' || c === 'black');
-          }
-        }
-      } catch (_) {
-        // History dots stay empty until rounds are played
-      }
-
-      setControlsLock(false);
-      renderUI();
-      setStatus('Pick a stake, then choose RED or BLACK.');
+    } catch (_) {
+      // Try next profile endpoint
     }
+  }
+
+  if (!isAuthenticated) {
+    setControlsLock(false);
+    renderUI();
+    setStatus(lastMessage, 'warn');
+    return;
+  }
+
+  try {
+    const histRes = await fetch(`${baseUrl}/api/game/red-black/history`, { method: 'GET', headers });
+    if (histRes.ok) {
+      const histData = await histRes.json();
+      if (Array.isArray(histData.history)) {
+        recentColors = histData.history
+          .slice()
+          .reverse()
+          .map((row) => row.outcome_color)
+          .filter((c) => c === 'red' || c === 'black');
+      }
+    }
+  } catch (_) {
+    // History dots stay empty until rounds are played
+  }
+
+  setControlsLock(false);
+  renderUI();
+  setStatus('Pick a stake, then choose RED or BLACK.');
+}
 
     sliderEl.addEventListener('input', (e) => {
       stake = Number(e.target.value);
