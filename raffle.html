@@ -450,12 +450,15 @@
     let spinHistory = [];
 
     // Web Audio API Sound Engine
+    const AMBIENT_NOTES = [261.63, 329.63, 392.0, 329.63, 293.66, 349.23, 440.0, 392.0];
     let soundEnabled = true;
     let audioCtx = null;
     let tickTimeoutId = null;
+    let ambientTimerId = null;
+    let ambientStep = 0;
 
-    function getAudioCtx() {
-      if (!soundEnabled) return null;
+    function getAudioCtx(forceCreate = false) {
+      if (!soundEnabled && !forceCreate) return null;
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (AudioContextClass) {
@@ -466,6 +469,83 @@
         audioCtx.resume().catch(() => {});
       }
       return audioCtx;
+    }
+
+    function playAmbientPulse() {
+      if (!soundEnabled || isSpinning) return;
+      const ctx = getAudioCtx();
+      if (!ctx || ctx.state !== 'running') return;
+
+      const now = ctx.currentTime;
+      const freq = AMBIENT_NOTES[ambientStep % AMBIENT_NOTES.length];
+      ambientStep += 1;
+
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(900, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.022, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.52);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.54);
+    }
+
+    function startAmbientTune() {
+      stopAmbientTune();
+      if (!soundEnabled || isSpinning) return;
+      ambientTimerId = setInterval(playAmbientPulse, 620);
+    }
+
+    function stopAmbientTune() {
+      if (ambientTimerId) {
+        clearInterval(ambientTimerId);
+        ambientTimerId = null;
+      }
+    }
+
+    function playMuteToggleSound(nowEnabled) {
+      const ctx = getAudioCtx(true);
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      if (nowEnabled) {
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+          gain.gain.setValueAtTime(0.08, now + idx * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.11);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.06);
+          osc.stop(now + idx * 0.06 + 0.12);
+        });
+      } else {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(360, now);
+        osc.frequency.exponentialRampToValueAtTime(190, now + 0.11);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
     }
 
     function playSpinLaunchSound() {
@@ -507,6 +587,7 @@
 
     function startWheelTickSequence(durationMs = 4350) {
       stopWheelTickSequence();
+      stopAmbientTune();
       if (!soundEnabled) return;
       const startTime = performance.now();
 
@@ -515,7 +596,6 @@
         if (elapsed >= durationMs || !isSpinning) return;
 
         const progress = Math.min(1, elapsed / durationMs);
-        // Ease-out interval: fast early (~55ms), slower near stop (~280ms)
         const nextInterval = 55 + Math.pow(progress, 2.2) * 230;
         playWheelTickSound(1 - progress * 0.65);
 
@@ -575,15 +655,48 @@
       });
     }
 
+    function cleanupAudio() {
+      stopWheelTickSequence();
+      stopAmbientTune();
+      if (audioCtx && audioCtx.state !== 'closed') {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+    }
+
     document.getElementById('soundToggleBtn').addEventListener('click', () => {
       soundEnabled = !soundEnabled;
       document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+      playMuteToggleSound(soundEnabled);
       if (!soundEnabled) {
         stopWheelTickSequence();
-      } else {
-        playWheelTickSound(0.7);
+        stopAmbientTune();
+      } else if (!isSpinning) {
+        startAmbientTune();
+        playAmbientPulse();
       }
     });
+
+    function unlockAudioOnFirstGesture() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().then(() => {
+          if (!ambientTimerId && !isSpinning) {
+            startAmbientTune();
+            playAmbientPulse();
+          }
+        }).catch(() => {});
+      } else if (!ambientTimerId && !isSpinning) {
+        startAmbientTune();
+        playAmbientPulse();
+      }
+    }
+
+    window.addEventListener('pointerdown', unlockAudioOnFirstGesture, { once: true, passive: true });
+    window.addEventListener('keydown', unlockAudioOnFirstGesture, { once: true, passive: true });
+    window.addEventListener('pagehide', cleanupAudio);
+    window.addEventListener('beforeunload', cleanupAudio);
 
     function resolveBaseUrl() {
       if (typeof API_BASE_URL !== 'undefined' && API_BASE_URL) {
@@ -832,6 +945,7 @@
       }
 
       isSpinning = true;
+      stopAmbientTune();
       updateUI();
       document.getElementById('resultBanner').textContent = 'Authorizing spin with server...';
 
@@ -841,6 +955,7 @@
       } catch (err) {
         isSpinning = false;
         updateUI();
+        startAmbientTune();
         notify(err.message, 'error');
         document.getElementById('resultBanner').textContent = err.message;
         return;
@@ -910,6 +1025,7 @@
 
         isSpinning = false;
         updateUI();
+        startAmbientTune();
       }, 4500);
     }
 
