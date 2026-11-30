@@ -216,11 +216,13 @@
       background: linear-gradient(90deg, #eab308, #ca8a04);
     }
 
+    .join-btn:disabled,
     .join-btn.btn-disabled {
       background: #cbd5e0;
       color: #718096;
       cursor: not-allowed;
       box-shadow: none;
+      pointer-events: none;
     }
 
     /* Modal */
@@ -381,10 +383,12 @@
     </div>
   </div>
 
+  <script src="config.js"></script>
   <script src="toast.js"></script>
 
   <script>
     let ownedDeviceIds = [];
+    let currentDevices = [];
     let pendingDeviceId = null;
     let pendingDeviceName = '';
     let pendingPrice = 0;
@@ -412,6 +416,15 @@
       return 'https://schwep-back-production.up.railway.app';
     }
 
+    function markDeviceAsJoined(deviceId) {
+      const numericId = Number(deviceId);
+      if (!ownedDeviceIds.includes(numericId)) {
+        ownedDeviceIds.push(numericId);
+      }
+      const sourceList = currentDevices.length ? currentDevices : fallbackList;
+      renderDevices(sourceList);
+    }
+
     async function loadDevices() {
       const token = localStorage.getItem('userToken') || localStorage.getItem('token');
       const baseUrl = getApiBaseUrl();
@@ -429,25 +442,31 @@
         if (userRes && userRes.ok) {
           const userData = await userRes.json();
           if (userData.success && Array.isArray(userData.data)) {
-            ownedDeviceIds = userData.data.map(item => item.device_id);
+            ownedDeviceIds = userData.data
+              .map(item => Number(item.device_id ?? item.id))
+              .filter(id => !Number.isNaN(id));
           }
         }
 
         if (allRes && allRes.ok) {
           const allData = await allRes.json();
           if (allData.success && Array.isArray(allData.data)) {
-            let filteredDevices = allData.data.filter(device => device.id <= 12);
+            let filteredDevices = allData.data.filter(device => Number(device.id) <= 12);
             filteredDevices = filteredDevices.map(device => {
-              if (device.id === 11) return { ...device, price: 450000, hourly_yield: 1171.88 };
-              if (device.id === 12) return { ...device, price: 500000, hourly_yield: 1302.08 };
-              return device;
+              const numId = Number(device.id);
+              if (numId === 11) return { ...device, id: numId, price: 450000, hourly_yield: 1171.88 };
+              if (numId === 12) return { ...device, id: numId, price: 500000, hourly_yield: 1302.08 };
+              return { ...device, id: numId };
             });
+            currentDevices = filteredDevices;
             localStorage.setItem('cached_devices', JSON.stringify(filteredDevices));
-            renderDevices(filteredDevices);
           }
         }
+
+        renderDevices(currentDevices.length ? currentDevices : fallbackList);
       } catch (err) {
         console.warn('Background sync deferred:', err);
+        renderDevices(currentDevices.length ? currentDevices : fallbackList);
       }
     }
 
@@ -456,12 +475,13 @@
       if (!container) return;
 
       container.innerHTML = devices.map(device => {
-        const isOwned = ownedDeviceIds.includes(device.id);
-        const vipTitle = `VIP${device.id}`;
-        const badgeLabel = `LV ${device.id}`;
+        const deviceId = Number(device.id);
+        const isOwned = ownedDeviceIds.includes(deviceId);
+        const vipTitle = `VIP${deviceId}`;
+        const badgeLabel = `LV ${deviceId}`;
 
         return `
-          <div class="device-card ${isOwned ? 'purchased-card' : ''}">
+          <div class="device-card ${isOwned ? 'purchased-card' : ''}" data-device-id="${deviceId}">
             <div class="ribbon-new">NEW!</div>
             <div class="card-top">
               <div class="device-info">
@@ -484,10 +504,11 @@
               </div>
             </div>
             <div class="card-bottom">
-              <button 
-                class="join-btn ${isOwned ? 'btn-disabled' : ''}" 
-                ${isOwned ? 'disabled' : `onclick="requestJoinDevice(${device.id}, '${vipTitle}',${device.price})"`}>
-                ${isOwned ? '' : 'Join'}
+              <button
+                type="button"
+                class="join-btn ${isOwned ? 'btn-disabled' : ''}"
+                ${isOwned ? 'disabled aria-disabled="true"' : `onclick="requestJoinDevice(${deviceId}, '${vipTitle}', ${device.price})"`}>
+                ${isOwned ? 'Joined' : 'Join'}
               </button>
             </div>
           </div>
@@ -496,16 +517,14 @@
     }
 
     function requestJoinDevice(deviceId, deviceName, price) {
-      if (ownedDeviceIds.includes(deviceId)) {
+      if (ownedDeviceIds.includes(Number(deviceId))) {
         if (typeof showToast === 'function') {
-          showToast(`You have already purchased ${deviceName}. Select another available option.`, 'warning');
-        } else {
-          alert(`You have already purchased ${deviceName}.`);
+          showToast(`You have already joined ${deviceName}.`, 'warning');
         }
         return;
       }
 
-      pendingDeviceId = deviceId;
+      pendingDeviceId = Number(deviceId);
       pendingDeviceName = deviceName;
       pendingPrice = price;
 
@@ -552,8 +571,9 @@
         const data = await response.json();
 
         if (response.ok && data.success) {
+          markDeviceAsJoined(deviceId);
           if (typeof showToast === 'function') {
-            showToast(`Successfully purchased ${deviceName}!`, 'success');
+            showToast(`Successfully joined ${deviceName}!`, 'success');
           }
           await loadDevices();
         } else {
@@ -577,14 +597,18 @@
       }
     }
 
-    // Instant render from local cache first, then fetch live data
-    window.addEventListener('pageshow', (event) => {
+    window.addEventListener('pageshow', () => {
       const cachedDevices = localStorage.getItem('cached_devices');
       if (cachedDevices) {
-        try { renderDevices(JSON.parse(cachedDevices)); } catch(e) { renderDevices(fallbackList); }
+        try {
+          currentDevices = JSON.parse(cachedDevices);
+        } catch (e) {
+          currentDevices = fallbackList;
+        }
       } else {
-        renderDevices(fallbackList);
+        currentDevices = fallbackList;
       }
+      renderDevices(currentDevices);
       loadDevices();
     });
   </script>
