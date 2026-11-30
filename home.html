@@ -167,10 +167,10 @@
       100% { transform: translateX(-100%); }
     }
 
-    /* 4 GRID BUTTONS */
+    /* 2 X 3 GRID BUTTONS */
     .action-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
       padding: 12px;
     }
@@ -187,7 +187,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.1);
+      gap: 6px;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
       text-decoration: none;
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
@@ -197,10 +198,30 @@
       opacity: 0.92;
     }
 
-    .btn-recharge { background: linear-gradient(90deg, #eab308, #ca8a04); color: #0f172a; }
-    .btn-withdraw { background: linear-gradient(90deg, #2563eb, #1d4ed8); }
-    .btn-device { background: linear-gradient(90deg, #f97316, #ea580c); }
-    .btn-fund { background: linear-gradient(90deg, #16a34a, #15803d); }
+    .btn-recharge {
+      background: linear-gradient(90deg, #eab308, #ca8a04);
+      color: #0f172a;
+    }
+
+    .btn-withdraw {
+      background: linear-gradient(90deg, #2563eb, #1d4ed8);
+    }
+
+    .btn-device {
+      background: linear-gradient(90deg, #f97316, #ea580c);
+    }
+
+    .btn-fund {
+      background: linear-gradient(90deg, #16a34a, #15803d);
+    }
+
+    .btn-redblack {
+      background: linear-gradient(90deg, #e11d48, #be123c);
+    }
+
+    .btn-profit {
+      background: linear-gradient(90deg, #0d9488, #0f766e);
+    }
 
     /* UNIQUE SCHWEP FEATURE CARDS */
     .promo-section {
@@ -317,30 +338,6 @@
       font-size: 0.72rem;
       color: #e2e8f0;
       font-weight: 500;
-    }
-
-    /* Card 3: Bonus Code — Amber Gold & Dark Slate */
-    .card-bonus {
-      background: linear-gradient(120deg, #fffbeb 0%, #fef3c7 60%, #fde68a 100%);
-      border: 1.5px solid #eab308;
-      color: var(--schwep-dark);
-      box-shadow: 0 4px 12px rgba(202, 138, 4, 0.16);
-    }
-
-    .card-bonus .schwep-feature-icon-box {
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      color: #facc15;
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.2);
-    }
-
-    .card-bonus .schwep-feature-title {
-      color: var(--schwep-dark);
-    }
-
-    .card-bonus .schwep-feature-sub {
-      font-size: 0.72rem;
-      color: var(--schwep-slate);
-      font-weight: 600;
     }
 
     .sparkle-accent {
@@ -568,14 +565,17 @@
       </div>
     </div>
 
+    <!-- 2 X 3 GRID -->
     <div class="action-grid">
       <a href="recharge.html" class="grid-btn btn-recharge">Recharge</a>
       <a href="withdraw.html" class="grid-btn btn-withdraw">Withdrawal</a>
       <a href="device.html" class="grid-btn btn-device">Device</a>
       <a href="raffle.html" class="grid-btn btn-fund">Lucky Wheel</a>
+      <a href="spar_3.html" class="grid-btn btn-redblack">Red / Black</a>
+      <a href="bonus.html" class="grid-btn btn-profit">Gift Code</a>
     </div>
 
-    <!-- UNIQUE SCHWEP FEATURE CARDS -->
+    <!-- FEATURE CARDS -->
     <div class="promo-section">
       <a href="platform-intro.html" class="schwep-feature-card card-intro">
         <div class="schwep-feature-left">
@@ -602,19 +602,6 @@
           <div class="schwep-feature-text">
             <span class="schwep-feature-title">Invite to Join</span>
             <span class="schwep-feature-sub">Commission refund of administrative fee</span>
-          </div>
-        </div>
-        <i class="fa-solid fa-chevron-right card-chevron"></i>
-      </a>
-
-      <a href="bonus.html" class="schwep-feature-card card-bonus">
-        <div class="schwep-feature-left">
-          <div class="schwep-feature-icon-box">
-            <i class="fa-solid fa-ticket"></i>
-          </div>
-          <div class="schwep-feature-text">
-            <span class="schwep-feature-title">Bonus Code</span>
-            <span class="schwep-feature-sub">Enter promo or gift code to claim GHS</span>
           </div>
         </div>
         <i class="fa-solid fa-chevron-right card-chevron"></i>
