@@ -773,6 +773,7 @@
       const modal = document.getElementById('noticeModal');
       const closeBtn = document.getElementById('closeNoticeBtn');
       let currentNoticeIdentifier = null;
+      let homeConfigEndpointAvailable = true;
 
       closeBtn.addEventListener('click', () => {
         if (currentNoticeIdentifier) {
@@ -828,54 +829,58 @@
         const token = localStorage.getItem('userToken') || localStorage.getItem('token');
         let fetchedHomeData = false;
 
-        try {
-          const baseUrl = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '';
-          const response = await fetch(`${baseUrl}/api/home/config?_t=${Date.now()}`, {
-            cache: 'no-store',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': token ? `Bearer ${token}` : ''
-            }
-          });
+        if (homeConfigEndpointAvailable) {
+          try {
+            const baseUrl = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '';
+            const response = await fetch(`${baseUrl}/api/home/config?_t=${Date.now()}`, {
+              cache: 'no-store',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': token ? `Bearer ${token}` : ''
+              }
+            });
 
-          if (response.ok) {
-            const data = await response.json();
+            if (response.status === 404) {
+              homeConfigEndpointAvailable = false;
+            } else if (response.ok) {
+              const data = await response.json();
 
-            if (data.popupNotice) {
-              displayModalNoticeIfNeeded(data.popupNotice);
-              fetchedHomeData = true;
-            }
+              if (data.popupNotice) {
+                displayModalNoticeIfNeeded(data.popupNotice);
+                fetchedHomeData = true;
+              }
 
-            if (data.notice) {
-              document.getElementById('noticeMarquee').innerText = data.notice;
-            }
+              if (data.notice) {
+                document.getElementById('noticeMarquee').innerText = data.notice;
+              }
 
-            if (data.banners && Array.isArray(data.banners) && data.banners.length > 0) {
-              bannerImages = data.banners;
-              currentIndex = 0;
-              bannerImg.src = bannerImages[0];
-            }
+              if (data.banners && Array.isArray(data.banners) && data.banners.length > 0) {
+                bannerImages = data.banners;
+                currentIndex = 0;
+                bannerImg.src = bannerImages[0];
+              }
 
-            if (data.memberships && Array.isArray(data.memberships) && data.memberships.length > 0) {
-              const track = document.getElementById('membershipListTrack');
-              const memberHTML = data.memberships.map((m, idx) => {
-                const avatarSrc = m.avatar || distinctAvatars[idx % distinctAvatars.length];
-                return `
-                  <div class="member-item">
-                    <div class="member-user-info">
-                      <img src="${avatarSrc}" class="member-avatar" alt="member">
-                      <span class="member-text">Congratulations ${m.username}</span>
+              if (data.memberships && Array.isArray(data.memberships) && data.memberships.length > 0) {
+                const track = document.getElementById('membershipListTrack');
+                const memberHTML = data.memberships.map((m, idx) => {
+                  const avatarSrc = m.avatar || distinctAvatars[idx % distinctAvatars.length];
+                  return `
+                    <div class="member-item">
+                      <div class="member-user-info">
+                        <img src="${avatarSrc}" class="member-avatar" alt="member">
+                        <span class="member-text">Congratulations ${m.username}</span>
+                      </div>
+                      <span class="member-amount">${m.amount}GHS</span>
                     </div>
-                    <span class="member-amount">${m.amount}GHS</span>
-                  </div>
-                `;
-              }).join('');
+                  `;
+                }).join('');
 
-              track.innerHTML = memberHTML + memberHTML;
+                track.innerHTML = memberHTML + memberHTML;
+              }
             }
+          } catch (err) {
+            // Fallback to standalone notice endpoint if available
           }
-        } catch (err) {
-          // Fallback to standalone notice endpoint if available
         }
 
         if (!fetchedHomeData) {
