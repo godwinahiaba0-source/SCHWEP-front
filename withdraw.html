@@ -604,8 +604,8 @@
       const amount = parseFloat(document.getElementById('withdraw-amount').value) || 0;
       const password = document.getElementById('fund-password').value.trim();
 
-      if (!amount || amount < 20) {
-        notifyUser("Minimum withdrawal amount is 20.00 GHS.", "warning");
+      if (!amount || amount < 50) {
+        notifyUser("Minimum withdrawal amount is 50.00 GHS.", "warning");
         return;
       }
 
