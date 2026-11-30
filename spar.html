@@ -130,7 +130,6 @@
       overflow: hidden;
     }
 
-    /* Spare card peeking from the right side */
     .rb-deck-peek {
       position: absolute;
       right: -26px;
@@ -154,7 +153,6 @@
       z-index: 2;
     }
 
-    /* Handles slide-in deal motion independently from card flip */
     .rb-card-dealer {
       width: 100%;
       height: 100%;
@@ -175,7 +173,6 @@
       }
     }
 
-    /* Handles 3D flip to reveal Red or Black */
     .rb-card {
       width: 100%;
       height: 100%;
@@ -207,7 +204,6 @@
       overflow: hidden;
     }
 
-    /* Schweppes-styled Card Back with sch12.jpg */
     .rb-card-back {
       background: linear-gradient(155deg, #ffe600 0%, #eab308 55%, #ca8a04 100%),
         url("sch12.jpg") center / cover no-repeat;
@@ -261,7 +257,6 @@
       text-transform: uppercase;
     }
 
-    /* Solid Red or Black card face when turned */
     .rb-card-front {
       transform: rotateY(180deg);
       color: #ffffff;
@@ -447,6 +442,7 @@
       background: var(--black-btn-hover);
     }
   </style>
+  <script src="config.js"></script>
 </head>
 <body>
   <audio id="subwaySound" loop preload="auto"></audio>
@@ -558,9 +554,21 @@
     const soundToggle = document.getElementById('soundToggle');
     const subwayAudioEl = document.getElementById('subwaySound');
 
+    function resolveBaseUrl() {
+      if (typeof API_BASE_URL !== 'undefined' && API_BASE_URL) {
+        return API_BASE_URL.startsWith('http') ? API_BASE_URL : 'https://' + API_BASE_URL;
+      }
+      const hostname = window.location.hostname;
+      if (hostname === 'localhost' || hostname === '127.0.0.1') {
+        return 'http://localhost:8080';
+      }
+      return 'https://schwep-back-production.up.railway.app';
+    }
+
     function getAuthToken() {
       return (
         localStorage.getItem('token') ||
+        localStorage.getItem('userToken') ||
         localStorage.getItem('authToken') ||
         sessionStorage.getItem('token') ||
         ''
@@ -878,97 +886,95 @@
     }
 
     function extractBalanceFromProfile(payload) {
+      const target = payload?.user || payload?.data || payload?.profile || payload;
       const candidate =
+        target?.balance ??
+        target?.wallet_balance ??
+        target?.walletBalance ??
+        target?.wallet?.balance ??
         payload?.balance ??
-        payload?.wallet_balance ??
-        payload?.walletBalance ??
-        payload?.user?.balance ??
-        payload?.user?.wallet_balance ??
-        payload?.data?.balance ??
-        payload?.data?.wallet_balance;
+        payload?.wallet_balance;
       const parsed = Number(candidate);
       return Number.isFinite(parsed) ? Number(parsed.toFixed(2)) : null;
     }
 
     async function loadUserWalletAndHistory() {
-  if (!getAuthToken()) {
-    isAuthenticated = false;
-    setControlsLock(false);
-    renderUI();
-    setStatus('Please log in to play Red Black with your wallet.', 'warn');
-    return;
-  }
-
-  const baseUrl = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '';
-  const headers = getAuthHeaders();
-  const profileEndpoints = [
-    `${baseUrl}/api/game/red-black/wallet`,
-    `${baseUrl}/api/user/profile`,
-    `${baseUrl}/api/auth/me`,
-    `${baseUrl}/api/wallet`
-  ];
-
-  let lastMessage = 'Unable to verify wallet session. Please log in again.';
-
-  for (const endpoint of profileEndpoints) {
-    try {
-      const res = await fetch(endpoint, { method: 'GET', headers });
-      if (res.status === 401 || res.status === 403) {
+      if (!getAuthToken()) {
         isAuthenticated = false;
         setControlsLock(false);
         renderUI();
-        setStatus('Session expired. Please log in again.', 'warn');
+        setStatus('Please log in to play Red Black with your wallet.', 'warn');
         return;
       }
-      if (res.ok) {
-        const data = await res.json();
-        const fetchedBalance = extractBalanceFromProfile(data);
-        if (fetchedBalance !== null) {
-          balance = fetchedBalance;
-          isAuthenticated = true;
-          break;
-        }
-        if (data?.message) {
-          lastMessage = data.message;
-        }
-      } else {
-        const errData = await res.json().catch(() => null);
-        if (errData?.message) {
-          lastMessage = errData.message;
+
+      const baseUrl = resolveBaseUrl();
+      const headers = getAuthHeaders();
+      const profileEndpoints = [
+        `${baseUrl}/api/game/red-black/wallet`,
+        `${baseUrl}/api/user/profile`,
+        `${baseUrl}/api/auth/me`,
+        `${baseUrl}/api/wallet`
+      ];
+
+      let lastError = 'Unable to verify wallet session. Please log in again.';
+
+      for (const endpoint of profileEndpoints) {
+        try {
+          const res = await fetch(endpoint, { method: 'GET', headers });
+          if (res.status === 401 || res.status === 403) {
+            isAuthenticated = false;
+            setControlsLock(false);
+            renderUI();
+            setStatus('Session expired. Please log in again.', 'warn');
+            return;
+          }
+          if (res.ok) {
+            const data = await res.json();
+            const fetchedBalance = extractBalanceFromProfile(data);
+            if (fetchedBalance !== null) {
+              balance = fetchedBalance;
+              isAuthenticated = true;
+              break;
+            }
+            if (data?.message) {
+              lastError = data.message;
+            }
+          } else {
+            const errData = await res.json().catch(() => null);
+            lastError = errData?.message || `Wallet check failed (${res.status}).`;
+          }
+        } catch (_) {
+          lastError = `Cannot reach backend (${baseUrl}).`;
         }
       }
-    } catch (_) {
-      // Try next profile endpoint
-    }
-  }
 
-  if (!isAuthenticated) {
-    setControlsLock(false);
-    renderUI();
-    setStatus(lastMessage, 'warn');
-    return;
-  }
-
-  try {
-    const histRes = await fetch(`${baseUrl}/api/game/red-black/history`, { method: 'GET', headers });
-    if (histRes.ok) {
-      const histData = await histRes.json();
-      if (Array.isArray(histData.history)) {
-        recentColors = histData.history
-          .slice()
-          .reverse()
-          .map((row) => row.outcome_color)
-          .filter((c) => c === 'red' || c === 'black');
+      if (!isAuthenticated) {
+        setControlsLock(false);
+        renderUI();
+        setStatus(lastError, 'warn');
+        return;
       }
-    }
-  } catch (_) {
-    // History dots stay empty until rounds are played
-  }
 
-  setControlsLock(false);
-  renderUI();
-  setStatus('Pick a stake, then choose RED or BLACK.');
-}
+      try {
+        const histRes = await fetch(`${baseUrl}/api/game/red-black/history`, { method: 'GET', headers });
+        if (histRes.ok) {
+          const histData = await histRes.json();
+          if (Array.isArray(histData.history)) {
+            recentColors = histData.history
+              .slice()
+              .reverse()
+              .map((row) => row.outcome_color)
+              .filter((c) => c === 'red' || c === 'black');
+          }
+        }
+      } catch (_) {
+        // History dots stay empty until rounds are played
+      }
+
+      setControlsLock(false);
+      renderUI();
+      setStatus('Pick a stake, then choose RED or BLACK.');
+    }
 
     sliderEl.addEventListener('input', (e) => {
       stake = Number(e.target.value);
@@ -996,11 +1002,12 @@
         return;
       }
 
+      const baseUrl = resolveBaseUrl();
       setControlsLock(true);
       setStatus(`Placing ${formatGHS(stake)} on ${choice.toUpperCase()}...`);
 
       try {
-        const res = await fetch('/api/game/red-black', {
+        const res = await fetch(`${baseUrl}/api/game/red-black`, {
           method: 'POST',
           headers: getAuthHeaders(),
           body: JSON.stringify({ choice, stake })
@@ -1077,3 +1084,4 @@
     loadUserWalletAndHistory();
   </script>
 </body>
+</html>
