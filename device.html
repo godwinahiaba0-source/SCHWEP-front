@@ -342,18 +342,16 @@
       <h1>Device VIP Management</h1>
     </header>
 
-    <main class="device-list" id="deviceListContainer">
-      <!-- Device Cards render dynamically -->
-    </main>
+    <main class="device-list" id="deviceListContainer"></main>
 
     <!-- Confirm Modal -->
     <div class="modal-overlay" id="confirmModal">
       <div class="modal-card">
         <div class="modal-title">Confirm Subscription</div>
-        <div class="modal-body" id="modalText">Are you sure?</div>
+        <div class="modal-body" id="modalText"></div>
         <div class="modal-actions">
-          <button class="modal-btn modal-btn-cancel" onclick="closeModal()">Cancel</button>
-          <button class="modal-btn modal-btn-confirm" id="modalConfirmBtn">Confirm</button>
+          <button type="button" class="modal-btn modal-btn-cancel" onclick="closeModal()">Cancel</button>
+          <button type="button" class="modal-btn modal-btn-confirm" id="modalConfirmBtn">Confirm</button>
         </div>
       </div>
     </div>
@@ -387,105 +385,105 @@
   <script src="toast.js"></script>
 
   <script>
+    localStorage.removeItem('cached_devices');
+
     let ownedDeviceIds = [];
     let currentDevices = [];
     let pendingDeviceId = null;
     let pendingDeviceName = '';
     let pendingPrice = 0;
-
-    const fallbackList = [
-      { id: 1, name: 'VIP1', price: 100, hourly_yield: 0.26 },
-      { id: 2, name: 'VIP2', price: 200, hourly_yield: 0.46 },
-      { id: 3, name: 'VIP3', price: 500, hourly_yield: 1.04 },
-      { id: 4, name: 'VIP4', price: 1500, hourly_yield: 2.84 },
-      { id: 5, name: 'VIP5', price: 3000, hourly_yield: 6.25 },
-      { id: 6, name: 'VIP6', price: 10000, hourly_yield: 17.36 },
-      { id: 7, name: 'VIP7', price: 20000, hourly_yield: 37.87 },
-      { id: 8, name: 'VIP8', price: 60000, hourly_yield: 125.00 },
-      { id: 9, name: 'VIP9', price: 150000, hourly_yield: 347.22 },
-      { id: 10, name: 'VIP10', price: 300000, hourly_yield: 781.25 },
-      { id: 11, name: 'VIP11', price: 450000, hourly_yield: 1171.88 },
-      { id: 12, name: 'VIP12', price: 500000, hourly_yield: 1302.08 }
-    ];
+    let fetchCounter = 0;
 
     function getApiBaseUrl() {
-      if (typeof API_BASE_URL !== 'undefined') return API_BASE_URL;
-      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-        return 'http://localhost:8080';
-      }
-      return 'https://schwep-back-production.up.railway.app';
+      return typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '';
+    }
+
+    function getAuthToken() {
+      return localStorage.getItem('userToken') || localStorage.getItem('token');
+    }
+
+    function formatMoney(value) {
+      const num = Number(value);
+      return Number.isFinite(num) ? num.toFixed(2) : '0.00';
     }
 
     function markDeviceAsJoined(deviceId) {
       const numericId = Number(deviceId);
-      if (!ownedDeviceIds.includes(numericId)) {
+      if (!Number.isNaN(numericId) && !ownedDeviceIds.includes(numericId)) {
         ownedDeviceIds.push(numericId);
       }
-      const sourceList = currentDevices.length ? currentDevices : fallbackList;
-      renderDevices(sourceList);
+      renderDevices(currentDevices);
     }
 
     async function loadDevices() {
-      const token = localStorage.getItem('userToken') || localStorage.getItem('token');
+      const currentFetchId = ++fetchCounter;
+      const token = getAuthToken();
       const baseUrl = getApiBaseUrl();
+      const headers = {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+      };
 
       try {
         const [userRes, allRes] = await Promise.all([
-          fetch(`${baseUrl}/api/devices/my-devices`, {
-            headers: { 'Authorization': token ? `Bearer ${token}` : '' }
-          }).catch(() => null),
-          fetch(`${baseUrl}/api/devices/list`, {
-            headers: { 'Authorization': token ? `Bearer ${token}` : '' }
-          }).catch(() => null)
+          fetch(`${baseUrl}/api/devices/my-devices?_t=${Date.now()}`, { headers, cache: 'no-store' }),
+          fetch(`${baseUrl}/api/devices/list?_t=${Date.now()}`, { headers, cache: 'no-store' })
         ]);
 
-        if (userRes && userRes.ok) {
+        if (currentFetchId !== fetchCounter) return;
+
+        if (userRes.ok) {
           const userData = await userRes.json();
-          if (userData.success && Array.isArray(userData.data)) {
-            ownedDeviceIds = userData.data
-              .map(item => Number(item.device_id ?? item.id))
-              .filter(id => !Number.isNaN(id));
-          }
+          const ownedList = Array.isArray(userData.data)
+            ? userData.data
+            : (Array.isArray(userData.devices) ? userData.devices : []);
+          ownedDeviceIds = ownedList
+            .map(item => Number(item.device_id ?? item.id))
+            .filter(id => !Number.isNaN(id));
         }
 
-        if (allRes && allRes.ok) {
+        if (allRes.ok) {
           const allData = await allRes.json();
-          if (allData.success && Array.isArray(allData.data)) {
-            let filteredDevices = allData.data.filter(device => Number(device.id) <= 12);
-            filteredDevices = filteredDevices.map(device => {
-              const numId = Number(device.id);
-              if (numId === 11) return { ...device, id: numId, price: 450000, hourly_yield: 1171.88 };
-              if (numId === 12) return { ...device, id: numId, price: 500000, hourly_yield: 1302.08 };
-              return { ...device, id: numId };
-            });
-            currentDevices = filteredDevices;
-            localStorage.setItem('cached_devices', JSON.stringify(filteredDevices));
-          }
-        }
+          const deviceList = Array.isArray(allData.data)
+            ? allData.data
+            : (Array.isArray(allData.devices) ? allData.devices : []);
 
-        renderDevices(currentDevices.length ? currentDevices : fallbackList);
+          currentDevices = deviceList.map(device => ({
+            ...device,
+            id: Number(device.id)
+          }));
+          renderDevices(currentDevices);
+        } else if (currentDevices.length > 0) {
+          renderDevices(currentDevices);
+        }
       } catch (err) {
-        console.warn('Background sync deferred:', err);
-        renderDevices(currentDevices.length ? currentDevices : fallbackList);
+        console.error('Failed to load devices:', err);
+        if (currentFetchId === fetchCounter && currentDevices.length > 0) {
+          renderDevices(currentDevices);
+        }
       }
     }
 
     function renderDevices(devices) {
       const container = document.getElementById('deviceListContainer');
-      if (!container) return;
+      if (!container || !Array.isArray(devices)) return;
 
       container.innerHTML = devices.map(device => {
         const deviceId = Number(device.id);
         const isOwned = ownedDeviceIds.includes(deviceId);
-        const vipTitle = `VIP${deviceId}`;
-        const badgeLabel = `LV ${deviceId}`;
+        const vipTitle = device.name || `VIP${deviceId}`;
+        const badgeLabel = device.badge || `LV ${deviceId}`;
+        const imageSrc = device.image || 'sch07.jpg';
+        const priceNum = Number(device.price);
 
         return `
           <div class="device-card ${isOwned ? 'purchased-card' : ''}" data-device-id="${deviceId}">
             <div class="ribbon-new">NEW!</div>
             <div class="card-top">
               <div class="device-info">
-                <img src="sch07.jpg" alt="${vipTitle}" class="device-img" />
+                <img src="${imageSrc}" alt="${vipTitle}" class="device-img" />
                 <div class="title-group">
                   <span class="vip-title">${vipTitle}</span>
                   <span class="income-tag">Earn income</span>
@@ -495,11 +493,11 @@
             </div>
             <div class="card-stats">
               <div class="stat-box">
-                <span class="stat-value">GHS${parseFloat(device.hourly_yield).toFixed(2)}</span>
+                <span class="stat-value">GHS${formatMoney(device.hourly_yield)}</span>
                 <span class="stat-label">Profit per hour</span>
               </div>
               <div class="stat-box right">
-                <span class="stat-value">GHS${parseFloat(device.price).toFixed(2)}</span>
+                <span class="stat-value">GHS${formatMoney(device.price)}</span>
                 <span class="stat-label">Margin</span>
               </div>
             </div>
@@ -507,7 +505,7 @@
               <button
                 type="button"
                 class="join-btn ${isOwned ? 'btn-disabled' : ''}"
-                ${isOwned ? 'disabled aria-disabled="true"' : `onclick="requestJoinDevice(${deviceId}, '${vipTitle}', ${device.price})"`}>
+                ${isOwned ? 'disabled aria-disabled="true"' : `onclick="requestJoinDevice(${deviceId}, '${vipTitle}', ${Number.isFinite(priceNum) ? priceNum : 0})"`}>
                 ${isOwned ? 'Joined' : 'Join'}
               </button>
             </div>
@@ -526,9 +524,10 @@
 
       pendingDeviceId = Number(deviceId);
       pendingDeviceName = deviceName;
-      pendingPrice = price;
+      pendingPrice = Number(price);
 
-      document.getElementById('modalText').innerText = `Do you want to purchase ${deviceName} with a margin of GHS ${parseFloat(price).toFixed(2)}?`;
+      document.getElementById('modalText').innerText =
+        `Do you want to purchase ${deviceName} with a margin of GHS ${formatMoney(pendingPrice)}?`;
       document.getElementById('confirmModal').classList.add('active');
     }
 
@@ -540,7 +539,7 @@
     }
 
     document.getElementById('modalConfirmBtn').addEventListener('click', () => {
-      if (pendingDeviceId && pendingPrice) {
+      if (pendingDeviceId !== null) {
         const id = pendingDeviceId;
         const name = pendingDeviceName;
         const price = pendingPrice;
@@ -550,7 +549,7 @@
     });
 
     async function executeBuyDevice(deviceId, deviceName, price) {
-      const token = localStorage.getItem('userToken') || localStorage.getItem('token');
+      const token = getAuthToken();
       const baseUrl = getApiBaseUrl();
 
       try {
@@ -558,58 +557,58 @@
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': token ? `Bearer ${token}` : ''
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
           },
           body: JSON.stringify({ device_id: deviceId })
         });
-
-        const contentType = response.headers.get("content-type");
-        if (!contentType || !contentType.includes("application/json")) {
-          throw new Error('Server returned non-JSON response');
-        }
 
         const data = await response.json();
 
         if (response.ok && data.success) {
           markDeviceAsJoined(deviceId);
           if (typeof showToast === 'function') {
-            showToast(`Successfully joined ${deviceName}!`, 'success');
+            showToast(data.message || `Successfully joined ${deviceName}!`, 'success');
           }
           await loadDevices();
         } else {
           if (data.message && data.message.toLowerCase().includes('balance')) {
             if (typeof showToast === 'function') {
-              showToast('Insufficient balance. Please recharge...', 'warning');
+              showToast(data.message, 'warning');
             }
             setTimeout(() => {
               window.location.href = `recharge.html?amount=${price}&device=${deviceId}`;
             }, 1500);
-          } else {
-            if (typeof showToast === 'function') {
-              showToast(data.message || 'Error processing purchase.', 'error');
-            }
+          } else if (typeof showToast === 'function') {
+            showToast(data.message, 'error');
           }
         }
       } catch (err) {
-        if (typeof showToast === 'function') {
-          showToast('Network error or server unavailable.', 'error');
-        }
+        console.error('Purchase error:', err);
       }
     }
 
-    window.addEventListener('pageshow', () => {
-      const cachedDevices = localStorage.getItem('cached_devices');
-      if (cachedDevices) {
-        try {
-          currentDevices = JSON.parse(cachedDevices);
-        } catch (e) {
-          currentDevices = fallbackList;
-        }
-      } else {
-        currentDevices = fallbackList;
+    function syncDevicesView() {
+      if (currentDevices.length > 0) {
+        renderDevices(currentDevices);
       }
-      renderDevices(currentDevices);
       loadDevices();
+    }
+
+    document.querySelectorAll('.bottom-nav .nav-item').forEach(link => {
+      link.addEventListener('click', () => {
+        const href = link.getAttribute('href');
+        if (href && window.location.pathname.endsWith(href)) {
+          syncDevicesView();
+        }
+      });
+    });
+
+    window.addEventListener('DOMContentLoaded', syncDevicesView);
+    window.addEventListener('pageshow', syncDevicesView);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncDevicesView();
+      }
     });
   </script>
 </body>
