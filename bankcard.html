@@ -147,18 +147,12 @@
       gap: 10px;
     }
 
-    .brand-icon-badge {
-      width: 34px;
-      height: 34px;
+    .brand-logo-img {
+      width: 38px;
+      height: 38px;
       border-radius: 8px;
-      background: var(--schwep-gold-bright);
-      color: var(--schwep-dark);
-      font-size: 0.68rem;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      letter-spacing: 0.3px;
+      object-fit: cover;
+      background: #ffffff;
       flex-shrink: 0;
     }
 
@@ -208,20 +202,6 @@
       text-transform: uppercase;
       letter-spacing: 0.6px;
       color: rgba(255, 255, 255, 0.92);
-    }
-
-    .lock-notice {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-size: 0.82rem;
-      color: var(--schwep-muted);
-      background-color: var(--schwep-surface);
-      padding: 13px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--schwep-border);
-      text-align: center;
     }
 
     /* ADD BANK CARD FORM VIEW */
@@ -426,7 +406,7 @@
         <div id="boundCardBox" class="payout-card">
           <div class="payout-card-top">
             <div class="payout-brand">
-              <span id="cardBrandBadge" class="brand-icon-badge">--</span>
+              <img id="cardBrandImg" src="NX.jpg" alt="Channel Logo" class="brand-logo-img" />
               <span id="cardChannelName" class="brand-name">--</span>
             </div>
             <span id="cardStatusBadge" class="status-pill active">Active</span>
@@ -437,11 +417,6 @@
           <div class="payout-card-bottom">
             <span id="cardHolderName" class="payout-holder">--</span>
           </div>
-        </div>
-
-        <div class="lock-notice">
-          <i class="fa-solid fa-lock"></i>
-          <span>Account bound and locked. Contact support to modify details.</span>
         </div>
       </div>
 
@@ -528,6 +503,13 @@
       return localStorage.getItem('token') || localStorage.getItem('userToken');
     }
 
+    function getChannelImage(channel) {
+      const normalized = String(channel || '').trim().toLowerCase();
+      if (normalized === 'telecel') return 'Fizz.jpg';
+      if (normalized === 'usdt' || normalized === 'usdt trc20') return 'trc.jpg';
+      return 'NX.jpg';
+    }
+
     function maskAccountNumber(value) {
       const str = String(value || '').trim();
       if (str.length <= 6) return str;
@@ -590,12 +572,16 @@
 
       const channel = cardData.channel || 'MTN';
       const status = cardData.status === 'Inactive' ? 'Inactive' : 'Active';
-      const displayChannel = channel === 'USDT' ? 'USDT TRC20' : channel;
-      const badgeShort = channel === 'USDT' ? 'USDT' : channel.slice(0, 4).toUpperCase();
-      const maskedNum = channel === 'USDT' ? cardData.account_number : maskAccountNumber(cardData.account_number);
+      const displayChannel = String(channel).toLowerCase() === 'usdt' ? 'USDT TRC20' : channel;
+      const maskedNum = String(channel).toLowerCase() === 'usdt'
+        ? cardData.account_number
+        : maskAccountNumber(cardData.account_number);
       const holderText = cardData.official_name || 'USDT Wallet';
 
-      document.getElementById('cardBrandBadge').textContent = badgeShort;
+      const brandImg = document.getElementById('cardBrandImg');
+      brandImg.src = getChannelImage(channel);
+      brandImg.alt = displayChannel;
+
       document.getElementById('cardChannelName').textContent = displayChannel;
       document.getElementById('cardMaskedNumber').textContent = maskedNum;
       document.getElementById('cardHolderName').textContent = holderText;
