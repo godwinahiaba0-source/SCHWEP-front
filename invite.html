@@ -7,8 +7,10 @@
 
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#eab308">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/jpeg" href="sch12.jpg">
   <link rel="apple-touch-icon" href="sch12.jpg">
 
   <script>
@@ -758,8 +760,6 @@
 
       const headers = {
         'Content-Type': 'application/json',
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        'Pragma': 'no-cache',
         'Authorization': `Bearer ${token}`
       };
 
@@ -815,8 +815,6 @@
           cache: 'no-store',
           headers: {
             'Content-Type': 'application/json',
-            'Cache-Control': 'no-cache, no-store, must-revalidate',
-            'Pragma': 'no-cache',
             'Authorization': token ? `Bearer ${token}` : ''
           }
         });
@@ -944,6 +942,48 @@
       loadUserProfileAndTeam();
     }
 
+    function startSafeAutoSync(syncFn, intervalMs = 20000) {
+      let timerId = null;
+
+      function isUserBusy() {
+        const activeEl = document.activeElement;
+        return Boolean(activeEl && (
+          activeEl.tagName === 'INPUT' ||
+          activeEl.tagName === 'TEXTAREA' ||
+          activeEl.tagName === 'SELECT' ||
+          activeEl.isContentEditable
+        ));
+      }
+
+      function stopTimer() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        if (document.visibilityState !== 'visible') return;
+        timerId = setInterval(() => {
+          if (document.visibilityState === 'visible' && !isUserBusy()) {
+            syncFn();
+          }
+        }, intervalMs);
+      }
+
+      startTimer();
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          if (!isUserBusy()) syncFn();
+          startTimer();
+        } else {
+          stopTimer();
+        }
+      });
+    }
+
     document.querySelectorAll('.bottom-nav .nav-item').forEach(link => {
       link.addEventListener('click', () => {
         const href = link.getAttribute('href');
@@ -953,13 +993,11 @@
       });
     });
 
-    window.addEventListener('DOMContentLoaded', syncInviteView);
-    window.addEventListener('pageshow', syncInviteView);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        syncInviteView();
-      }
+    window.addEventListener('DOMContentLoaded', () => {
+      syncInviteView();
+      startSafeAutoSync(loadUserProfileAndTeam, 20000);
     });
+    window.addEventListener('pageshow', syncInviteView);
   </script>
 </body>
 </html>
