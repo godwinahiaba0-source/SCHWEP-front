@@ -47,6 +47,11 @@
       padding: 0;
     }
 
+    html {
+      width: 100%;
+      overflow-x: clip;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background-color: #f1f5f9;
@@ -55,6 +60,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      overflow-x: clip;
     }
 
     .app-container {
@@ -64,6 +70,7 @@
       background-color: #f8fafc;
       min-height: 100vh;
       box-shadow: 0 0 24px rgba(15, 23, 42, 0.06);
+      overflow-x: clip;
     }
 
     /* 1. Header Area - SCHWEP Yellow */
@@ -297,8 +304,10 @@
     .bottom-nav {
       position: fixed;
       bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      transform: none;
       width: 100%;
       max-width: 480px;
       background: #ffffff;
@@ -542,27 +551,30 @@
     }
 
     function renderProfileData(p) {
-      if (!p) return;
+      if (!p || typeof p !== 'object') return;
 
+      const phoneEl = document.getElementById('display-phone');
       const identifier = p.phone ?? p.username ?? p.account_number ?? p.email;
-      if (identifier !== undefined && identifier !== null) {
-        document.getElementById('display-phone').textContent = identifier;
+      if (phoneEl && identifier !== undefined && identifier !== null) {
+        phoneEl.textContent = String(identifier);
       }
 
-      if (p.avatar) {
+      const avatarEl = document.getElementById('display-avatar');
+      if (avatarEl && p.avatar) {
         currentUserAvatar = p.avatar;
-        document.getElementById('display-avatar').src = p.avatar;
+        avatarEl.src = p.avatar;
         buildAvatarGrid(currentUserAvatar);
       }
 
+      const vipEl = document.getElementById('display-vip');
       const liveVipLevel = p.vipLevel ?? p.vip_level;
-      if (liveVipLevel !== undefined && liveVipLevel !== null) {
-        document.getElementById('display-vip').textContent = `LV ${liveVipLevel}`;
+      if (vipEl && liveVipLevel !== undefined && liveVipLevel !== null) {
+        vipEl.textContent = `LV ${liveVipLevel}`;
       }
     }
 
     function renderSummaryData(payload) {
-      if (!payload) return;
+      if (!payload || typeof payload !== 'object') return;
 
       setMetricValue('val-balance', payload.balance, 2);
       setMetricValue('val-yesterday', payload.yesterdayEarnings, 2);
@@ -590,11 +602,13 @@
 
     function openAvatarModal() {
       buildAvatarGrid(currentUserAvatar);
-      document.getElementById('avatarModal').style.display = 'flex';
+      const modal = document.getElementById('avatarModal');
+      if (modal) modal.style.display = 'flex';
     }
 
     function closeAvatarModal() {
-      document.getElementById('avatarModal').style.display = 'none';
+      const modal = document.getElementById('avatarModal');
+      if (modal) modal.style.display = 'none';
     }
 
     async function selectNewAvatar(avatarSrc) {
@@ -618,10 +632,11 @@
           if (cachedProfile) {
             cachedProfile.avatar = currentUserAvatar;
           }
-          document.getElementById('display-avatar').src = currentUserAvatar;
+          const avatarEl = document.getElementById('display-avatar');
+          if (avatarEl) avatarEl.src = currentUserAvatar;
           closeAvatarModal();
           buildAvatarGrid(currentUserAvatar);
-          if (typeof showToast === 'function') {
+          if (typeof showToast === 'function' && data.message) {
             showToast(data.message, 'success');
           }
         }
@@ -656,15 +671,19 @@
         if (profileRes.ok) {
           const profileData = await profileRes.json();
           const p = profileData.data || profileData.user || profileData;
-          cachedProfile = p;
-          renderProfileData(p);
+          if (p && typeof p === 'object') {
+            cachedProfile = p;
+            renderProfileData(p);
+          }
         }
 
         if (summaryRes.ok) {
           const summaryData = await summaryRes.json();
           const payload = summaryData.data || summaryData;
-          cachedSummary = payload;
-          renderSummaryData(payload);
+          if (payload && typeof payload === 'object') {
+            cachedSummary = payload;
+            renderSummaryData(payload);
+          }
         }
       } catch (err) {
         console.error('Failed to load account data:', err);
