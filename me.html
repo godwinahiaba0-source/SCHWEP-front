@@ -502,7 +502,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <span class="modal-title">Choose your Avatar</span>
-        <button class="close-modal" onclick="closeAvatarModal()">×</button>
+        <button type="button" class="close-modal" onclick="closeAvatarModal()">×</button>
       </div>
       <div class="avatar-grid" id="avatarGridContainer"></div>
     </div>
@@ -524,6 +524,9 @@
     ];
 
     let currentUserAvatar = '';
+    let cachedProfile = null;
+    let cachedSummary = null;
+    let fetchCounter = 0;
 
     function getBaseUrl() {
       return typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '';
@@ -533,18 +536,42 @@
       return localStorage.getItem('userToken') || localStorage.getItem('token');
     }
 
-    window.addEventListener('pageshow', () => {
-      buildAvatarGrid(currentUserAvatar);
-      const token = getAuthToken();
-      if (!token) {
-        window.location.href = 'login.html';
-        return;
+    function renderProfileData(p) {
+      if (!p) return;
+
+      const identifier = p.phone ?? p.username ?? p.account_number ?? p.email;
+      if (identifier !== undefined && identifier !== null) {
+        document.getElementById('display-phone').textContent = identifier;
       }
-      fetchUserProfile(token);
-    });
+
+      if (p.avatar) {
+        currentUserAvatar = p.avatar;
+        document.getElementById('display-avatar').src = p.avatar;
+        buildAvatarGrid(currentUserAvatar);
+      }
+
+      const liveVipLevel = p.vipLevel ?? p.vip_level;
+      if (liveVipLevel !== undefined && liveVipLevel !== null) {
+        document.getElementById('display-vip').textContent = `LV ${liveVipLevel}`;
+      }
+    }
+
+    function renderSummaryData(payload) {
+      if (!payload) return;
+
+      setMetricValue('val-balance', payload.balance, 2);
+      setMetricValue('val-yesterday', payload.yesterdayEarnings, 2);
+      setMetricValue('val-investment', payload.investmentBenefits, 2);
+      setMetricValue('val-today', payload.todayEarnings, 2);
+      setMetricValue('val-team', payload.teamBenefits, 2);
+      setMetricValue('val-week', payload.thisWeekEarnings, 2);
+      setMetricValue('val-referral', payload.referralRebate, 2);
+      setMetricValue('val-month', payload.thisMonthEarnings, 2);
+    }
 
     function buildAvatarGrid(selectedAvatar) {
       const container = document.getElementById('avatarGridContainer');
+      if (!container) return;
       container.innerHTML = '';
 
       AVATAR_OPTIONS.forEach(avatarSrc => {
@@ -583,6 +610,9 @@
         const data = await res.json();
         if (res.ok && data.success) {
           currentUserAvatar = data.avatar || avatarSrc;
+          if (cachedProfile) {
+            cachedProfile.avatar = currentUserAvatar;
+          }
           document.getElementById('display-avatar').src = currentUserAvatar;
           closeAvatarModal();
           buildAvatarGrid(currentUserAvatar);
@@ -596,17 +626,22 @@
     }
 
     async function fetchUserProfile(token) {
+      const currentFetchId = ++fetchCounter;
       const headers = {
         'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
         'Authorization': `Bearer ${token}`
       };
       const baseUrl = getBaseUrl();
 
       try {
         const [profileRes, summaryRes] = await Promise.all([
-          fetch(`${baseUrl}/api/user/profile`, { headers }),
-          fetch(`${baseUrl}/api/user/account-summary`, { headers })
+          fetch(`${baseUrl}/api/user/profile?_t=${Date.now()}`, { headers, cache: 'no-store' }),
+          fetch(`${baseUrl}/api/user/account-summary?_t=${Date.now()}`, { headers, cache: 'no-store' })
         ]);
+
+        if (currentFetchId !== fetchCounter) return;
 
         if (profileRes.status === 401 || summaryRes.status === 401) {
           localStorage.removeItem('token');
@@ -618,39 +653,22 @@
         if (profileRes.ok) {
           const profileData = await profileRes.json();
           const p = profileData.data || profileData.user || profileData;
-
-          const identifier = p.phone ?? p.username ?? p.account_number ?? p.email;
-          if (identifier !== undefined && identifier !== null) {
-            document.getElementById('display-phone').textContent = identifier;
-          }
-
-          if (p.avatar) {
-            currentUserAvatar = p.avatar;
-            document.getElementById('display-avatar').src = p.avatar;
-            buildAvatarGrid(currentUserAvatar);
-          }
-
-          const liveVipLevel = p.vipLevel ?? p.vip_level;
-          if (liveVipLevel !== undefined && liveVipLevel !== null) {
-            document.getElementById('display-vip').textContent = `LV ${liveVipLevel}`;
-          }
+          cachedProfile = p;
+          renderProfileData(p);
         }
 
         if (summaryRes.ok) {
           const summaryData = await summaryRes.json();
           const payload = summaryData.data || summaryData;
-
-          setMetricValue('val-balance', payload.balance, 2);
-          setMetricValue('val-yesterday', payload.yesterdayEarnings, 2);
-          setMetricValue('val-investment', payload.investmentBenefits, 2);
-          setMetricValue('val-today', payload.todayEarnings, 2);
-          setMetricValue('val-team', payload.teamBenefits, 2);
-          setMetricValue('val-week', payload.thisWeekEarnings, 2);
-          setMetricValue('val-referral', payload.referralRebate, 2);
-          setMetricValue('val-month', payload.thisMonthEarnings, 2);
+          cachedSummary = payload;
+          renderSummaryData(payload);
         }
       } catch (err) {
         console.error('Failed to load account data:', err);
+        if (currentFetchId === fetchCounter) {
+          renderProfileData(cachedProfile);
+          renderSummaryData(cachedSummary);
+        }
       }
     }
 
@@ -670,6 +688,40 @@
         window.location.href = 'login.html';
       }, 500);
     }
+
+    function syncAccountView() {
+      buildAvatarGrid(currentUserAvatar);
+      if (cachedProfile) {
+        renderProfileData(cachedProfile);
+      }
+      if (cachedSummary) {
+        renderSummaryData(cachedSummary);
+      }
+
+      const token = getAuthToken();
+      if (!token) {
+        window.location.href = 'login.html';
+        return;
+      }
+      fetchUserProfile(token);
+    }
+
+    document.querySelectorAll('.bottom-nav .nav-item').forEach(link => {
+      link.addEventListener('click', () => {
+        const href = link.getAttribute('href');
+        if (href && window.location.pathname.endsWith(href)) {
+          syncAccountView();
+        }
+      });
+    });
+
+    window.addEventListener('DOMContentLoaded', syncAccountView);
+    window.addEventListener('pageshow', syncAccountView);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncAccountView();
+      }
+    });
   </script>
 </body>
 </html>
