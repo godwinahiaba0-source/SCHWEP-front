@@ -7,8 +7,10 @@
 
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#eab308">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/jpeg" href="sch12.jpg">
   <link rel="apple-touch-icon" href="sch12.jpg">
 
   <script>
@@ -807,7 +809,8 @@
       async function fetchStandaloneNotice() {
         try {
           const baseUrl = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '';
-          const response = await fetch(`${baseUrl}/api/notice`);
+          const response = await fetch(`${baseUrl}/api/notice?_t=${Date.now()}`, { cache: 'no-store' });
+          if (!response.ok) return;
           const data = await response.json();
 
           if (data.success && data.notice) {
@@ -817,17 +820,18 @@
             }
           }
         } catch (err) {
-          console.warn("Standalone notice fetch skipped or unavailable:", err);
+          // Endpoint optional; ignore network errors
         }
       }
 
       async function fetchHomeData() {
-        const token = localStorage.getItem('userToken');
+        const token = localStorage.getItem('userToken') || localStorage.getItem('token');
         let fetchedHomeData = false;
 
         try {
           const baseUrl = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '';
-          const response = await fetch(`${baseUrl}/api/home/config`, {
+          const response = await fetch(`${baseUrl}/api/home/config?_t=${Date.now()}`, {
+            cache: 'no-store',
             headers: {
               'Content-Type': 'application/json',
               'Authorization': token ? `Bearer ${token}` : ''
@@ -871,7 +875,7 @@
             }
           }
         } catch (err) {
-          console.warn("Home dynamic data fetch unavailable, checking standalone notice route");
+          // Fallback to standalone notice endpoint if available
         }
 
         if (!fetchedHomeData) {
@@ -879,10 +883,56 @@
         }
       }
 
+      function startSafeAutoSync(syncFn, intervalMs = 20000) {
+        let timerId = null;
+
+        function isUserBusy() {
+          const modalOpen = modal && modal.style.display === 'flex';
+          const activeEl = document.activeElement;
+          const isTyping = activeEl && (
+            activeEl.tagName === 'INPUT' ||
+            activeEl.tagName === 'TEXTAREA' ||
+            activeEl.tagName === 'SELECT' ||
+            activeEl.isContentEditable
+          );
+          return Boolean(modalOpen || isTyping);
+        }
+
+        function stopTimer() {
+          if (timerId !== null) {
+            clearInterval(timerId);
+            timerId = null;
+          }
+        }
+
+        function startTimer() {
+          stopTimer();
+          if (document.visibilityState !== 'visible') return;
+          timerId = setInterval(() => {
+            if (document.visibilityState === 'visible' && !isUserBusy()) {
+              syncFn();
+            }
+          }, intervalMs);
+        }
+
+        startTimer();
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            if (!isUserBusy()) syncFn();
+            startTimer();
+          } else {
+            stopTimer();
+          }
+        });
+      }
+
       fetchHomeData();
+      startSafeAutoSync(fetchHomeData, 20000);
 
       if (typeof io !== 'undefined') {
-        const socket = io();
+        const socketBaseUrl = typeof API_BASE_URL !== 'undefined' && API_BASE_URL ? API_BASE_URL : undefined;
+        const socket = socketBaseUrl ? io(socketBaseUrl) : io();
         socket.on('global_notice_updated', (data) => {
           if (data && data.message) {
             document.getElementById('noticeMarquee').innerText = data.message;
