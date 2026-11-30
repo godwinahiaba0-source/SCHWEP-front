@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Team Members - SCHWEPPES</title>
+  <meta name="theme-color" content="#eab308">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" type="image/jpeg" href="sch12.jpg">
+  <link rel="apple-touch-icon" href="sch12.jpg">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -71,19 +76,64 @@
       }
 
       try {
-        const res = await fetch(`${baseUrl}/api/user/team/members`, {
+        const res = await fetch(`${baseUrl}/api/user/team/members?_t=${Date.now()}`, {
+          cache: 'no-store',
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
           const data = await res.json();
           allMembers = data.members || [];
           renderMembers();
-        } else {
+        } else if (!allMembers.length) {
           document.getElementById('members-list').innerHTML = '<p class="empty-msg">Failed to load team members.</p>';
         }
       } catch (err) {
-        document.getElementById('members-list').innerHTML = '<p class="empty-msg">Network error loading team members.</p>';
+        if (!allMembers.length) {
+          document.getElementById('members-list').innerHTML = '<p class="empty-msg">Network error loading team members.</p>';
+        }
       }
+    }
+
+    function startSafeAutoSync(syncFn, intervalMs = 20000) {
+      let timerId = null;
+
+      function isUserBusy() {
+        const activeEl = document.activeElement;
+        return Boolean(activeEl && (
+          activeEl.tagName === 'INPUT' ||
+          activeEl.tagName === 'TEXTAREA' ||
+          activeEl.tagName === 'SELECT' ||
+          activeEl.isContentEditable
+        ));
+      }
+
+      function stopTimer() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        if (document.visibilityState !== 'visible') return;
+        timerId = setInterval(() => {
+          if (document.visibilityState === 'visible' && !isUserBusy()) {
+            syncFn();
+          }
+        }, intervalMs);
+      }
+
+      startTimer();
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          if (!isUserBusy()) syncFn();
+          startTimer();
+        } else {
+          stopTimer();
+        }
+      });
     }
 
     function switchTab(level, element) {
@@ -123,7 +173,10 @@
       });
     }
 
-    document.addEventListener('DOMContentLoaded', loadTeamMembers);
+    document.addEventListener('DOMContentLoaded', () => {
+      loadTeamMembers();
+      startSafeAutoSync(loadTeamMembers, 20000);
+    });
   </script>
 </body>
 </html>
