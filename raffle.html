@@ -79,6 +79,25 @@
       letter-spacing: 0.3px;
     }
 
+    .sound-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      color: #facc15;
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.92);
+    }
+
     /* BALANCE & COST BANNER */
     .wallet-banner {
       background: #ffffff;
@@ -345,7 +364,7 @@
     <div class="header">
       <a href="home.html" class="back-btn">❮</a>
       <span class="header-title">SCHWEP Spin & Win</span>
-      <div style="width: 16px;"></div>
+      <button type="button" class="sound-btn" id="soundToggleBtn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
     </div>
 
     <div class="wallet-banner">
@@ -427,9 +446,144 @@
 
     const SPIN_HISTORY_KEY = 'schwep_raffle_history_v2';
     let currentBalance = 0;
-    let currentRotation = 0;
     let isSpinning = false;
     let spinHistory = [];
+
+    // Web Audio API Sound Engine
+    let soundEnabled = true;
+    let audioCtx = null;
+    let tickTimeoutId = null;
+
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playSpinLaunchSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const freqs = [440, 554.37, 659.25];
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now + idx * 0.045);
+        gain.gain.setValueAtTime(0.09, now + idx * 0.045);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.12);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.045);
+        osc.stop(now + idx * 0.045 + 0.13);
+      });
+    }
+
+    function playWheelTickSound(pitchFactor = 1) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      const baseFreq = 760 + pitchFactor * 260;
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.55, now + 0.032);
+      gain.gain.setValueAtTime(0.075, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.036);
+    }
+
+    function startWheelTickSequence(durationMs = 4350) {
+      stopWheelTickSequence();
+      if (!soundEnabled) return;
+      const startTime = performance.now();
+
+      function step() {
+        const elapsed = performance.now() - startTime;
+        if (elapsed >= durationMs || !isSpinning) return;
+
+        const progress = Math.min(1, elapsed / durationMs);
+        // Ease-out interval: fast early (~55ms), slower near stop (~280ms)
+        const nextInterval = 55 + Math.pow(progress, 2.2) * 230;
+        playWheelTickSound(1 - progress * 0.65);
+
+        tickTimeoutId = setTimeout(step, nextInterval);
+      }
+
+      step();
+    }
+
+    function stopWheelTickSequence() {
+      if (tickTimeoutId) {
+        clearTimeout(tickTimeoutId);
+        tickTimeoutId = null;
+      }
+    }
+
+    function playWinFanfareSound(isBigWin = false) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = isBigWin
+        ? [523.25, 659.25, 783.99, 1046.5, 1318.5]
+        : [523.25, 659.25, 783.99, 1046.5];
+
+      notes.forEach((freq, idx) => {
+        const t = now + idx * 0.085;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.13, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.25);
+      });
+    }
+
+    function playZeroPrizeSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [330, 277.18, 220];
+      notes.forEach((freq, idx) => {
+        const t = now + idx * 0.11;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.055, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.19);
+      });
+    }
+
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+      if (!soundEnabled) {
+        stopWheelTickSequence();
+      } else {
+        playWheelTickSound(0.7);
+      }
+    });
 
     function resolveBaseUrl() {
       if (typeof API_BASE_URL !== 'undefined' && API_BASE_URL) {
@@ -703,6 +857,9 @@
       const stopAngleMod = (((360 - sliceCenterDeg) % 360) + 360) % 360;
       const targetDeg = 6 * 360 + stopAngleMod;
 
+      playSpinLaunchSound();
+      startWheelTickSequence(4350);
+
       canvas.style.transition = 'none';
       canvas.style.transform = 'none';
       canvas.animate(
@@ -721,6 +878,8 @@
         `-${SPIN_COST.toFixed(2)} GHS charged • Wheel spinning...`;
 
       setTimeout(async () => {
+        stopWheelTickSequence();
+
         if (spinResult.balance !== undefined && !Number.isNaN(parseFloat(spinResult.balance))) {
           currentBalance = parseFloat(spinResult.balance);
           persistCachedBalance(currentBalance);
@@ -737,17 +896,16 @@
         saveCachedHistory();
         await fetchLiveHistory();
 
-        const netChange = finalPrizeAmount - SPIN_COST;
-        const netLabel = netChange >= 0 ? `+${netChange.toFixed(2)}` : netChange.toFixed(2);
-
         if (finalPrizeAmount > 0) {
           document.getElementById('resultBanner').textContent =
             `Won +${finalPrizeAmount.toFixed(2)} GHS!`;
           notify(`You won +${finalPrizeAmount.toFixed(2)} GHS!`, 'success');
+          playWinFanfareSound(finalPrizeAmount >= 50);
         } else {
           document.getElementById('resultBanner').textContent =
             `Landed on 0.00 GHS this spin.`;
           notify('Sorry, try your luck again!', 'warning');
+          playZeroPrizeSound();
         }
 
         isSpinning = false;
