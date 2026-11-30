@@ -2,86 +2,514 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SCHWEPPES - Master Admin Control Center</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SCHWEP - Master Admin Control Center</title>
 
   <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0047ab">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="sch12.jpg">
+  <meta name="theme-color" content="#eab308">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SCHWEP">
+  <link rel="icon" type="image/jpeg" href="sch12.jpg">
+  <link rel="apple-touch-icon" href="sch12.jpg">
 
   <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { background-color: #0b0f19; color: #f1f5f9; padding: 20px; min-height: 100vh; }
-    .container { max-width: 1450px; margin: 0 auto; }
-    
-    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid #1e293b; margin-bottom: 20px; }
-    h1 { font-size: 1.5rem; color: #38bdf8; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-    .status-dot { width: 10px; height: 10px; border-radius: 50%; background-color: #ef4444; display: inline-block; }
-    .status-dot.online { background-color: #22c55e; box-shadow: 0 0 8px #22c55e; }
-    
-    .btn { background-color: #0284c7; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: 0.2s; }
-    .btn:hover { background-color: #0369a1; }
-    .btn-success { background-color: #16a34a; }
-    .btn-success:hover { background-color: #15803d; }
-    .btn-danger { background-color: #dc2626; }
-    .btn-danger:hover { background-color: #b91c1c; }
-    .btn-warning { background-color: #d97706; color: #fff; }
-    .btn-warning:hover { background-color: #b45309; }
+    :root {
+      --primary-color: #eab308;
+      --primary-bright: #facc15;
+      --primary-hover: #ca8a04;
+      --primary-tint: #fefce8;
+      --surface-bg: #f1f5f9;
+      --panel-bg: #f8fafc;
+      --card-bg: #ffffff;
+      --input-bg: #f8fafc;
+      --border-soft: #e2e8f0;
+      --text-dark: #0f172a;
+      --text-body: #1e293b;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--surface-bg);
+      color: var(--text-dark);
+      padding: 20px;
+      padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    .container {
+      max-width: 1450px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+      color: var(--text-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 22px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(234, 179, 8, 0.22);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .admin-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: var(--primary-tint);
+      box-shadow: 0 0 0 2px var(--text-dark), 0 4px 10px rgba(15, 23, 42, 0.18);
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      color: var(--text-dark);
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--text-dark);
+      color: var(--primary-bright);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #ef4444;
+      display: inline-block;
+    }
+
+    .status-dot.online {
+      background-color: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    .btn {
+      background-color: var(--text-dark);
+      color: var(--primary-bright);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16);
+    }
+
+    .btn:hover {
+      background-color: #1e293b;
+      transform: translateY(-1px);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+      color: var(--text-dark);
+      box-shadow: 0 3px 10px rgba(234, 179, 8, 0.28);
+    }
+
+    .btn-gold:hover {
+      background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
+    }
+
+    .btn-success {
+      background-color: #16a34a;
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    .btn-success:hover {
+      background-color: #15803d;
+    }
+
+    .btn-danger {
+      background-color: #dc2626;
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    .btn-danger:hover {
+      background-color: #b91c1c;
+    }
+
+    .btn-warning {
+      background-color: #d97706;
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    .btn-warning:hover {
+      background-color: #b45309;
+    }
 
     /* Connection Banner */
-    #connectionAlert { display: none; background: #7f1d1d; border: 1px solid #f87171; color: #fca5a5; padding: 10px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 0.9rem; font-weight: 600; }
+    #connectionAlert {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 4px solid #dc2626;
+      color: #991b1b;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
 
     /* Stats Grid */
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
-    .stat-card { background-color: #111827; padding: 18px; border-radius: 10px; border: 1px solid #1f2937; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2); }
-    .stat-card h3 { font-size: 0.75rem; text-transform: uppercase; color: #9ca3af; letter-spacing: 0.5px; margin-bottom: 6px; }
-    .stat-card .value { font-size: 1.35rem; font-weight: 700; color: #f9fafb; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background-color: var(--card-bg);
+      padding: 18px;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+      border-bottom: 3px solid var(--primary-color);
+    }
+
+    .stat-card h3 {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .stat-card .value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
 
     /* Layout Sections */
-    .grid-2col { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
-    @media (max-width: 950px) { .grid-2col { grid-template-columns: 1fr; } }
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
 
-    .card { background-color: #111827; border-radius: 10px; padding: 18px; border: 1px solid #1f2937; margin-bottom: 20px; }
-    .card h2 { font-size: 1.1rem; color: #f3f4f6; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f2937; padding-bottom: 8px; }
+    @media (max-width: 950px) {
+      .grid-2col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 10px;
+    }
 
     /* Form Elements */
-    .form-group { margin-bottom: 12px; }
-    label { display: block; font-size: 0.8rem; color: #9ca3af; margin-bottom: 4px; }
-    input, select, textarea { width: 100%; padding: 8px 12px; background-color: #030712; border: 1px solid #374151; border-radius: 6px; color: #fff; font-size: 0.9rem; }
-    textarea { resize: vertical; min-height: 70px; }
-    input:focus, select:focus, textarea:focus { border-color: #38bdf8; outline: none; }
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      background-color: var(--input-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      color: var(--text-dark);
+      font-size: 0.9rem;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary-color);
+      background-color: var(--card-bg);
+      outline: none;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: #94a3b8;
+    }
 
     /* Tables */
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; text-align: left; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid #1f2937; font-size: 0.85rem; vertical-align: middle; }
-    th { background-color: #030712; color: #9ca3af; font-weight: 600; }
-    tr:hover { background-color: #1f293750; }
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+    }
 
-    .badge { padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 0.7rem; display: inline-block; }
-    .badge-pending { background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); }
-    .badge-approved { background: rgba(34, 197, 94, 0.15); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.3); }
-    .badge-rejected { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
-    .badge-deleted { background: rgba(100, 116, 139, 0.15); color: #94a3b8; border: 1px solid rgba(100, 116, 139, 0.3); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
 
-    .action-btn { padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 0.75rem; margin-right: 3px; margin-bottom: 3px; }
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.85rem;
+      color: var(--text-body);
+      vertical-align: middle;
+    }
+
+    th {
+      background-color: var(--panel-bg);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    tr:hover {
+      background-color: var(--primary-tint);
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.7rem;
+      display: inline-block;
+    }
+
+    .badge-pending {
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #fde047;
+    }
+
+    .badge-approved {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .badge-rejected {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .badge-deleted {
+      background: #e2e8f0;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    .action-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.75rem;
+      margin-right: 4px;
+      margin-bottom: 3px;
+      transition: opacity 0.15s ease;
+    }
+
+    .action-btn:hover {
+      opacity: 0.9;
+    }
 
     /* Proof Image & Copy Pills */
-    .proof-link { display: inline-flex; align-items: center; gap: 5px; background: #030712; padding: 3px 6px; border-radius: 4px; border: 1px solid #374151; color: #38bdf8; font-size: 0.7rem; text-decoration: none; margin-top: 3px; }
-    .proof-thumb { width: 20px; height: 20px; object-fit: cover; border-radius: 3px; }
-    .copy-pill { display: inline-flex; align-items: center; gap: 4px; background: #1f2937; padding: 2px 6px; border-radius: 4px; border: 1px solid #374151; cursor: pointer; color: #38bdf8; font-weight: 600; }
-    .copy-pill:hover { background: #374151; color: #fff; }
+    .proof-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--primary-tint);
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid #fde047;
+      color: #854d0e;
+      font-weight: 600;
+      font-size: 0.7rem;
+      text-decoration: none;
+      margin-top: 4px;
+    }
+
+    .proof-thumb {
+      width: 20px;
+      height: 20px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+
+    .copy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--primary-tint);
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid #fde047;
+      cursor: pointer;
+      color: #854d0e;
+      font-weight: 700;
+    }
+
+    .copy-pill:hover {
+      background: #fef08a;
+      color: var(--text-dark);
+    }
+
+    .notice-preview {
+      display: none;
+      background: var(--primary-tint);
+      border-left: 4px solid var(--primary-color);
+      color: var(--text-dark);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+    }
+
+    .account-box {
+      background: var(--panel-bg);
+      padding: 7px 9px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      border: 1px solid var(--border-soft);
+      color: var(--text-body);
+    }
+
+    .bonus-item {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.78rem;
+    }
 
     /* Modals */
-    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); z-index: 1000; justify-content: center; align-items: center; }
-    .modal-box { background: #111827; border: 1px solid #1f2937; border-radius: 10px; width: 90%; max-width: 750px; max-height: 85vh; overflow-y: auto; padding: 20px; position: relative; }
-    .modal-hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f2937; padding-bottom: 10px; margin-bottom: 14px; }
-    .close-btn { background: none; border: none; color: #9ca3af; font-size: 1.4rem; cursor: pointer; }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
 
-    #toast { display: none; position: fixed; bottom: 20px; right: 20px; background-color: #22c55e; color: #fff; padding: 10px 16px; border-radius: 6px; font-weight: 600; z-index: 2000; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+    .modal-box {
+      background: var(--card-bg);
+      color: var(--text-dark);
+      border-radius: 16px;
+      width: 95%;
+      max-width: 750px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 20px;
+      position: relative;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .close-btn:hover {
+      color: var(--text-dark);
+    }
+
+    #toast {
+      display: none;
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      right: 20px;
+      background-color: var(--text-dark);
+      color: var(--primary-bright);
+      border: 1px solid var(--primary-color);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      z-index: 2000;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    }
   </style>
 </head>
 <body>
@@ -121,16 +549,22 @@
 
   <div class="container">
     <header>
-      <h1>
-        <span class="status-dot" id="serverStatusDot" title="Disconnected"></span>
-        SCHWEPPES // Master Admin Command Center
-      </h1>
+      <div class="brand-left">
+        <img src="sch12.jpg" alt="SCHWEP Logo" class="admin-logo">
+        <h1>
+          SCHWEP Admin Center
+          <span class="status-pill">
+            <span class="status-dot" id="serverStatusDot" title="Disconnected"></span>
+            <span id="serverStatusLabel">Offline</span>
+          </span>
+        </h1>
+      </div>
       <button class="btn" onclick="initDashboardData()">Refresh Dashboard</button>
     </header>
 
     <!-- Connection Error Warning Banner -->
     <div id="connectionAlert">
-      ⚠️ Warning: Unable to communicate with the backend server. Please check your network or token validity.
+      Warning: Unable to communicate with the backend server. Please check your network or token validity.
     </div>
 
     <!-- Quick Stats Bar -->
@@ -173,7 +607,7 @@
             </tr>
           </thead>
           <tbody id="rechargesTableBody">
-            <tr><td colspan="6" style="text-align: center; color: #9ca3af;">Loading deposit requests...</td></tr>
+            <tr><td colspan="6" style="text-align: center; color: #64748b;">Loading deposit requests...</td></tr>
           </tbody>
         </table>
       </div>
@@ -196,7 +630,7 @@
               </tr>
             </thead>
             <tbody id="withdrawalsTableBody">
-              <tr><td colspan="6" style="text-align: center; color: #9ca3af;">Loading withdrawals...</td></tr>
+              <tr><td colspan="6" style="text-align: center; color: #64748b;">Loading withdrawals...</td></tr>
             </tbody>
           </table>
         </div>
@@ -207,15 +641,15 @@
         <!-- System Broadcast Notice Panel -->
         <div class="card">
           <h2>Global Broadcast Notice</h2>
-          <div id="activeNoticeBox" style="display:none; background:#030712; border-left:3px solid #38bdf8; padding:8px; border-radius:4px; font-size:0.8rem; margin-bottom:10px;">
+          <div id="activeNoticeBox" class="notice-preview">
             <strong>Active:</strong> <span id="activeNoticeText">None</span>
           </div>
           <form onsubmit="updateNotice(event)">
             <div class="form-group">
               <textarea id="noticeInput" placeholder="Enter system announcement banner text..." required></textarea>
             </div>
-            <button type="submit" class="btn" style="width:100%; margin-bottom:6px;">Publish Announcement</button>
-            <button type="button" class="btn btn-danger" style="width:100%; font-size:0.75rem; padding:6px;" onclick="clearNotice()">Clear Announcement</button>
+            <button type="submit" class="btn btn-gold" style="width:100%; margin-bottom:8px;">Publish Announcement</button>
+            <button type="button" class="btn btn-danger" style="width:100%; font-size:0.78rem; padding:7px;" onclick="clearNotice()">Clear Announcement</button>
           </form>
         </div>
 
@@ -227,7 +661,7 @@
               <label>Bonus Code</label>
               <div style="display: flex; gap: 6px;">
                 <input type="text" id="bonusCodeValue" placeholder="e.g. SCHWEP50" maxlength="32" style="text-transform: uppercase;" required>
-                <button type="button" class="btn" style="background:#334155; white-space:nowrap;" onclick="generateRandomBonusCode()">Auto</button>
+                <button type="button" class="btn" style="white-space:nowrap;" onclick="generateRandomBonusCode()">Auto</button>
               </div>
             </div>
             <div class="form-group">
@@ -245,13 +679,13 @@
             <button type="submit" class="btn btn-success" style="width:100%;">Create Bonus Code</button>
           </form>
 
-          <div style="margin-top: 14px; border-top: 1px solid #1f2937; padding-top: 12px;">
+          <div style="margin-top: 14px; border-top: 1px solid #e2e8f0; padding-top: 12px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <strong style="font-size:0.82rem; color:#38bdf8;">Created Bonus Codes</strong>
-              <button type="button" class="action-btn btn" style="font-size:0.7rem;" onclick="loadAdminBonusCodes()">Reload</button>
+              <strong style="font-size:0.82rem; color:#0f172a;">Created Bonus Codes</strong>
+              <button type="button" class="action-btn btn" style="font-size:0.72rem;" onclick="loadAdminBonusCodes()">Reload</button>
             </div>
             <div id="adminBonusCodesList" style="display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto;">
-              <div style="color:#9ca3af; font-size:0.78rem; text-align:center; padding:8px 0;">No bonus codes loaded yet.</div>
+              <div style="color:#64748b; font-size:0.78rem; text-align:center; padding:8px 0;">No bonus codes loaded yet.</div>
             </div>
           </div>
         </div>
@@ -303,7 +737,7 @@
               <label>New Password (Min 6 chars)</label>
               <input type="text" id="newPasswordInput" placeholder="New secure password" required minlength="6">
             </div>
-            <button type="submit" class="btn" style="width:100%; background:#7c3aed;">Update Password</button>
+            <button type="submit" class="btn" style="width:100%;">Update Password</button>
           </form>
         </div>
       </div>
@@ -330,7 +764,7 @@
             </tr>
           </thead>
           <tbody id="usersTableBody">
-            <tr><td colspan="7" style="text-align: center; color: #9ca3af;">Loading system users...</td></tr>
+            <tr><td colspan="8" style="text-align: center; color: #64748b;">Loading system users...</td></tr>
           </tbody>
         </table>
       </div>
@@ -345,6 +779,7 @@
             <tr>
               <th>User ID</th>
               <th>Phone Number</th>
+              <th>Invited By</th>
               <th>Account Balance</th>
               <th>Total Downline Referrals</th>
               <th>Funded Referrals</th>
@@ -353,7 +788,7 @@
             </tr>
           </thead>
           <tbody id="referralsTableBody">
-            <tr><td colspan="7" style="text-align: center; color: #9ca3af;">Loading referral metrics...</td></tr>
+            <tr><td colspan="8" style="text-align: center; color: #64748b;">Loading referral metrics...</td></tr>
           </tbody>
         </table>
       </div>
@@ -364,11 +799,11 @@
   <div id="treeModal" class="modal">
     <div class="modal-box">
       <div class="modal-hdr">
-        <h3 id="treeModalTitle" style="color: #38bdf8; font-size: 1.1rem;">Downline Referral Tree</h3>
-        <button class="close-btn" onclick="closeModal('treeModal')">&times;</button>
+        <h3 id="treeModalTitle" style="color: #0f172a; font-size: 1.05rem; font-weight: 800;">Downline Referral Tree</h3>
+        <button class="close-btn" onclick="closeModal('treeModal')">×</button>
       </div>
       <div id="treeModalContent">
-        <p style="color: #9ca3af; text-align: center; padding: 20px;">Fetching downline network...</p>
+        <p style="color: #64748b; text-align: center; padding: 20px;">Fetching downline network...</p>
       </div>
     </div>
   </div>
@@ -377,11 +812,11 @@
   <div id="imageModal" class="modal" onclick="closeModal('imageModal')">
     <div class="modal-box" style="max-width: 550px; text-align: center;" onclick="event.stopPropagation()">
       <div class="modal-hdr">
-        <h3>Payment Proof Receipt</h3>
-        <button class="close-btn" onclick="closeModal('imageModal')">&times;</button>
+        <h3 style="color: #0f172a; font-size: 1.05rem; font-weight: 800;">Payment Proof Receipt</h3>
+        <button class="close-btn" onclick="closeModal('imageModal')">×</button>
       </div>
       <div style="padding: 10px;">
-        <img id="modalReceiptImg" src="" alt="Proof Receipt" style="max-width: 100%; max-height: 70vh; border-radius: 6px; border: 1px solid #374151;" />
+        <img id="modalReceiptImg" src="" alt="Proof Receipt" style="max-width: 100%; max-height: 70vh; border-radius: 10px; border: 1px solid #e2e8f0;" />
       </div>
     </div>
   </div>
@@ -443,6 +878,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       initDashboardData();
+      loadAdminBonusCodes();
       initRealtimeSocket();
       setInterval(initDashboardData, 12000);
     });
@@ -451,16 +887,19 @@
       if (typeof io === 'undefined') return;
       socketInstance = io(API_BASE);
       const dot = document.getElementById('serverStatusDot');
+      const label = document.getElementById('serverStatusLabel');
 
       socketInstance.on('connect', () => {
         dot.classList.add('online');
         dot.title = "Realtime Active";
+        if (label) label.innerText = "Realtime Live";
         socketInstance.emit('join_admin', { token: getStoredToken() });
       });
 
       socketInstance.on('disconnect', () => {
         dot.classList.remove('online');
         dot.title = "Disconnected";
+        if (label) label.innerText = "Offline";
       });
 
       socketInstance.on('new_recharge_received', () => {
@@ -550,7 +989,7 @@
         let pending = 0;
 
         if (!list.length) {
-          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #9ca3af;">No deposit records found.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #64748b;">No deposit records found.</td></tr>`;
           document.getElementById('statPendingRecharges').innerText = '0';
           return;
         }
@@ -561,7 +1000,7 @@
           const badge = status === 'approved' ? 'badge-approved' : (status === 'rejected' ? 'badge-rejected' : 'badge-pending');
           const channel = tx.channel || tx.payment_channel || 'MoMo';
           const ref = tx.transaction_id || tx.reference_code || tx.id;
-          
+
           let proofHtml = '';
           const img = tx.proof_image || tx.proofImage;
           if (img) {
@@ -574,21 +1013,21 @@
             <tr>
               <td>#${txId}</td>
               <td><strong>${tx.phone || tx.phone_number || 'N/A'}</strong></td>
-              <td>${channel} <br><small style="color:#9ca3af">${ref}</small>${proofHtml}</td>
-              <td style="color:#22c55e; font-weight:bold;">+${parseFloat(tx.amount || 0).toFixed(2)} GHS</td>
+              <td>${channel} <br><small style="color:#64748b">${ref}</small>${proofHtml}</td>
+              <td style="color:#15803d; font-weight:800;">+${parseFloat(tx.amount || 0).toFixed(2)} GHS</td>
               <td><span class="badge ${badge}">${status.toUpperCase()}</span></td>
               <td>
                 ${status === 'pending' ? `
                   <button class="action-btn btn-success" onclick="procRecharge(${txId}, 'approve')">Approve</button>
                   <button class="action-btn btn-danger" onclick="procRecharge(${txId}, 'reject')">Reject</button>
-                ` : '<span style="color:#6b7280; font-size:0.75rem;">Processed</span>'}
+                ` : '<span style="color:#64748b; font-size:0.75rem;">Processed</span>'}
               </td>
             </tr>
           `;
         }).join('');
         document.getElementById('statPendingRecharges').innerText = pending;
       } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #ef4444;">Failed to load recharges.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #dc2626;">Failed to load recharges.</td></tr>`;
       }
     }
 
@@ -615,7 +1054,7 @@
         let pending = 0;
 
         if (!list.length) {
-          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #9ca3af;">No withdrawal records found.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #64748b;">No withdrawal records found.</td></tr>`;
           document.getElementById('statPendingWithdrawals').innerText = '0';
           return;
         }
@@ -624,7 +1063,7 @@
           const status = (tx.status || 'pending').toLowerCase();
           if (status === 'pending') pending++;
           const badge = status === 'approved' ? 'badge-approved' : (status === 'rejected' ? 'badge-rejected' : 'badge-pending');
-          
+
           const channel = tx.bank_channel || tx.channel || 'MoMo';
           const name = tx.bank_official_name || tx.official_name || 'N/A';
           const acc = tx.bank_account_number || tx.account_number || tx.channel_number || 'N/A';
@@ -639,26 +1078,26 @@
               <td>#${txId}</td>
               <td><strong>${tx.phone || tx.user_phone || 'N/A'}</strong></td>
               <td>
-                <div style="background:#030712; padding:6px; border-radius:4px; font-size:0.75rem; border:1px solid #1f2937;">
-                  <div><strong>Channel:</strong> <span style="color:#38bdf8">${channel}</span></div>
+                <div class="account-box">
+                  <div><strong>Channel:</strong> <span style="color:#854d0e; font-weight:700;">${channel}</span></div>
                   <div><strong>Name:</strong> ${name}</div>
-                  <div><strong>Acc:</strong> <span class="copy-pill" onclick="copyText('${acc}')">${acc} 📋</span></div>
+                  <div><strong>Acc:</strong> <span class="copy-pill" onclick="copyText('${acc}')">${acc}</span></div>
                 </div>
               </td>
-              <td style="color:#22c55e; font-weight:bold;">${net.toFixed(2)} GHS<br><small style="color:#9ca3af; font-size:0.65rem;">Gross: ${gross.toFixed(2)}</small></td>
+              <td style="color:#15803d; font-weight:800;">${net.toFixed(2)} GHS<br><small style="color:#64748b; font-size:0.68rem;">Gross: ${gross.toFixed(2)}</small></td>
               <td><span class="badge ${badge}">${status.toUpperCase()}</span></td>
               <td>
                 ${status === 'pending' ? `
                   <button class="action-btn btn-success" onclick="procWithdrawal(${txId}, 'approve')">Approve</button>
                   <button class="action-btn btn-danger" onclick="procWithdrawal(${txId}, 'reject')">Reject</button>
-                ` : '<span style="color:#6b7280; font-size:0.75rem;">Processed</span>'}
+                ` : '<span style="color:#64748b; font-size:0.75rem;">Processed</span>'}
               </td>
             </tr>
           `;
         }).join('');
         document.getElementById('statPendingWithdrawals').innerText = pending;
       } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #ef4444;">Failed to load withdrawals.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #dc2626;">Failed to load withdrawals.</td></tr>`;
       }
     }
 
@@ -683,8 +1122,8 @@
         globalUsersList = data.users || data.data || [];
         filterUsersTable();
       } catch (e) {
-        document.getElementById('usersTableBody').innerHTML = `<tr><td colspan="7" style="text-align: center; color: #ef4444;">Failed to load users directory.</td></tr>`;
-        document.getElementById('referralsTableBody').innerHTML = `<tr><td colspan="7" style="text-align: center; color: #ef4444;">Failed to load referral stats.</td></tr>`;
+        document.getElementById('usersTableBody').innerHTML = `<tr><td colspan="8" style="text-align: center; color: #dc2626;">Failed to load users directory.</td></tr>`;
+        document.getElementById('referralsTableBody').innerHTML = `<tr><td colspan="8" style="text-align: center; color: #dc2626;">Failed to load referral stats.</td></tr>`;
       }
     }
 
@@ -704,66 +1143,30 @@
     function renderUsers(users) {
       const tbody = document.getElementById('usersTableBody');
       if (!users.length) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #9ca3af;">No matching users found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #64748b;">No matching users found.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = users.map(u => {
         const id = u.id || u.user_id;
         const isDel = u.status === 'deleted' || u.is_deleted == 1;
-        const invitedBy = u.invited_by || u.referrer_phone || u.inviter_phone || u.parent_phone || 'Direct / None';
+        const invitedBy = u.invited_by_phone || u.invited_by || u.referrer_phone || u.inviter_phone || u.parent_phone || 'Direct / None';
 
         return `
           <tr>
             <td>#${id}</td>
             <td><strong>${u.phone || u.phone_number || 'N/A'}</strong></td>
-            <td><span style="color:#38bdf8; font-weight:600;">${invitedBy}</span></td>
-            <td>${parseFloat(u.balance || 0).toFixed(2)} GHS</td>
-            <td>VIP ${u.vip_level || 0}</td>
+            <td><span style="color:#854d0e; font-weight:700;">${invitedBy}</span></td>
+            <td><strong>${parseFloat(u.balance || 0).toFixed(2)} GHS</strong></td>
+            <td><span class="badge badge-pending">LV ${u.vip_level || 0}</span></td>
             <td><span class="badge ${isDel ? 'badge-deleted' : 'badge-approved'}">${isDel ? 'DELETED' : 'ACTIVE'}</span></td>
             <td>
               <button class="action-btn btn-success" onclick="toggleWd(${id}, 1)">Enable</button>
               <button class="action-btn btn-danger" onclick="toggleWd(${id}, 0)">Disable</button>
             </td>
             <td>
-              ${isDel ? 
-                `<button class="action-btn btn btn-success" onclick="userAction(${id}, 'restore')">Restore</button>` : 
-                `<button class="action-btn btn-danger" onclick="userAction(${id}, 'delete')">Delete</button>`
-              }
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function renderUsers(users) {
-      const tbody = document.getElementById('usersTableBody');
-      if (!users.length) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #9ca3af;">No matching users found.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = users.map(u => {
-        const id = u.id || u.user_id;
-        const isDel = u.status === 'deleted' || u.is_deleted == 1;
-        // Use the inviter's phone number returned from the SQL self-join
-        const invitedBy = u.invited_by_phone || u.invited_by || 'Direct / None';
-
-        return `
-          <tr>
-            <td>#${id}</td>
-            <td><strong>${u.phone || u.phone_number || 'N/A'}</strong></td>
-            <td><span style="color:#38bdf8; font-weight:600;">${invitedBy}</span></td>
-            <td>${parseFloat(u.balance || 0).toFixed(2)} GHS</td>
-            <td>VIP ${u.vip_level || 0}</td>
-            <td><span class="badge ${isDel ? 'badge-deleted' : 'badge-approved'}">${isDel ? 'DELETED' : 'ACTIVE'}</span></td>
-            <td>
-              <button class="action-btn btn-success" onclick="toggleWd(${id}, 1)">Enable</button>
-              <button class="action-btn btn-danger" onclick="toggleWd(${id}, 0)">Disable</button>
-            </td>
-            <td>
-              ${isDel ? 
-                `<button class="action-btn btn btn-success" onclick="userAction(${id}, 'restore')">Restore</button>` : 
+              ${isDel ?
+                `<button class="action-btn btn-success" onclick="userAction(${id}, 'restore')">Restore</button>` :
                 `<button class="action-btn btn-danger" onclick="userAction(${id}, 'delete')">Delete</button>`
               }
             </td>
@@ -775,7 +1178,7 @@
     function renderReferrals(users) {
       const tbody = document.getElementById('referralsTableBody');
       if (!users.length) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #9ca3af;">No referral records found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #64748b;">No referral records found.</td></tr>`;
         return;
       }
 
@@ -788,13 +1191,13 @@
           <tr>
             <td>#${id}</td>
             <td><strong>${phone}</strong></td>
-            <td><span style="color:#38bdf8; font-weight:600;">${invitedBy}</span></td>
-            <td>${parseFloat(u.balance || 0).toFixed(2)} GHS</td>
-            <td><span style="color:#38bdf8; font-weight:bold;">${u.total_referrals || u.totalReferrals || 0}</span></td>
+            <td><span style="color:#854d0e; font-weight:700;">${invitedBy}</span></td>
+            <td><strong>${parseFloat(u.balance || 0).toFixed(2)} GHS</strong></td>
+            <td><strong style="color:#0f172a;">${u.total_referrals || u.totalReferrals || 0}</strong></td>
             <td><span class="badge badge-approved">${u.deposited_referrals || u.depositedReferrals || 0} Active</span></td>
             <td><span class="badge badge-rejected">${u.non_deposited_referrals || u.nonDepositedReferrals || 0} Unfunded</span></td>
             <td>
-              <button class="action-btn btn" style="background:#7c3aed;" onclick="viewTree(${id}, '${phone}')">Tree View</button>
+              <button class="action-btn btn" onclick="viewTree(${id}, '${phone}')">Tree View</button>
             </td>
           </tr>
         `;
@@ -827,35 +1230,9 @@
       } catch (e) { alert('Error modifying user account.'); }
     }
 
-    function renderReferrals(users) {
-      const tbody = document.getElementById('referralsTableBody');
-      if (!users.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #9ca3af;">No referral records found.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = users.map(u => {
-        const id = u.id || u.user_id;
-        const phone = u.phone || u.phone_number || 'N/A';
-        return `
-          <tr>
-            <td>#${id}</td>
-            <td><strong>${phone}</strong></td>
-            <td>${parseFloat(u.balance || 0).toFixed(2)} GHS</td>
-            <td><span style="color:#38bdf8; font-weight:bold;">${u.total_referrals || u.totalReferrals || 0}</span></td>
-            <td><span class="badge badge-approved">${u.deposited_referrals || u.depositedReferrals || 0} Active</span></td>
-            <td><span class="badge badge-rejected">${u.non_deposited_referrals || u.nonDepositedReferrals || 0} Unfunded</span></td>
-            <td>
-              <button class="action-btn btn" style="background:#7c3aed;" onclick="viewTree(${id}, '${phone}')">Tree View</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
     async function viewTree(userId, phone) {
       document.getElementById('treeModalTitle').innerText = `Referral Downline Tree for ${phone} (#${userId})`;
-      document.getElementById('treeModalContent').innerHTML = `<p style="color:#9ca3af; text-align:center; padding:20px;">Fetching network...</p>`;
+      document.getElementById('treeModalContent').innerHTML = `<p style="color:#64748b; text-align:center; padding:20px;">Fetching network...</p>`;
       openModal('treeModal');
 
       try {
@@ -864,7 +1241,7 @@
         const tree = data.tree || data.referrals || [];
 
         if (!tree.length) {
-          document.getElementById('treeModalContent').innerHTML = `<p style="color:#9ca3af; text-align:center; padding:20px;">No downline referrals found for this user.</p>`;
+          document.getElementById('treeModalContent').innerHTML = `<p style="color:#64748b; text-align:center; padding:20px;">No downline referrals found for this user.</p>`;
           return;
         }
 
@@ -879,9 +1256,9 @@
                   <tr>
                     <td>#${r.id || r.user_id}</td>
                     <td><strong>${r.phone || r.phone_number || 'N/A'}</strong></td>
-                    <td><span style="color:#38bdf8">Level ${r.level || 1}</span></td>
+                    <td><span style="color:#854d0e; font-weight:700;">Level ${r.level || 1}</span></td>
                     <td>${parseFloat(r.balance || 0).toFixed(2)} GHS</td>
-                    <td style="color:#22c55e; font-weight:bold;">${parseFloat(r.total_deposited || r.totalDeposited || 0).toFixed(2)} GHS</td>
+                    <td style="color:#15803d; font-weight:800;">${parseFloat(r.total_deposited || r.totalDeposited || 0).toFixed(2)} GHS</td>
                     <td><span class="badge ${parseFloat(r.total_deposited || r.totalDeposited || 0) > 0 ? 'badge-approved' : 'badge-rejected'}">${parseFloat(r.total_deposited || r.totalDeposited || 0) > 0 ? 'FUNDED' : 'UNFUNDED'}</span></td>
                   </tr>
                 `).join('')}
@@ -890,7 +1267,7 @@
           </div>
         `;
       } catch (e) {
-        document.getElementById('treeModalContent').innerHTML = `<p style="color:#ef4444; text-align:center; padding:20px;">Failed to fetch referral tree.</p>`;
+        document.getElementById('treeModalContent').innerHTML = `<p style="color:#dc2626; text-align:center; padding:20px;">Failed to fetch referral tree.</p>`;
       }
     }
 
@@ -947,22 +1324,22 @@
         const data = await res.json();
         const codes = data.codes || data.bonusCodes || [];
         if (!codes.length) {
-          container.innerHTML = `<div style="color:#9ca3af; font-size:0.78rem; text-align:center; padding:8px 0;">No bonus codes created yet.</div>`;
+          container.innerHTML = `<div style="color:#64748b; font-size:0.78rem; text-align:center; padding:8px 0;">No bonus codes created yet.</div>`;
           return;
         }
         container.innerHTML = codes.map(c => {
           const active = Boolean(c.is_active);
           return `
-            <div style="background:#030712; border:1px solid #1f2937; border-radius:8px; padding:8px 10px; font-size:0.78rem;">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                <span class="copy-pill" onclick="copyText('${c.code}')">${c.code} 📋</span>
-                <strong style="color:#22c55e;">+${parseFloat(c.amount || 0).toFixed(2)} GHS</strong>
+            <div class="bonus-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <span class="copy-pill" onclick="copyText('${c.code}')">${c.code}</span>
+                <strong style="color:#15803d;">+${parseFloat(c.amount || 0).toFixed(2)} GHS</strong>
               </div>
-              <div style="display:flex; justify-content:space-between; align-items:center; color:#9ca3af; font-size:0.72rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; color:#64748b; font-size:0.72rem;">
                 <span>Claims: ${c.claimed_count || 0} / ${c.max_claims || 100}</span>
                 <span>
                   <span class="badge ${active ? 'badge-approved' : 'badge-rejected'}" style="margin-right:4px;">${active ? 'ACTIVE' : 'PAUSED'}</span>
-                  <button type="button" class="action-btn ${active ? 'btn-warning' : 'btn-success'}" style="padding:2px 6px; font-size:0.68rem;" onclick="toggleBonusCodeStatus(${c.id}, ${active ? 0 : 1})">${active ? 'Pause' : 'Activate'}</button>
+                  <button type="button" class="action-btn ${active ? 'btn-warning' : 'btn-success'}" style="padding:2px 7px; font-size:0.68rem;" onclick="toggleBonusCodeStatus(${c.id}, ${active ? 0 : 1})">${active ? 'Pause' : 'Activate'}</button>
                 </span>
               </div>
             </div>
@@ -1012,18 +1389,17 @@
       } catch (e) { alert('Error adjusting balance.'); }
     }
 
-    // Reset Bound Payment Account
     async function resetBoundAccount(e) {
       if (e) e.preventDefault();
       const inputVal = document.getElementById('resetAccountInput').value.trim();
-      
+
       if (!inputVal) {
         alert('Please enter a phone number or user ID.');
         return;
       }
 
-      const payload = inputVal.length > 6 && !isNaN(inputVal) && inputVal.startsWith('0') 
-        ? { phone: inputVal } 
+      const payload = inputVal.length > 6 && !isNaN(inputVal) && inputVal.startsWith('0')
+        ? { phone: inputVal }
         : { userId: inputVal };
 
       try {
@@ -1033,7 +1409,7 @@
           body: JSON.stringify(payload)
         });
         const data = await res.json();
-        
+
         if (data.success) {
           showToast(data.message || 'Payment account reset successfully');
           document.getElementById('resetAccountInput').value = '';
@@ -1046,7 +1422,6 @@
       }
     }
 
-    // Reset User Password
     async function resetUserPassword(e) {
       if (e) e.preventDefault();
       const target = document.getElementById('resetPassInput').value.trim();
@@ -1065,8 +1440,8 @@
       if (!confirm(`Update password for "${target}"?`)) return;
 
       const match = globalUsersList.find(u => String(u.id || u.user_id) === target || String(u.phone || '').trim() === target);
-      let payload = match 
-        ? { userId: match.id || match.user_id, newPassword } 
+      let payload = match
+        ? { userId: match.id || match.user_id, newPassword }
         : (!isNaN(target) ? { userId: target, newPassword } : { phone: target, newPassword });
 
       try {
@@ -1076,7 +1451,7 @@
           body: JSON.stringify(payload)
         });
         const data = await res.json();
-        
+
         if (data.success) {
           showToast(data.message || 'Password updated successfully');
           document.getElementById('resetPassInput').value = '';
