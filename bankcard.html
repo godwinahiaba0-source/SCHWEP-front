@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bank Cards - SCHWEP</title>
+  <title>Bank Card - SCHWEP</title>
 
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#eab308">
@@ -81,7 +81,6 @@
       justify-content: center;
       text-decoration: none;
       font-size: 0.9rem;
-      cursor: pointer;
     }
 
     .header-title {
@@ -110,8 +109,8 @@
       font-weight: 500;
     }
 
-    /* BANK CARDS LIST VIEW (bn2.jpg style) */
-    .cards-list-view {
+    /* BOUND CARD VIEW (Locked once saved) */
+    .bound-card-view {
       display: none;
       flex-direction: column;
       gap: 14px;
@@ -193,6 +192,7 @@
       font-weight: 800;
       letter-spacing: 2.4px;
       color: #ffffff;
+      word-break: break-all;
     }
 
     .payout-card-bottom {
@@ -210,67 +210,21 @@
       color: rgba(255, 255, 255, 0.92);
     }
 
-    .card-actions {
+    .lock-notice {
       display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .card-action-btn {
-      background: rgba(255, 255, 255, 0.18);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .card-action-btn:hover {
-      background: rgba(255, 255, 255, 0.28);
-    }
-
-    .add-card-tile {
-      background: var(--schwep-surface);
-      border: 1.5px dashed #cbd5e1;
-      border-radius: 16px;
-      padding: 26px 16px;
-      display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      cursor: pointer;
+      font-size: 0.82rem;
       color: var(--schwep-muted);
-      transition: all 0.15s ease;
+      background-color: var(--schwep-surface);
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--schwep-border);
+      text-align: center;
     }
 
-    .add-card-tile:hover {
-      border-color: var(--schwep-gold);
-      background: var(--schwep-gold-soft);
-      color: var(--schwep-dark);
-    }
-
-    .add-plus-circle {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: #e2e8f0;
-      color: var(--schwep-slate);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
-
-    .add-card-text {
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
-    /* ADD / EDIT FORM VIEW (bn1.jpg style) */
+    /* ADD BANK CARD FORM VIEW */
     #bindForm {
       display: none;
       flex-direction: column;
@@ -454,29 +408,44 @@
 
     <!-- Top Header -->
     <div class="header">
-      <button type="button" id="topBackBtn" class="back-btn" onclick="handleBackAction()" aria-label="Back">
+      <a href="me.html" class="back-btn" aria-label="Back">
         <i class="fa-solid fa-chevron-left"></i>
-      </button>
-      <span id="pageHeaderTitle" class="header-title">Bank Cards</span>
+      </a>
+      <span id="pageHeaderTitle" class="header-title">Bank Card</span>
       <div class="header-spacer"></div>
     </div>
 
     <div class="page-body">
       <!-- Initial Loading Indicator -->
       <div id="loadingIndicator" class="loading-state">
-        Loading bank cards...
+        Checking account binding status...
       </div>
 
-      <!-- Saved Bank Cards List View -->
-      <div id="cardsListView" class="cards-list-view">
-        <div id="cardsListContainer"></div>
-        <button type="button" id="addCardTileBtn" class="add-card-tile" onclick="openAddCardForm()">
-          <span class="add-plus-circle">+</span>
-          <span class="add-card-text">Add New Bank Card</span>
-        </button>
+      <!-- Locked Bound Card View (No Add, Edit, or Delete once saved) -->
+      <div id="boundCardView" class="bound-card-view">
+        <div id="boundCardBox" class="payout-card">
+          <div class="payout-card-top">
+            <div class="payout-brand">
+              <span id="cardBrandBadge" class="brand-icon-badge">--</span>
+              <span id="cardChannelName" class="brand-name">--</span>
+            </div>
+            <span id="cardStatusBadge" class="status-pill active">Active</span>
+          </div>
+
+          <div id="cardMaskedNumber" class="payout-number">--</div>
+
+          <div class="payout-card-bottom">
+            <span id="cardHolderName" class="payout-holder">--</span>
+          </div>
+        </div>
+
+        <div class="lock-notice">
+          <i class="fa-solid fa-lock"></i>
+          <span>Account bound and locked. Contact support to modify details.</span>
+        </div>
       </div>
 
-      <!-- Add / Edit Bank Card Form -->
+      <!-- Initial Bind Form (Only shown when no account is bound yet) -->
       <form id="bindForm" onsubmit="handleBindAccount(event)">
         <div class="form-group">
           <label class="form-label" for="channelSelect">Bank / Channel Name</label>
@@ -506,12 +475,12 @@
           <ul class="tips-list">
             <li>Please ensure the card or wallet information is accurate to avoid withdrawal failures.</li>
             <li>The cardholder or official name must match your registered account name.</li>
-            <li>You can save up to 5 payout accounts or cards.</li>
+            <li>Once bound, your withdrawal account is locked and cannot be changed, edited, or deleted here.</li>
           </ul>
         </div>
 
         <div class="form-actions-bar">
-          <button type="button" class="btn-cancel" onclick="cancelFormView()">Cancel</button>
+          <button type="button" class="btn-cancel" onclick="window.location.href='me.html'">Cancel</button>
           <button type="submit" id="submitBtn" class="btn-confirm">Confirm</button>
         </div>
       </form>
@@ -547,11 +516,8 @@
   <script src="toast.js"></script>
 
   <script>
-    const MAX_CARDS = 5;
-    let savedCards = [];
+    let boundCardData = null;
     let selectedStatus = 'Active';
-    let editingCardId = null;
-    let isFormOpen = false;
     let fetchCounter = 0;
 
     function getBaseUrl() {
@@ -565,9 +531,7 @@
     function maskAccountNumber(value) {
       const str = String(value || '').trim();
       if (str.length <= 6) return str;
-      const start = str.slice(0, 4);
-      const end = str.slice(-4);
-      return `${start}**${end}`;
+      return `${str.slice(0, 4)}**${str.slice(-4)}`;
     }
 
     function setCardStatus(status) {
@@ -576,7 +540,7 @@
       document.getElementById('statusInactiveBtn').classList.toggle('selected', selectedStatus === 'Inactive');
     }
 
-    function renderChannelInputs(prefill = {}) {
+    function renderChannelInputs() {
       const channel = document.getElementById('channelSelect').value;
       const container = document.getElementById('dynamicContainer');
 
@@ -598,14 +562,7 @@
         container.innerHTML = `
           <div class="form-group">
             <label class="form-label" for="walletAddress">USDT (TRC20) Address</label>
-            <input
-              type="text"
-              id="walletAddress"
-              class="form-control"
-              placeholder="Paste TRC20 wallet address"
-              value="${prefill.account_number || ''}"
-              required
-            />
+            <input type="text" id="walletAddress" class="form-control" placeholder="Paste TRC20 wallet address" required />
           </div>
         `;
         return;
@@ -615,150 +572,48 @@
       container.innerHTML = `
         <div class="form-group">
           <label class="form-label" for="phoneNumber">${numberLabel}</label>
-          <input
-            type="tel"
-            id="phoneNumber"
-            class="form-control"
-            placeholder="Enter number (e.g. 0534XXXX61)"
-            pattern="[0-9]{9,15}"
-            maxlength="15"
-            value="${prefill.account_number || ''}"
-            required
-          />
+          <input type="tel" id="phoneNumber" class="form-control" placeholder="Enter number (e.g. 0534XXXX61)" pattern="[0-9]{9,15}" maxlength="15" required />
         </div>
         <div class="form-group">
           <label class="form-label" for="accountName">Account / Card Holder</label>
-          <input
-            type="text"
-            id="accountName"
-            class="form-control"
-            placeholder="Enter cardholder or official name"
-            value="${prefill.official_name || ''}"
-            required
-          />
+          <input type="text" id="accountName" class="form-control" placeholder="Enter cardholder or official name" required />
         </div>
       `;
     }
 
-    function showListView() {
-      isFormOpen = false;
-      editingCardId = null;
+    function showLockedBoundCard(cardData) {
+      boundCardData = cardData;
       document.getElementById('loadingIndicator').style.display = 'none';
       document.getElementById('bindForm').style.display = 'none';
-      document.getElementById('cardsListView').style.display = 'flex';
-      document.getElementById('pageHeaderTitle').textContent = 'Bank Cards';
-      renderSavedCardsList();
+      document.getElementById('boundCardView').style.display = 'flex';
+      document.getElementById('pageHeaderTitle').textContent = 'Bank Card';
+
+      const channel = cardData.channel || 'MTN';
+      const status = cardData.status === 'Inactive' ? 'Inactive' : 'Active';
+      const displayChannel = channel === 'USDT' ? 'USDT TRC20' : channel;
+      const badgeShort = channel === 'USDT' ? 'USDT' : channel.slice(0, 4).toUpperCase();
+      const maskedNum = channel === 'USDT' ? cardData.account_number : maskAccountNumber(cardData.account_number);
+      const holderText = cardData.official_name || 'USDT Wallet';
+
+      document.getElementById('cardBrandBadge').textContent = badgeShort;
+      document.getElementById('cardChannelName').textContent = displayChannel;
+      document.getElementById('cardMaskedNumber').textContent = maskedNum;
+      document.getElementById('cardHolderName').textContent = holderText;
+
+      const statusBadge = document.getElementById('cardStatusBadge');
+      statusBadge.textContent = status;
+      statusBadge.className = `status-pill ${status === 'Inactive' ? 'inactive' : 'active'}`;
+
+      const cardBox = document.getElementById('boundCardBox');
+      cardBox.classList.toggle('inactive-card', status === 'Inactive');
     }
 
-    function openAddCardForm(cardToEdit = null) {
-      isFormOpen = true;
-      editingCardId = cardToEdit ? (cardToEdit.id ?? '__single__') : null;
+    function showBindForm() {
       document.getElementById('loadingIndicator').style.display = 'none';
-      document.getElementById('cardsListView').style.display = 'none';
+      document.getElementById('boundCardView').style.display = 'none';
       document.getElementById('bindForm').style.display = 'flex';
-      document.getElementById('pageHeaderTitle').textContent = cardToEdit ? 'Edit Bank Card' : 'Add Bank Card';
-
-      const channelSelect = document.getElementById('channelSelect');
-      channelSelect.value = cardToEdit ? (cardToEdit.channel || 'MTN') : '';
-      setCardStatus(cardToEdit ? (cardToEdit.status || 'Active') : 'Active');
-      renderChannelInputs(cardToEdit || {});
-    }
-
-    function cancelFormView() {
-      if (savedCards.length > 0) {
-        showListView();
-      } else {
-        window.location.href = 'me.html';
-      }
-    }
-
-    function handleBackAction() {
-      if (isFormOpen && savedCards.length > 0) {
-        showListView();
-      } else {
-        window.location.href = 'me.html';
-      }
-    }
-
-    function renderSavedCardsList() {
-      const listContainer = document.getElementById('cardsListContainer');
-      const addTile = document.getElementById('addCardTileBtn');
-      if (!listContainer) return;
-
-      listContainer.innerHTML = savedCards.map((card, index) => {
-        const channel = card.channel || 'MTN';
-        const status = card.status === 'Inactive' ? 'Inactive' : 'Active';
-        const displayChannel = channel === 'USDT' ? 'USDT TRC20' : channel;
-        const badgeShort = channel === 'USDT' ? 'USDT' : channel.slice(0, 4).toUpperCase();
-        const maskedNum = channel === 'USDT' ? card.account_number : maskAccountNumber(card.account_number);
-        const holderText = card.official_name || 'Account Holder';
-
-        return `
-          <div class="payout-card ${status === 'Inactive' ? 'inactive-card' : ''}">
-            <div class="payout-card-top">
-              <div class="payout-brand">
-                <span class="brand-icon-badge">${badgeShort}</span>
-                <span class="brand-name">${displayChannel}</span>
-              </div>
-              <span class="status-pill ${status === 'Inactive' ? 'inactive' : 'active'}">${status}</span>
-            </div>
-
-            <div class="payout-number">${maskedNum}</div>
-
-            <div class="payout-card-bottom">
-              <span class="payout-holder">${holderText}</span>
-              <div class="card-actions">
-                <button type="button" class="card-action-btn" onclick="editCardByIndex(${index})">Edit</button>
-                <button type="button" class="card-action-btn" onclick="deleteCardByIndex(${index})">Delete</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      if (addTile) {
-        addTile.style.display = savedCards.length >= MAX_CARDS ? 'none' : 'flex';
-      }
-    }
-
-    function editCardByIndex(index) {
-      const target = savedCards[index];
-      if (!target) return;
-      openAddCardForm(target);
-    }
-
-    async function deleteCardByIndex(index) {
-      const target = savedCards[index];
-      if (!target) return;
-
-      const token = getAuthToken();
-      const baseUrl = getBaseUrl();
-
-      try {
-        const query = target.id ? `?id=${encodeURIComponent(target.id)}` : '';
-        await fetch(`${baseUrl}/api/bankcard${query}`, {
-          method: 'DELETE',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-          }
-        }).catch(() => null);
-      } catch (_) {
-        // Ignore network error and update local state cleanly
-      }
-
-      savedCards.splice(index, 1);
-      if (savedCards.length > 0) {
-        localStorage.setItem('userBankCard', JSON.stringify(savedCards[0]));
-        showListView();
-      } else {
-        localStorage.removeItem('userBankCard');
-        openAddCardForm();
-      }
-
-      if (typeof showToast === 'function') {
-        showToast('Bank card removed.', 'info');
-      }
+      document.getElementById('pageHeaderTitle').textContent = 'Add Bank Card';
+      renderChannelInputs();
     }
 
     async function fetchUserBankCard() {
@@ -771,9 +626,9 @@
         return;
       }
 
-      if (!isFormOpen && savedCards.length === 0) {
+      if (!boundCardData) {
         loadingEl.style.display = 'block';
-        document.getElementById('cardsListView').style.display = 'none';
+        document.getElementById('boundCardView').style.display = 'none';
         document.getElementById('bindForm').style.display = 'none';
       }
 
@@ -799,44 +654,39 @@
 
         if (response.ok) {
           const resData = await response.json();
-          const rawList = Array.isArray(resData.cards)
-            ? resData.cards
-            : (Array.isArray(resData.data) ? resData.data : []);
+          const listItem = Array.isArray(resData.cards)
+            ? resData.cards[0]
+            : (Array.isArray(resData.data) ? resData.data[0] : null);
+          const cardData = listItem || resData.card || (resData.data && !Array.isArray(resData.data) ? resData.data : null);
 
-          if (rawList.length > 0) {
-            savedCards = rawList.filter(item => item && item.account_number);
-          } else {
-            const singleCard = resData.card || (resData.data && !Array.isArray(resData.data) ? resData.data : null);
-            savedCards = singleCard && singleCard.account_number ? [singleCard] : [];
-          }
-
-          if (savedCards.length > 0) {
-            localStorage.setItem('userBankCard', JSON.stringify(savedCards[0]));
-            if (!isFormOpen) {
-              showListView();
-            }
+          if (cardData && cardData.account_number) {
+            localStorage.setItem('userBankCard', JSON.stringify(cardData));
+            showLockedBoundCard(cardData);
             return;
           }
         }
       } catch (err) {
         console.error('Error fetching bankcard data:', err);
         if (currentFetchId !== fetchCounter) return;
-        if (savedCards.length > 0 && !isFormOpen) {
-          showListView();
+        if (boundCardData) {
+          showLockedBoundCard(boundCardData);
           return;
         }
-        loadingEl.style.display = 'none';
-        openAddCardForm();
+        loadingEl.textContent = 'Network error loading details. Please refresh.';
         return;
       }
 
-      if (!isFormOpen) {
-        openAddCardForm();
+      if (boundCardData) {
+        showLockedBoundCard(boundCardData);
+      } else {
+        showBindForm();
       }
     }
 
     async function handleBindAccount(event) {
       event.preventDefault();
+      if (boundCardData) return;
+
       const token = getAuthToken();
       const submitBtn = document.getElementById('submitBtn');
 
@@ -860,15 +710,7 @@
       }
 
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Saving...';
-
-      const payload = {
-        ...(editingCardId && editingCardId !== '__single__' ? { id: editingCardId } : {}),
-        channel,
-        official_name,
-        account_number,
-        status: selectedStatus
-      };
+      submitBtn.textContent = 'Binding Account...';
 
       try {
         const response = await fetch(`${getBaseUrl()}/api/bankcard`, {
@@ -877,62 +719,49 @@
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
           },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            channel,
+            official_name,
+            account_number,
+            status: selectedStatus
+          })
         });
 
         if (response.ok) {
-          const resJson = await response.json().catch(() => ({}));
-          const savedItem = (resJson && (resJson.card || resJson.data)) || payload;
-          const normalizedItem = {
-            ...payload,
-            ...(typeof savedItem === 'object' && !Array.isArray(savedItem) ? savedItem : {}),
+          const newlyBoundCard = {
             channel,
             official_name,
             account_number,
             status: selectedStatus
           };
-
-          if (editingCardId !== null) {
-            const idx = savedCards.findIndex(c => (c.id && c.id === editingCardId) || c.account_number === account_number);
-            if (idx >= 0) {
-              savedCards[idx] = normalizedItem;
-            } else {
-              savedCards[0] = normalizedItem;
-            }
-          } else {
-            savedCards.push(normalizedItem);
-          }
-
-          localStorage.setItem('userBankCard', JSON.stringify(savedCards[0]));
+          localStorage.setItem('userBankCard', JSON.stringify(newlyBoundCard));
 
           if (typeof showToast === 'function') {
-            showToast('Bank card saved successfully!', 'success');
+            showToast('Withdrawal account bound successfully!', 'success');
           }
-
-          isFormOpen = false;
-          editingCardId = null;
-          showListView();
+          showLockedBoundCard(newlyBoundCard);
           fetchUserBankCard();
         } else {
           const errData = await response.json().catch(() => ({}));
           if (typeof showToast === 'function') {
-            showToast(errData.message || 'Failed to save bank card.', 'error');
+            showToast(errData.message || 'Failed to bind account.', 'error');
           }
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Confirm';
         }
       } catch (err) {
         console.error('Failed to bind account:', err);
         if (typeof showToast === 'function') {
           showToast('Network error. Please try again.', 'error');
         }
-      } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Confirm';
       }
     }
 
     function syncBankCardView() {
-      if (savedCards.length > 0 && !isFormOpen) {
-        showListView();
+      if (boundCardData) {
+        showLockedBoundCard(boundCardData);
       }
       fetchUserBankCard();
     }
