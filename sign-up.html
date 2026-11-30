@@ -2,14 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>SCHWEP - Register</title>
 
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#eab308">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="apple-touch-icon" href="sch11.jpg">
+  <meta name="apple-mobile-web-app-title" content="SCHWEP">
+  <link rel="icon" type="image/jpeg" href="sch12.jpg">
+  <link rel="apple-touch-icon" href="sch12.jpg">
 
   <style>
     :root {
@@ -37,15 +40,18 @@
       background-color: #ffffff;
       color: var(--text-main);
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       justify-content: center;
       align-items: center;
       overflow-x: hidden;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
     }
 
     .screen {
       width: 100vw;
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -296,7 +302,7 @@
         </div>
 
         <button type="submit" id="signup-submit-btn" class="btn main-btn">Register now</button>
-        <button type="button" class="btn download-app-btn" onclick="handleAppDownload()">Have an account download APP</button>
+        <button type="button" id="downloadAppBtn" class="btn download-app-btn">Have an account download APP</button>
 
         <div class="login-footer-link">
           Have an account? <a href="login.html">Login</a>
@@ -309,7 +315,6 @@
   <script src="validation.js"></script>
   <script src="toast.js"></script>
   <script>
-    let deferredPrompt;
     let generatedCaptcha = "";
 
     function resolveBaseUrl() {
@@ -321,46 +326,6 @@
         return 'http://localhost:8080';
       }
       return 'https://schwep-back-production.up.railway.app';
-    }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-    });
-
-    function handleAppDownload() {
-      const userAgent = navigator.userAgent || navigator.vendor || window.opera;
-      const isIOS = /iPad|iPhone|iPod/.test(userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-      if (isIOS) {
-        const link = document.createElement('a');
-        link.href = 'profile.mobileconfig';
-        link.setAttribute('download', 'profile.mobileconfig');
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
-        setTimeout(() => {
-          if (typeof showToast === 'function') {
-            showToast('Profile downloaded! Check Settings to install SCHWEP.', 'info');
-          } else {
-            alert('Profile downloaded! Please go to your iPhone Settings → "Profile Downloaded" to install the app.');
-          }
-        }, 500);
-      } else {
-        if (deferredPrompt) {
-          deferredPrompt.prompt();
-          deferredPrompt.userChoice.then(() => {
-            deferredPrompt = null;
-          });
-        } else {
-          if (typeof showToast === 'function') {
-            showToast('Tap browser options (three dots) and select "Add to Home Screen"', 'info');
-          } else {
-            alert('To install, tap your browser menu (three dots) and select "Add to Home Screen" or "Install App".');
-          }
-        }
-      }
     }
 
     window.togglePasswordVisibility = function(fieldId) {
