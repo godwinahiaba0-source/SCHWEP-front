@@ -421,8 +421,6 @@
       const baseUrl = getApiBaseUrl();
       const headers = {
         'Content-Type': 'application/json',
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        'Pragma': 'no-cache',
         ...(token ? { 'Authorization': `Bearer ${token}` } : {})
       };
 
@@ -594,6 +592,52 @@
       loadDevices();
     }
 
+    function startSafeAutoSync(syncFn, intervalMs = 20000) {
+      let timerId = null;
+
+      function isUserBusy() {
+        const activeEl = document.activeElement;
+        const isTyping = activeEl && (
+          activeEl.tagName === 'INPUT' ||
+          activeEl.tagName === 'TEXTAREA' ||
+          activeEl.tagName === 'SELECT' ||
+          activeEl.isContentEditable
+        );
+        const hasOpenModal = Boolean(
+          document.querySelector('.modal-overlay.active, .modal-overlay[style*="display: flex"]')
+        );
+        return Boolean(isTyping || hasOpenModal);
+      }
+
+      function stopTimer() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        if (document.visibilityState !== 'visible') return;
+        timerId = setInterval(() => {
+          if (document.visibilityState === 'visible' && !isUserBusy()) {
+            syncFn();
+          }
+        }, intervalMs);
+      }
+
+      startTimer();
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          syncFn();
+          startTimer();
+        } else {
+          stopTimer();
+        }
+      });
+    }
+
     document.querySelectorAll('.bottom-nav .nav-item').forEach(link => {
       link.addEventListener('click', () => {
         const href = link.getAttribute('href');
@@ -603,13 +647,12 @@
       });
     });
 
-    window.addEventListener('DOMContentLoaded', syncDevicesView);
-    window.addEventListener('pageshow', syncDevicesView);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        syncDevicesView();
-      }
+    window.addEventListener('DOMContentLoaded', () => {
+      syncDevicesView();
+      startSafeAutoSync(loadDevices, 20000);
     });
+
+    window.addEventListener('pageshow', syncDevicesView);
   </script>
 </body>
 </html>
