@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Schweppes Red Black</title>
+  <style>
+    :root {
+      --felt-dark: #0b5a27;
+      --felt-mid: #127736;
+      --felt-light: #199445;
+      --schweppes-yellow: #ffd400;
+      --schweppes-gold: #f59e0b;
+      --red-btn: #e11d48;
+      --red-btn-hover: #be123c;
+      --black-btn: #111827;
+      --black-btn-hover: #030712;
+      --text-main: #f8fafc;
+      --text-muted: #d1fae5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: #090d16;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .rb-game-shell {
+      width: 100%;
+      max-width: 420px;
+      background: radial-gradient(circle at top, var(--felt-light), var(--felt-dark) 75%);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 212, 0, 0.28);
+      position: relative;
+    }
+
+    .rb-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: rgba(0, 0, 0, 0.22);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .rb-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+    }
+
+    .rb-top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rb-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--schweppes-yellow);
+      color: #111827;
+      text-transform: uppercase;
+    }
+
+    .rb-sound-btn {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      line-height: 1.1;
+    }
+
+    .rb-wallet-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px 4px;
+      font-size: 0.92rem;
+    }
+
+    .rb-balance {
+      font-weight: 800;
+      color: var(--schweppes-yellow);
+      font-size: 1rem;
+    }
+
+    .rb-history-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .rb-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .rb-dot.red { background: #ef4444; }
+    .rb-dot.black { background: #111827; }
+
+    .rb-stage {
+      padding: 16px 20px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Spare card peeking from the right side */
+    .rb-deck-peek {
+      position: absolute;
+      right: -26px;
+      top: 64px;
+      width: 68px;
+      height: 112px;
+      border-radius: 12px;
+      border: 3px solid rgba(255, 255, 255, 0.88);
+      background: #111827 url("sch12.jpg") center / cover no-repeat;
+      transform: rotate(12deg);
+      box-shadow: -6px 10px 20px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .rb-card-perspective {
+      width: 164px;
+      height: 236px;
+      perspective: 1000px;
+      margin-bottom: 12px;
+      z-index: 2;
+    }
+
+    /* Handles slide-in deal motion independently from card flip */
+    .rb-card-dealer {
+      width: 100%;
+      height: 100%;
+    }
+
+    .rb-card-dealer.dealing {
+      animation: dealCardIn 0.45s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+    }
+
+    @keyframes dealCardIn {
+      0% {
+        transform: translate(210px, -24px) rotate(16deg) scale(0.9);
+        opacity: 0.35;
+      }
+      100% {
+        transform: translate(0, 0) rotate(0deg) scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* Handles 3D flip to reveal Red or Black */
+    .rb-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transform: rotateY(0deg);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 18px;
+    }
+
+    .rb-card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .rb-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 18px;
+      border: 5px solid #ffffff;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    /* Schweppes-styled Card Back with sch12.jpg */
+    .rb-card-back {
+      background: linear-gradient(155deg, #ffe600 0%, #eab308 55%, #ca8a04 100%),
+        url("sch12.jpg") center / cover no-repeat;
+      color: #111827;
+      position: relative;
+      transform: rotateY(0deg);
+    }
+
+    .rb-card-back::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("sch12.jpg") center / cover no-repeat;
+      opacity: 0.38;
+      z-index: 0;
+    }
+
+    .rb-card-back > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .rb-schweppes-pill {
+      font-size: 0.65rem;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      background: #111827;
+      color: var(--schweppes-yellow);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .rb-s-mark {
+      font-size: 4.3rem;
+      font-weight: 900;
+      line-height: 1;
+      color: #dc2626;
+      text-shadow: 0 3px 0 #111827, 0 0 16px rgba(255, 255, 255, 0.8);
+      font-style: italic;
+    }
+
+    .rb-card-sub {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: #111827;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 2px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    /* Solid Red or Black card face when turned */
+    .rb-card-front {
+      transform: rotateY(180deg);
+      color: #ffffff;
+    }
+
+    .rb-card-front.is-red {
+      background: linear-gradient(165deg, #ef233c 0%, #c81d25 100%);
+    }
+
+    .rb-card-front.is-black {
+      background: linear-gradient(165deg, #27272a 0%, #09090b 100%);
+    }
+
+    .rb-corner {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.05rem;
+      font-weight: 900;
+    }
+
+    .rb-center-display {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .rb-suit-center {
+      font-size: 3.4rem;
+      line-height: 1;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .rb-color-word {
+      font-size: 0.85rem;
+      font-weight: 900;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .rb-payout-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--schweppes-yellow);
+      margin-bottom: 6px;
+      z-index: 2;
+    }
+
+    .rb-status-msg {
+      min-height: 22px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 12px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      z-index: 2;
+    }
+
+    .rb-status-msg.win {
+      background: rgba(250, 204, 21, 0.22);
+      color: #fef08a;
+    }
+
+    .rb-status-msg.lose {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fecaca;
+    }
+
+    .rb-status-msg.warn {
+      background: rgba(0, 0, 0, 0.35);
+      color: #fde68a;
+    }
+
+    .rb-bet-box {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      z-index: 2;
+    }
+
+    .rb-bet-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      margin-bottom: 8px;
+    }
+
+    .rb-stake-readout {
+      font-weight: 800;
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 212, 0, 0.4);
+    }
+
+    .rb-slider {
+      width: 100%;
+      accent-color: var(--schweppes-yellow);
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .rb-chips {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .rb-chips::-webkit-scrollbar { display: none; }
+
+    .rb-chip {
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px dashed #ffffff;
+      background: #1f2937;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .rb-chip:hover { transform: translateY(-2px); }
+    .rb-chip.active {
+      background: var(--schweppes-yellow);
+      color: #111827;
+      border-color: #111827;
+      box-shadow: 0 0 0 2px var(--schweppes-yellow);
+    }
+
+    .rb-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+    }
+
+    .rb-pick-btn {
+      border: none;
+      padding: 16px 12px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      color: #ffffff;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .rb-pick-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .rb-btn-red {
+      background: var(--red-btn);
+    }
+
+    .rb-btn-red:hover:not(:disabled) {
+      background: var(--red-btn-hover);
+    }
+
+    .rb-btn-black {
+      background: var(--black-btn);
+    }
+
+    .rb-btn-black:hover:not(:disabled) {
+      background: var(--black-btn-hover);
+    }
+  </style>
+</head>
+<body>
+  <audio id="subwaySound" loop preload="auto"></audio>
+
+  <section class="rb-game-shell" aria-label="Schweppes Red Black Card Game">
+    <div class="rb-topbar">
+      <span class="rb-title">Red Black</span>
+      <div class="rb-top-right">
+        <span class="rb-badge">Schweppes Edition</span>
+        <button type="button" class="rb-sound-btn" id="soundToggle" title="Toggle Sound">🔊</button>
+      </div>
+    </div>
+
+    <div class="rb-wallet-row">
+      <span>Balance: <strong class="rb-balance" id="rbBalance">--</strong></span>
+      <div class="rb-history-dots" id="rbHistory" title="Recent results"></div>
+    </div>
+
+    <div class="rb-stage">
+      <div class="rb-deck-peek" aria-hidden="true"></div>
+
+      <div class="rb-card-perspective">
+        <div class="rb-card-dealer" id="rbCardDealer">
+          <div class="rb-card" id="rbCard">
+            <div class="rb-face rb-card-back">
+              <span class="rb-schweppes-pill">Schweppes</span>
+              <span class="rb-s-mark">S</span>
+              <span class="rb-card-sub">Red / Black</span>
+            </div>
+
+            <div class="rb-face rb-card-front" id="rbCardFront">
+              <div class="rb-corner">
+                <span id="rbTopRank"></span>
+                <span id="rbTopSuit"></span>
+              </div>
+              <div class="rb-center-display">
+                <div class="rb-suit-center" id="rbCenterSuit"></div>
+                <div class="rb-color-word" id="rbColorWord"></div>
+              </div>
+              <div class="rb-corner">
+                <span id="rbBottomSuit"></span>
+                <span id="rbBottomRank"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rb-payout-label">PAYS 2X</div>
+      <div class="rb-status-msg" id="rbStatus">Loading wallet...</div>
+
+      <div class="rb-bet-box">
+        <div class="rb-bet-top">
+          <span>Stake Amount</span>
+          <span class="rb-stake-readout" id="rbStakeLabel">GHS 1.00</span>
+        </div>
+        <input
+          type="range"
+          min="0.2"
+          max="500"
+          step="0.2"
+          value="1"
+          class="rb-slider"
+          id="rbSlider"
+        />
+        <div class="rb-chips" id="rbChips">
+          <button type="button" class="rb-chip" data-val="0.2">0.2</button>
+          <button type="button" class="rb-chip active" data-val="1">1</button>
+          <button type="button" class="rb-chip" data-val="5">5</button>
+          <button type="button" class="rb-chip" data-val="10">10</button>
+          <button type="button" class="rb-chip" data-val="50">50</button>
+          <button type="button" class="rb-chip" data-val="500">500</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="rb-actions">
+      <button type="button" class="rb-pick-btn rb-btn-red" id="btnRed" onclick="playRound('red')" disabled>RED</button>
+      <button type="button" class="rb-pick-btn rb-btn-black" id="btnBlack" onclick="playRound('black')" disabled>BLACK</button>
+    </div>
+  </section>
+
+  <script>
+    const SUBWAY_AUDIO_SRC = "";
+    const BASS_PATTERN = [110, 0, 130.81, 146.83, 110, 164.81, 146.83, 130.81];
+
+    let balance = null;
+    let stake = 1.00;
+    let isSpinning = false;
+    let isAuthenticated = false;
+    let soundEnabled = true;
+    let audioCtx = null;
+    let grooveTimer = null;
+    let stepIndex = 0;
+    let usingExternalSubwayAudio = false;
+    let recentColors = [];
+
+    const balanceEl = document.getElementById('rbBalance');
+    const stakeLabelEl = document.getElementById('rbStakeLabel');
+    const sliderEl = document.getElementById('rbSlider');
+    const statusEl = document.getElementById('rbStatus');
+    const dealerEl = document.getElementById('rbCardDealer');
+    const cardEl = document.getElementById('rbCard');
+    const frontEl = document.getElementById('rbCardFront');
+    const colorWordEl = document.getElementById('rbColorWord');
+    const historyEl = document.getElementById('rbHistory');
+    const btnRed = document.getElementById('btnRed');
+    const btnBlack = document.getElementById('btnBlack');
+    const soundToggle = document.getElementById('soundToggle');
+    const subwayAudioEl = document.getElementById('subwaySound');
+
+    function getAuthToken() {
+      return (
+        localStorage.getItem('token') ||
+        localStorage.getItem('authToken') ||
+        sessionStorage.getItem('token') ||
+        ''
+      );
+    }
+
+    function getAuthHeaders() {
+      const token = getAuthToken();
+      return {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
+      };
+    }
+
+    function getAudioContext() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playChipSound() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(920, now);
+      osc.frequency.exponentialRampToValueAtTime(1380, now + 0.05);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.06);
+    }
+
+    function playDealSound() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const bufferSize = Math.floor(ctx.sampleRate * 0.14);
+      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = noiseBuffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(650, now);
+      filter.frequency.exponentialRampToValueAtTime(1800, now + 0.12);
+      filter.Q.value = 1.4;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now + 0.14);
+    }
+
+    function triggerKick(ctx, now, vol) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(135, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    }
+
+    function triggerSnareSnap(ctx, now, vol) {
+      const len = Math.floor(ctx.sampleRate * 0.07);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.5);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(1200, now);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+
+      src.connect(hp);
+      hp.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(now);
+      src.stop(now + 0.07);
+    }
+
+    function triggerBassNote(ctx, now, freq, vol) {
+      if (!freq) return;
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(420, now);
+
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.17);
+    }
+
+    function playSubwayGrooveStep() {
+      if (!soundEnabled || usingExternalSubwayAudio) return;
+      if (!audioCtx || audioCtx.state !== 'running') return;
+
+      const now = audioCtx.currentTime;
+      const pos = stepIndex % 8;
+      const boost = isSpinning ? 1.25 : 0.9;
+
+      if (pos === 0 || pos === 4 || pos === 6) {
+        triggerKick(audioCtx, now, 0.14 * boost);
+      }
+      if (pos === 2 || pos === 6) {
+        triggerSnareSnap(audioCtx, now, 0.075 * boost);
+      } else if (pos % 2 === 1) {
+        triggerSnareSnap(audioCtx, now, 0.025 * boost);
+      }
+
+      triggerBassNote(audioCtx, now, BASS_PATTERN[pos], 0.055 * boost);
+      stepIndex += 1;
+    }
+
+    function startSubwaySound() {
+      stopSubwaySound();
+      if (!soundEnabled) return;
+
+      if (SUBWAY_AUDIO_SRC) {
+        subwayAudioEl.src = SUBWAY_AUDIO_SRC;
+        subwayAudioEl.play().then(() => {
+          usingExternalSubwayAudio = true;
+        }).catch(() => {
+          usingExternalSubwayAudio = false;
+          getAudioContext();
+          grooveTimer = setInterval(playSubwayGrooveStep, 185);
+        });
+        return;
+      }
+
+      usingExternalSubwayAudio = false;
+      getAudioContext();
+      grooveTimer = setInterval(playSubwayGrooveStep, 185);
+    }
+
+    function stopSubwaySound() {
+      if (grooveTimer) {
+        clearInterval(grooveTimer);
+        grooveTimer = null;
+      }
+      if (subwayAudioEl) {
+        subwayAudioEl.pause();
+      }
+    }
+
+    function closeAudioAndBeat() {
+      stopSubwaySound();
+      if (audioCtx && audioCtx.state !== 'closed') {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+    }
+
+    function playFlipSound() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(540, now + 0.08);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    }
+
+    function playWinSound() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const start = ctx.currentTime + idx * 0.07;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.12, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.19);
+      });
+    }
+
+    function playLoseSound() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.exponentialRampToValueAtTime(135, now + 0.22);
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    }
+
+    soundToggle.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+      if (!soundEnabled) {
+        stopSubwaySound();
+      } else {
+        startSubwaySound();
+        playChipSound();
+      }
+    });
+
+    function unlockAudioOnFirstGesture() {
+      if (!soundEnabled) return;
+      const ctx = getAudioContext();
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      if (!grooveTimer && !usingExternalSubwayAudio) {
+        startSubwaySound();
+      } else if (SUBWAY_AUDIO_SRC && subwayAudioEl.paused) {
+        subwayAudioEl.play().catch(() => {});
+      }
+    }
+
+    window.addEventListener('pointerdown', unlockAudioOnFirstGesture, { once: true, passive: true });
+    window.addEventListener('keydown', unlockAudioOnFirstGesture, { once: true, passive: true });
+
+    window.addEventListener('pagehide', closeAudioAndBeat);
+    window.addEventListener('beforeunload', closeAudioAndBeat);
+
+    function formatGHS(num) {
+      return `GHS ${Number(num).toFixed(2)}`;
+    }
+
+    function renderUI() {
+      balanceEl.textContent = typeof balance === 'number' && !Number.isNaN(balance)
+        ? formatGHS(balance)
+        : '--';
+      stakeLabelEl.textContent = formatGHS(stake);
+      sliderEl.value = Math.min(stake, Number(sliderEl.max));
+
+      document.querySelectorAll('.rb-chip').forEach((chip) => {
+        const val = Number(chip.dataset.val);
+        chip.classList.toggle('active', Math.abs(val - stake) < 0.001);
+      });
+
+      historyEl.innerHTML = recentColors
+        .slice(-5)
+        .map((c) => `<span class="rb-dot ${c}"></span>`)
+        .join('');
+    }
+
+    function setControlsLock(locked) {
+      isSpinning = locked;
+      const disableActions = locked || !isAuthenticated;
+      btnRed.disabled = disableActions;
+      btnBlack.disabled = disableActions;
+      sliderEl.disabled = disableActions;
+    }
+
+    function setStatus(text, type = '') {
+      statusEl.textContent = text;
+      statusEl.className = `rb-status-msg ${type}`.trim();
+    }
+
+    function extractBalanceFromProfile(payload) {
+      const candidate =
+        payload?.balance ??
+        payload?.wallet_balance ??
+        payload?.walletBalance ??
+        payload?.user?.balance ??
+        payload?.user?.wallet_balance ??
+        payload?.data?.balance ??
+        payload?.data?.wallet_balance;
+      const parsed = Number(candidate);
+      return Number.isFinite(parsed) ? Number(parsed.toFixed(2)) : null;
+    }
+
+    async function loadUserWalletAndHistory() {
+      if (!getAuthToken()) {
+        isAuthenticated = false;
+        setControlsLock(false);
+        renderUI();
+        setStatus('Please log in to play Red Black with your wallet.', 'warn');
+        return;
+      }
+
+      const headers = getAuthHeaders();
+      const profileEndpoints = ['/api/user/profile', '/api/auth/me', '/api/wallet'];
+
+      for (const endpoint of profileEndpoints) {
+        try {
+          const res = await fetch(endpoint, { method: 'GET', headers });
+          if (res.status === 401 || res.status === 403) {
+            isAuthenticated = false;
+            setControlsLock(false);
+            renderUI();
+            setStatus('Session expired. Please log in again.', 'warn');
+            return;
+          }
+          if (res.ok) {
+            const data = await res.json();
+            const fetchedBalance = extractBalanceFromProfile(data);
+            if (fetchedBalance !== null) {
+              balance = fetchedBalance;
+              isAuthenticated = true;
+              break;
+            }
+          }
+        } catch (_) {
+          // Try next profile endpoint
+        }
+      }
+
+      if (!isAuthenticated) {
+        setControlsLock(false);
+        renderUI();
+        setStatus('Unable to verify wallet session. Please log in again.', 'warn');
+        return;
+      }
+
+      try {
+        const histRes = await fetch('/api/game/red-black/history', { method: 'GET', headers });
+        if (histRes.ok) {
+          const histData = await histRes.json();
+          if (Array.isArray(histData.history)) {
+            recentColors = histData.history
+              .slice()
+              .reverse()
+              .map((row) => row.outcome_color)
+              .filter((c) => c === 'red' || c === 'black');
+          }
+        }
+      } catch (_) {
+        // History dots stay empty until rounds are played
+      }
+
+      setControlsLock(false);
+      renderUI();
+      setStatus('Pick a stake, then choose RED or BLACK.');
+    }
+
+    sliderEl.addEventListener('input', (e) => {
+      stake = Number(e.target.value);
+      renderUI();
+    });
+
+    document.getElementById('rbChips').addEventListener('click', (e) => {
+      const chip = e.target.closest('.rb-chip');
+      if (!chip) return;
+      stake = Number(chip.dataset.val);
+      playChipSound();
+      renderUI();
+    });
+
+    async function playRound(choice) {
+      if (isSpinning || !isAuthenticated) return;
+
+      if (stake < 0.2 || Number.isNaN(stake)) {
+        setStatus('Minimum stake is GHS 0.20.', 'warn');
+        return;
+      }
+
+      if (typeof balance === 'number' && stake > balance) {
+        setStatus('Stake is higher than your balance.', 'warn');
+        return;
+      }
+
+      setControlsLock(true);
+      setStatus(`Placing ${formatGHS(stake)} on ${choice.toUpperCase()}...`);
+
+      try {
+        const res = await fetch('/api/game/red-black', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ choice, stake })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          if (res.status === 401 || res.status === 403) {
+            isAuthenticated = false;
+          }
+          setStatus(data.message || 'Could not process bet.', 'warn');
+          setControlsLock(false);
+          return;
+        }
+
+        cardEl.classList.remove('flipped');
+        dealerEl.classList.remove('dealing');
+        void dealerEl.offsetWidth;
+        dealerEl.classList.add('dealing');
+        playDealSound();
+
+        const outcomeColor = data.outcomeColor;
+        const suit = data.suit;
+        const rank = data.rank;
+        const payout = Number(data.payout || 0);
+        const serverBalance = Number(data.balance);
+
+        setTimeout(() => {
+          frontEl.classList.remove('is-red', 'is-black');
+          frontEl.classList.add(outcomeColor === 'red' ? 'is-red' : 'is-black');
+          colorWordEl.textContent = String(outcomeColor).toUpperCase();
+
+          document.getElementById('rbTopRank').textContent = rank;
+          document.getElementById('rbBottomRank').textContent = rank;
+          document.getElementById('rbTopSuit').textContent = suit;
+          document.getElementById('rbBottomSuit').textContent = suit;
+          document.getElementById('rbCenterSuit').textContent = suit;
+
+          requestAnimationFrame(() => {
+            cardEl.classList.add('flipped');
+            playFlipSound();
+          });
+
+          if (outcomeColor === 'red' || outcomeColor === 'black') {
+            recentColors.push(outcomeColor);
+          }
+
+          setTimeout(() => {
+            if (Number.isFinite(serverBalance)) {
+              balance = Number(serverBalance.toFixed(2));
+            }
+
+            if (data.won) {
+              setStatus(`It's ${outcomeColor.toUpperCase()} (${rank}${suit})! You won ${formatGHS(payout)}.`, 'win');
+              playWinSound();
+            } else {
+              setStatus(`It's ${outcomeColor.toUpperCase()} (${rank}${suit}). You lost ${formatGHS(stake)}.`, 'lose');
+              playLoseSound();
+            }
+
+            renderUI();
+            setControlsLock(false);
+          }, 680);
+        }, 480);
+      } catch (err) {
+        setStatus('Network error while contacting server.', 'warn');
+        setControlsLock(false);
+      }
+    }
+
+    renderUI();
+    startSubwaySound();
+    loadUserWalletAndHistory();
+  </script>
+</body>
