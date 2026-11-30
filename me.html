@@ -512,8 +512,18 @@
   <script src="toast.js"></script>
 
   <script>
+    const AVATAR_OPTIONS = [
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
+      'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
+      'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=150',
+      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150',
+      'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150',
+      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150',
+      'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150',
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'
+    ];
+
     let currentUserAvatar = '';
-    let availableAvatars = [];
 
     function getBaseUrl() {
       return typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '';
@@ -524,6 +534,7 @@
     }
 
     window.addEventListener('pageshow', () => {
+      buildAvatarGrid(currentUserAvatar);
       const token = getAuthToken();
       if (!token) {
         window.location.href = 'login.html';
@@ -532,12 +543,11 @@
       fetchUserProfile(token);
     });
 
-    function buildAvatarGrid(avatars, selectedAvatar) {
+    function buildAvatarGrid(selectedAvatar) {
       const container = document.getElementById('avatarGridContainer');
       container.innerHTML = '';
-      if (!Array.isArray(avatars)) return;
 
-      avatars.forEach(avatarSrc => {
+      AVATAR_OPTIONS.forEach(avatarSrc => {
         const img = document.createElement('img');
         img.src = avatarSrc;
         img.className = `avatar-option ${selectedAvatar === avatarSrc ? 'selected' : ''}`;
@@ -547,6 +557,7 @@
     }
 
     function openAvatarModal() {
+      buildAvatarGrid(currentUserAvatar);
       document.getElementById('avatarModal').style.display = 'flex';
     }
 
@@ -574,7 +585,7 @@
           currentUserAvatar = data.avatar || avatarSrc;
           document.getElementById('display-avatar').src = currentUserAvatar;
           closeAvatarModal();
-          buildAvatarGrid(availableAvatars, currentUserAvatar);
+          buildAvatarGrid(currentUserAvatar);
           if (typeof showToast === 'function') {
             showToast(data.message, 'success');
           }
@@ -616,11 +627,7 @@
           if (p.avatar) {
             currentUserAvatar = p.avatar;
             document.getElementById('display-avatar').src = p.avatar;
-          }
-
-          if (Array.isArray(p.availableAvatars)) {
-            availableAvatars = p.availableAvatars;
-            buildAvatarGrid(availableAvatars, currentUserAvatar);
+            buildAvatarGrid(currentUserAvatar);
           }
 
           const liveVipLevel = p.vipLevel ?? p.vip_level;
