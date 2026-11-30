@@ -3,49 +3,273 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Withdrawal Record</title>
+  <title>Withdrawal Records - SCHWEP</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#eab308">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="sch12.jpg">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background-color: #f7f9fa; display: flex; justify-content: center; min-height: 100vh; }
-    .app-container { width: 100%; max-width: 480px; background-color: #f7f9fa; min-height: 100vh; display: flex; flex-direction: column; }
-    .header { background: #ffffff; height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid #f0f0f0; }
-    .back-btn { font-size: 1.2rem; color: #999999; cursor: pointer; text-decoration: none; }
-    .header-title { font-size: 1.1rem; font-weight: 600; color: #333333; }
-    .wallet-card { background: #ffffff; margin: 12px 16px; border-radius: 16px; padding: 20px 16px 14px 16px; text-align: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03); }
-    .balance-amount { font-size: 2.2rem; font-weight: 700; color: #00bcd4; line-height: 1.1; min-height: 2.5rem; }
-    .balance-label { font-size: 0.85rem; color: #aaaaaa; margin-top: 4px; margin-bottom: 18px; }
-    .action-row { display: flex; align-items: center; justify-content: center; border-top: 1px solid #f5f5f5; padding-top: 12px; }
-    .action-btn { background: none; border: none; font-size: 0.9rem; font-weight: 600; cursor: pointer; flex: 1; text-align: center; }
-    .btn-withdraw { color: #00bcd4; }
-    .tabs-header { display: flex; background: #ffffff; padding: 10px 0; margin-bottom: 8px; }
-    .tab-item { flex: 1; text-align: center; font-size: 0.95rem; font-weight: 600; color: #00bcd4; padding-bottom: 8px; position: relative; }
-    .tab-item::after { content: ''; position: absolute; bottom: 0; left: 30%; width: 40%; height: 3px; background-color: #00bcd4; border-radius: 2px; }
-    .records-container { padding: 0 16px 20px 16px; flex: 1; }
-    .record-card { background: #ffffff; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
-    .record-row { display: flex; justify-content: space-between; align-items: center; }
-    .order-id { font-size: 0.78rem; color: #444444; font-weight: 500; }
-    .record-date { font-size: 0.75rem; color: #aaaaaa; }
-    .record-amount { font-size: 1.1rem; font-weight: 700; color: #00bcd4; margin-top: 6px; }
-    .status-approved { font-size: 0.8rem; color: #2e7d32; font-weight: 500; }
-    .status-pending { font-size: 0.8rem; color: #f1b346; font-weight: 500; }
-    .status-failed { font-size: 0.8rem; color: #d32f2f; font-weight: 500; }
-    .no-more-data { text-align: center; font-size: 0.75rem; color: #cccccc; margin-top: 15px; display: none; }
-    .empty-msg { text-align: center; font-size: 0.85rem; color: #aaaaaa; padding: 24px 0; }
+    :root {
+      --schwep-gold: #eab308;
+      --schwep-gold-bright: #facc15;
+      --schwep-gold-dark: #a16207;
+      --schwep-gold-soft: #fefce8;
+      --schwep-dark: #0f172a;
+      --schwep-slate: #334155;
+      --schwep-muted: #64748b;
+      --schwep-bg: #f8fafc;
+      --schwep-surface: #ffffff;
+      --schwep-border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: var(--schwep-dark);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--schwep-bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .header {
+      background: var(--schwep-surface);
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid var(--schwep-border);
+    }
+
+    .back-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--schwep-border);
+      background: #f8fafc;
+      color: var(--schwep-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .header-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--schwep-dark);
+    }
+
+    .header-spacer {
+      width: 34px;
+    }
+
+    .wallet-card {
+      background: var(--schwep-surface);
+      margin: 14px 16px 12px 16px;
+      border-radius: 16px;
+      padding: 20px 16px 14px 16px;
+      text-align: center;
+      border: 1px solid var(--schwep-border);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .balance-amount {
+      font-size: 2.15rem;
+      font-weight: 800;
+      color: var(--schwep-dark);
+      line-height: 1.15;
+      min-height: 2.5rem;
+    }
+
+    .balance-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--schwep-muted);
+      margin-top: 4px;
+      margin-bottom: 16px;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-top: 1px solid var(--schwep-border);
+      padding-top: 12px;
+    }
+
+    .action-btn {
+      background: var(--schwep-gold-bright);
+      color: var(--schwep-dark);
+      border: none;
+      border-radius: 10px;
+      padding: 9px 28px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(234, 179, 8, 0.25);
+    }
+
+    .action-btn:hover {
+      background: var(--schwep-gold);
+    }
+
+    .tabs-header {
+      display: flex;
+      background: var(--schwep-surface);
+      padding: 10px 0 0 0;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--schwep-border);
+    }
+
+    .tab-item {
+      flex: 1;
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--schwep-dark);
+      padding-bottom: 10px;
+      position: relative;
+    }
+
+    .tab-item::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 30%;
+      width: 40%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--schwep-gold-bright), var(--schwep-gold));
+      border-radius: 2px;
+    }
+
+    .records-container {
+      padding: 0 16px 24px 16px;
+      flex: 1;
+    }
+
+    .record-card {
+      background: var(--schwep-surface);
+      border: 1px solid var(--schwep-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .record-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .order-id {
+      font-size: 0.8rem;
+      color: var(--schwep-slate);
+      font-weight: 700;
+    }
+
+    .record-date {
+      font-size: 0.74rem;
+      color: var(--schwep-muted);
+      font-weight: 500;
+    }
+
+    .record-amount {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--schwep-dark);
+      margin-top: 8px;
+    }
+
+    .status-approved {
+      font-size: 0.78rem;
+      color: #15803d;
+      background: #dcfce7;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .status-pending {
+      font-size: 0.78rem;
+      color: var(--schwep-gold-dark);
+      background: var(--schwep-gold-soft);
+      border: 1px solid #fde047;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .status-failed {
+      font-size: 0.78rem;
+      color: #b91c1c;
+      background: #fee2e2;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .no-more-data {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--schwep-muted);
+      margin-top: 14px;
+      display: none;
+    }
+
+    .empty-msg {
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--schwep-muted);
+      padding: 28px 12px;
+    }
   </style>
 </head>
 <body>
   <div class="app-container">
     <div class="header">
-      <a class="back-btn" onclick="window.location.href='me.html'">❮</a>
+      <button type="button" class="back-btn" onclick="window.location.href='me.html'" aria-label="Back">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
       <span class="header-title">Withdrawal Records</span>
-      <span style="width: 15px;"></span>
+      <span class="header-spacer"></span>
     </div>
 
     <div class="wallet-card">
       <div class="balance-amount" id="userWalletBalance">0.00</div>
       <div class="balance-label">Balance (GHS)</div>
       <div class="action-row">
-        <button class="action-btn btn-withdraw" onclick="window.location.href='withdraw.html'">Withdrawal</button>
+        <button type="button" class="action-btn" onclick="window.location.href='withdraw.html'">Withdrawal</button>
       </div>
     </div>
 
@@ -64,9 +288,13 @@
   <script src="config.js" onerror=""></script>
   <script src="toast.js" onerror=""></script>
   <script>
+    let fetchCounter = 0;
+
     function resolveBaseUrl() {
       if (typeof API_BASE_URL !== 'undefined' && API_BASE_URL) return API_BASE_URL;
-      return (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8080' : 'https://schwep-back-production.up.railway.app';
+      return (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+        ? 'http://localhost:8080'
+        : 'https://schwep-back-production.up.railway.app';
     }
 
     function formatDate(dateInput) {
@@ -77,43 +305,59 @@
     }
 
     async function loadWithdrawalData() {
+      const currentFetchId = ++fetchCounter;
       const token = localStorage.getItem('token') || localStorage.getItem('userToken');
       const baseUrl = resolveBaseUrl();
+      const container = document.getElementById('withdrawal-list');
+      const noMoreEl = document.getElementById('noMoreData');
+
       if (!token) {
-        document.getElementById('withdrawal-list').innerHTML = '<p class="empty-msg">Please log in to view records.</p>';
+        container.innerHTML = '<p class="empty-msg">Please log in to view records.</p>';
         return;
       }
 
+      const headers = {
+        'Authorization': `Bearer ${token}`,
+        'Cache-Control': 'no-cache, no-store, must-revalidate'
+      };
+
       try {
-        const profileRes = await fetch(`${baseUrl}/api/user/profile`, { headers: { 'Authorization': `Bearer ${token}` } });
+        const profileRes = await fetch(`${baseUrl}/api/user/profile?_t=${Date.now()}`, { headers, cache: 'no-store' });
+        if (currentFetchId !== fetchCounter) return;
         if (profileRes.ok) {
           const profileData = await profileRes.json();
-          if (profileData.user?.balance !== undefined) {
-            document.getElementById('userWalletBalance').innerText = parseFloat(profileData.user.balance).toFixed(2);
+          const balanceVal = profileData.user?.balance ?? profileData.data?.balance;
+          if (balanceVal !== undefined && balanceVal !== null) {
+            document.getElementById('userWalletBalance').innerText = parseFloat(balanceVal).toFixed(2);
           }
         }
       } catch (e) {}
 
       try {
-        const res = await fetch(`${baseUrl}/api/withdraw/history`, { headers: { 'Authorization': `Bearer ${token}` } });
+        const res = await fetch(`${baseUrl}/api/withdraw/history?_t=${Date.now()}`, { headers, cache: 'no-store' });
+        if (currentFetchId !== fetchCounter) return;
+
         if (res.ok) {
           const data = await res.json();
-          const list = data.history || data.withdrawals || data.records || [];
-          const container = document.getElementById('withdrawal-list');
+          const list = data.history || data.withdrawals || data.records || (Array.isArray(data) ? data : []);
           container.innerHTML = '';
 
           if (list.length === 0) {
+            noMoreEl.style.display = 'none';
             container.innerHTML = '<p class="empty-msg">No withdrawal records found.</p>';
             return;
           }
 
           list.forEach(item => {
-            const rawStatus = (item.status || 'pending').toLowerCase();
-            let statusClass = 'status-pending', statusText = 'Pending';
+            const rawStatus = String(item.status || 'pending').toLowerCase();
+            let statusClass = 'status-pending';
+            let statusText = 'Pending';
             if (['approved', 'paid', 'success', 'completed'].includes(rawStatus)) {
-              statusClass = 'status-approved'; statusText = 'Paid';
+              statusClass = 'status-approved';
+              statusText = 'Paid';
             } else if (['failed', 'rejected', 'declined', 'cancelled'].includes(rawStatus)) {
-              statusClass = 'status-failed'; statusText = 'Failed';
+              statusClass = 'status-failed';
+              statusText = 'Failed';
             }
 
             const card = document.createElement('div');
@@ -130,16 +374,22 @@
             `;
             container.appendChild(card);
           });
-          document.getElementById('noMoreData').style.display = 'block';
+          noMoreEl.style.display = 'block';
         }
       } catch (err) {
-        document.getElementById('withdrawal-list').innerHTML = '<p class="empty-msg">Failed to load withdrawal records.</p>';
+        if (currentFetchId === fetchCounter) {
+          container.innerHTML = '<p class="empty-msg">Failed to load withdrawal records.</p>';
+        }
       }
     }
 
-    document.addEventListener('DOMContentLoaded', loadWithdrawalData);
+    window.addEventListener('DOMContentLoaded', loadWithdrawalData);
+    window.addEventListener('pageshow', loadWithdrawalData);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        loadWithdrawalData();
+      }
+    });
   </script>
-</style>
-
 </body>
 </html>
