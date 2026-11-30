@@ -552,7 +552,7 @@
           <span class="partner-sub">Team & Referral Center</span>
         </div>
       </div>
-      <button class="team-link-btn" onclick="window.location.href='team-members.html'">
+      <button type="button" class="team-link-btn" onclick="window.location.href='team-members.html'">
         <i class="fa-solid fa-users"></i> My Team
       </button>
     </div>
@@ -563,7 +563,7 @@
         <input type="date" class="date-input" id="startDate">
         <span class="date-sep">-</span>
         <input type="date" class="date-input" id="endDate">
-        <button class="filter-btn" onclick="fetchTeamMetrics()">
+        <button type="button" class="filter-btn" onclick="fetchTeamMetrics()">
           <i class="fa-solid fa-filter"></i> Apply
         </button>
       </div>
@@ -648,13 +648,13 @@
             <div class="share-desc">Share your code or link to earn referral rebates across 3 team levels.</div>
             <div class="code-badge-row">
               <div class="ref-code-display">Code: <span id="displayRefCode">------</span></div>
-              <button class="copy-code-btn" onclick="copyCode()">Copy</button>
+              <button type="button" class="copy-code-btn" onclick="copyCode()">Copy</button>
             </div>
           </div>
 
           <div class="qr-box-side">
             <div class="qr-container" id="qrcode"></div>
-            <button class="save-qr-btn" onclick="saveQRCode()">
+            <button type="button" class="save-qr-btn" onclick="saveQRCode()">
               <i class="fa-solid fa-download"></i> Save QR
             </button>
           </div>
@@ -662,7 +662,7 @@
 
         <div class="link-wrapper">
           <input type="text" id="referralLink" class="invite-input" value="Generating link..." readonly />
-          <button class="copy-btn" onclick="copyLink()">Copy Link</button>
+          <button type="button" class="copy-btn" onclick="copyLink()">Copy Link</button>
         </div>
       </div>
     </div>
@@ -699,6 +699,8 @@
   <script>
     let teamDataCache = null;
     let currentSelectedLevel = 1;
+    let currentRefCode = '';
+    let fetchCounter = 0;
 
     function formatDateToYYYYMMDD(dateObj) {
       const year = dateObj.getFullYear();
@@ -708,81 +710,118 @@
     }
 
     function setupDefaultDateRange(userRegDate) {
+      const startInput = document.getElementById('startDate');
+      const endInput = document.getElementById('endDate');
+      if (!startInput || !endInput) return;
+
       const today = new Date();
-      document.getElementById('endDate').value = formatDateToYYYYMMDD(today);
+      endInput.value = formatDateToYYYYMMDD(today);
 
       if (userRegDate) {
         const regDate = new Date(userRegDate);
         if (!isNaN(regDate.getTime())) {
-          document.getElementById('startDate').value = formatDateToYYYYMMDD(regDate);
+          startInput.value = formatDateToYYYYMMDD(regDate);
           return;
         }
       }
 
       const thirtyDaysAgo = new Date();
       thirtyDaysAgo.setDate(today.getDate() - 30);
-      document.getElementById('startDate').value = formatDateToYYYYMMDD(thirtyDaysAgo);
+      startInput.value = formatDateToYYYYMMDD(thirtyDaysAgo);
+    }
+
+    function getBaseUrl() {
+      return typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : 'https://schwep-back-production.up.railway.app';
+    }
+
+    function getAuthToken() {
+      return localStorage.getItem('token') || localStorage.getItem('userToken');
     }
 
     async function loadUserProfileAndTeam() {
-      let refCode = localStorage.getItem('referral_code') || localStorage.getItem('referralCode');
-      const token = localStorage.getItem('token') || localStorage.getItem('userToken');
-      const baseUrl = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : 'https://schwep-back-production.up.railway.app';
+      const currentFetchId = ++fetchCounter;
+      let refCode = currentRefCode || localStorage.getItem('referral_code') || localStorage.getItem('referralCode');
+      const token = getAuthToken();
+      const baseUrl = getBaseUrl();
+      const startDateVal = document.getElementById('startDate').value;
+      const endDateVal = document.getElementById('endDate').value;
 
       if (refCode) {
         renderQRCodeAndLink(refCode);
       }
 
-      if (token) {
-        Promise.all([
-          fetch(`${baseUrl}/api/user/profile`, {
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`
-            }
-          }).then(res => res.ok ? res.json() : null).catch(() => null),
+      if (teamDataCache) {
+        populateMetrics(teamDataCache);
+      }
 
-          fetch(`${baseUrl}/api/team/report?startDate=${encodeURIComponent(document.getElementById('startDate').value)}&endDate=${encodeURIComponent(document.getElementById('endDate').value)}`, {
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`
-            }
-          }).then(res => res.ok ? res.json() : null).catch(() => null)
-        ]).then(([profileRes, teamRes]) => {
-          if (profileRes) {
-            const user = profileRes.data || profileRes.user || profileRes;
-            refCode = user.referral_code || user.referralCode || user.code;
-            if (refCode) {
-              localStorage.setItem('referral_code', refCode);
-              renderQRCodeAndLink(refCode);
-            }
-          }
+      if (!token) return;
 
-          if (teamRes && teamRes.success !== false) {
-            teamDataCache = teamRes;
-            populateMetrics(teamRes);
+      const headers = {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Authorization': `Bearer ${token}`
+      };
+
+      const teamUrl = `${baseUrl}/api/team/report?startDate=${encodeURIComponent(startDateVal)}&endDate=${encodeURIComponent(endDateVal)}&_t=${Date.now()}`;
+
+      try {
+        const [profileRes, teamRes] = await Promise.all([
+          fetch(`${baseUrl}/api/user/profile?_t=${Date.now()}`, { headers, cache: 'no-store' })
+            .then(res => res.ok ? res.json() : null).catch(() => null),
+          fetch(teamUrl, { headers, cache: 'no-store' })
+            .then(res => res.ok ? res.json() : null).catch(() => null)
+        ]);
+
+        if (currentFetchId !== fetchCounter) return;
+
+        if (profileRes) {
+          const user = profileRes.data || profileRes.user || profileRes;
+          const fetchedCode = user.referral_code || user.referralCode || user.code;
+          if (fetchedCode) {
+            refCode = fetchedCode;
+            currentRefCode = fetchedCode;
+            localStorage.setItem('referral_code', fetchedCode);
+            renderQRCodeAndLink(fetchedCode);
           }
-        });
+          if (user.avatar) {
+            const avatarImg = document.getElementById('userAvatar');
+            if (avatarImg) avatarImg.src = user.avatar;
+          }
+        }
+
+        if (teamRes && teamRes.success !== false) {
+          teamDataCache = teamRes;
+          populateMetrics(teamRes);
+        }
+      } catch (err) {
+        console.warn('Failed to sync partner data:', err);
       }
     }
 
     async function fetchTeamMetrics() {
-      const token = localStorage.getItem('token') || localStorage.getItem('userToken');
+      const currentFetchId = ++fetchCounter;
+      const token = getAuthToken();
       const startDateVal = document.getElementById('startDate').value;
       const endDateVal = document.getElementById('endDate').value;
-      const baseUrl = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : 'https://schwep-back-production.up.railway.app';
+      const baseUrl = getBaseUrl();
 
       if (!startDateVal || !endDateVal) return;
 
       try {
-        const endpointUrl = `${baseUrl}/api/team/report?startDate=${encodeURIComponent(startDateVal)}&endDate=${encodeURIComponent(endDateVal)}`;
+        const endpointUrl = `${baseUrl}/api/team/report?startDate=${encodeURIComponent(startDateVal)}&endDate=${encodeURIComponent(endDateVal)}&_t=${Date.now()}`;
 
         const response = await fetch(endpointUrl, {
+          cache: 'no-store',
           headers: {
             'Content-Type': 'application/json',
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache',
             'Authorization': token ? `Bearer ${token}` : ''
           }
         });
+
+        if (currentFetchId !== fetchCounter) return;
 
         if (response.status === 401 || response.status === 403) {
           localStorage.removeItem('token');
@@ -802,6 +841,8 @@
       } catch (err) {
         console.warn("Team report API endpoint not reachable yet, using empty metrics view.", err);
       }
+
+      if (currentFetchId !== fetchCounter) return;
 
       populateMetrics({
         teamRecharge: 0, firstChargeCount: 0, teamSize: 0,
@@ -861,6 +902,7 @@
     }
 
     function renderQRCodeAndLink(code) {
+      if (!code) return;
       document.getElementById('displayRefCode').innerText = code;
       const baseDomain = window.location.origin + window.location.pathname.replace('invite.html', 'auth.html');
       const fullReferralUrl = `${baseDomain}?ref=${code}`;
@@ -868,7 +910,7 @@
       document.getElementById('referralLink').value = fullReferralUrl;
 
       const qrElem = document.getElementById("qrcode");
-      if (qrElem) {
+      if (qrElem && typeof QRCode !== 'undefined') {
         qrElem.innerHTML = "";
         new QRCode(qrElem, {
           text: fullReferralUrl,
@@ -881,7 +923,7 @@
       }
     }
 
-    window.addEventListener('pageshow', () => {
+    function syncInviteView() {
       try {
         const userData = JSON.parse(localStorage.getItem('userData'));
         if (userData && (userData.createdAt || userData.registeredAt || userData.created_at)) {
@@ -889,11 +931,34 @@
         } else {
           setupDefaultDateRange(null);
         }
-      } catch(e) {
+      } catch (e) {
         setupDefaultDateRange(null);
       }
 
+      const activeTab = document.querySelector(`.level-tab:nth-child(${currentSelectedLevel})`);
+      if (activeTab) {
+        document.querySelectorAll('.level-tab').forEach(tab => tab.classList.remove('active'));
+        activeTab.classList.add('active');
+      }
+
       loadUserProfileAndTeam();
+    }
+
+    document.querySelectorAll('.bottom-nav .nav-item').forEach(link => {
+      link.addEventListener('click', () => {
+        const href = link.getAttribute('href');
+        if (href && window.location.pathname.endsWith(href)) {
+          syncInviteView();
+        }
+      });
+    });
+
+    window.addEventListener('DOMContentLoaded', syncInviteView);
+    window.addEventListener('pageshow', syncInviteView);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncInviteView();
+      }
     });
   </script>
 </body>
