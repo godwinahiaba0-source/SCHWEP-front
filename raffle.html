@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Spin & Win - SCHWEP</title>
 
   <link rel="manifest" href="manifest.json">
@@ -10,6 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SCHWEP">
   <link rel="icon" type="image/jpeg" href="sch12.jpg">
   <link rel="apple-touch-icon" href="sch12.jpg">
 
@@ -39,7 +40,7 @@
     body {
       display: flex;
       justify-content: center;
-      padding-bottom: 86px;
+      padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
     }
 
     .app-container {
@@ -48,7 +49,7 @@
       margin: 0 auto;
       min-height: 100vh;
       background: linear-gradient(180deg, #0f172a 0%, #1e293b 52%, #0f172a 100%);
-      padding: 14px 16px 96px 16px;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 96px 16px;
       display: flex;
       flex-direction: column;
       box-shadow: 0 0 24px rgba(15, 23, 42, 0.16);
@@ -333,7 +334,7 @@
       display: flex;
       justify-content: space-around;
       align-items: center;
-      padding: 8px 0 6px 0;
+      padding: 8px 0 calc(6px + env(safe-area-inset-bottom, 0px)) 0;
       box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
       z-index: 1000;
     }
@@ -361,6 +362,8 @@
   </style>
 </head>
 <body>
+
+  <audio id="raffleBgMusic" src="raffle-bg.mp3" loop preload="auto"></audio>
 
   <div class="app-container">
     <div class="header">
@@ -447,17 +450,38 @@
     ];
 
     const SPIN_HISTORY_KEY = 'schwep_raffle_history_v2';
+    const MUSIC_MUTED_KEY = 'schwep_raffle_music_muted';
     let currentBalance = 0;
     let isSpinning = false;
     let spinHistory = [];
 
-    // Web Audio API Sound Engine
-    const AMBIENT_NOTES = [261.63, 329.63, 392.0, 329.63, 293.66, 349.23, 440.0, 392.0];
-    let soundEnabled = true;
+    // Background Loop + Web Audio SFX Engine
+    const bgMusic = document.getElementById('raffleBgMusic');
+    let soundEnabled = localStorage.getItem(MUSIC_MUTED_KEY) !== 'true';
     let audioCtx = null;
     let tickTimeoutId = null;
-    let ambientTimerId = null;
-    let ambientStep = 0;
+
+    if (bgMusic) {
+      bgMusic.volume = 0.32;
+    }
+
+    function syncSoundButton() {
+      const btn = document.getElementById('soundToggleBtn');
+      if (btn) {
+        btn.textContent = soundEnabled ? '🔊' : '🔇';
+      }
+    }
+
+    function playBackgroundLoop() {
+      if (!bgMusic || !soundEnabled || isSpinning) return;
+      bgMusic.play().catch(() => {});
+    }
+
+    function pauseBackgroundLoop() {
+      if (bgMusic && !bgMusic.paused) {
+        bgMusic.pause();
+      }
+    }
 
     function getAudioCtx(forceCreate = false) {
       if (!soundEnabled && !forceCreate) return null;
@@ -471,50 +495,6 @@
         audioCtx.resume().catch(() => {});
       }
       return audioCtx;
-    }
-
-    function playAmbientPulse() {
-      if (!soundEnabled || isSpinning) return;
-      const ctx = getAudioCtx();
-      if (!ctx || ctx.state !== 'running') return;
-
-      const now = ctx.currentTime;
-      const freq = AMBIENT_NOTES[ambientStep % AMBIENT_NOTES.length];
-      ambientStep += 1;
-
-      const osc = ctx.createOscillator();
-      const filter = ctx.createBiquadFilter();
-      const gain = ctx.createGain();
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now);
-
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(900, now);
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.022, now + 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.52);
-
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc.start(now);
-      osc.stop(now + 0.54);
-    }
-
-    function startAmbientTune() {
-      stopAmbientTune();
-      if (!soundEnabled || isSpinning) return;
-      ambientTimerId = setInterval(playAmbientPulse, 620);
-    }
-
-    function stopAmbientTune() {
-      if (ambientTimerId) {
-        clearInterval(ambientTimerId);
-        ambientTimerId = null;
-      }
     }
 
     function playMuteToggleSound(nowEnabled) {
@@ -589,7 +569,7 @@
 
     function startWheelTickSequence(durationMs = 4350) {
       stopWheelTickSequence();
-      stopAmbientTune();
+      pauseBackgroundLoop();
       if (!soundEnabled) return;
       const startTime = performance.now();
 
@@ -659,7 +639,7 @@
 
     function cleanupAudio() {
       stopWheelTickSequence();
-      stopAmbientTune();
+      pauseBackgroundLoop();
       if (audioCtx && audioCtx.state !== 'closed') {
         audioCtx.close().catch(() => {});
         audioCtx = null;
@@ -668,14 +648,14 @@
 
     document.getElementById('soundToggleBtn').addEventListener('click', () => {
       soundEnabled = !soundEnabled;
-      document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+      localStorage.setItem(MUSIC_MUTED_KEY, String(!soundEnabled));
+      syncSoundButton();
       playMuteToggleSound(soundEnabled);
       if (!soundEnabled) {
         stopWheelTickSequence();
-        stopAmbientTune();
+        pauseBackgroundLoop();
       } else if (!isSpinning) {
-        startAmbientTune();
-        playAmbientPulse();
+        playBackgroundLoop();
       }
     });
 
@@ -683,20 +663,25 @@
       if (!soundEnabled) return;
       const ctx = getAudioCtx();
       if (ctx && ctx.state === 'suspended') {
-        ctx.resume().then(() => {
-          if (!ambientTimerId && !isSpinning) {
-            startAmbientTune();
-            playAmbientPulse();
-          }
-        }).catch(() => {});
-      } else if (!ambientTimerId && !isSpinning) {
-        startAmbientTune();
-        playAmbientPulse();
+        ctx.resume().catch(() => {});
+      }
+      if (!isSpinning) {
+        playBackgroundLoop();
       }
     }
 
-    window.addEventListener('pointerdown', unlockAudioOnFirstGesture, { once: true, passive: true });
-    window.addEventListener('keydown', unlockAudioOnFirstGesture, { once: true, passive: true });
+    ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
+      document.addEventListener(evt, unlockAudioOnFirstGesture, { passive: true });
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        pauseBackgroundLoop();
+      } else if (soundEnabled && !isSpinning) {
+        playBackgroundLoop();
+      }
+    });
+
     window.addEventListener('pagehide', cleanupAudio);
     window.addEventListener('beforeunload', cleanupAudio);
 
@@ -998,7 +983,7 @@
       }
 
       isSpinning = true;
-      stopAmbientTune();
+      pauseBackgroundLoop();
       updateUI();
       document.getElementById('resultBanner').textContent = 'Authorizing spin with server...';
 
@@ -1008,7 +993,7 @@
       } catch (err) {
         isSpinning = false;
         updateUI();
-        startAmbientTune();
+        playBackgroundLoop();
         notify(err.message, 'error');
         document.getElementById('resultBanner').textContent = err.message;
         return;
@@ -1078,11 +1063,12 @@
 
         isSpinning = false;
         updateUI();
-        startAmbientTune();
+        playBackgroundLoop();
       }, 4500);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      syncSoundButton();
       drawWheel();
       loadCachedHistory();
       syncRaffleData();
