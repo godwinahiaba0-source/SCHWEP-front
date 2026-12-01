@@ -363,7 +363,9 @@
 </head>
 <body>
 
-  <audio id="raffleBgMusic" src="raffle-bg.mp3" loop preload="auto"></audio>
+  <audio id="raffleBgMusic" loop preload="auto" playsinline>
+    <source src="raffle-bg.mp3" type="audio/mpeg">
+  </audio>
 
   <div class="app-container">
     <div class="header">
@@ -455,14 +457,36 @@
     let isSpinning = false;
     let spinHistory = [];
 
-    // Background Loop + Web Audio SFX Engine
+    // raffle-bg.mp3 Background Loop + Web Audio SFX / Fallback Engine
     const bgMusic = document.getElementById('raffleBgMusic');
+    const FALLBACK_NOTES = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63, 293.66, 392.0];
     let soundEnabled = localStorage.getItem(MUSIC_MUTED_KEY) !== 'true';
+    let bgMp3Failed = false;
+    let fallbackTimerId = null;
+    let fallbackStep = 0;
     let audioCtx = null;
     let tickTimeoutId = null;
 
     if (bgMusic) {
-      bgMusic.volume = 0.32;
+      bgMusic.src = 'raffle-bg.mp3';
+      bgMusic.loop = true;
+      bgMusic.volume = 0.45;
+      bgMusic.load();
+
+      bgMusic.addEventListener('error', () => {
+        bgMp3Failed = true;
+        if (soundEnabled && !isSpinning && !document.hidden) {
+          startFallbackLoop();
+        }
+      });
+
+      bgMusic.addEventListener('canplaythrough', () => {
+        bgMp3Failed = false;
+        stopFallbackLoop();
+        if (soundEnabled && !isSpinning && !document.hidden) {
+          bgMusic.play().catch(() => {});
+        }
+      });
     }
 
     function syncSoundButton() {
@@ -472,15 +496,68 @@
       }
     }
 
+    function playFallbackPulse() {
+      if (!soundEnabled || isSpinning || document.hidden) return;
+      const ctx = getAudioCtx();
+      if (!ctx || ctx.state !== 'running') return;
+
+      const now = ctx.currentTime;
+      const freq = FALLBACK_NOTES[fallbackStep % FALLBACK_NOTES.length];
+      fallbackStep += 1;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.03, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.36);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.38);
+    }
+
+    function startFallbackLoop() {
+      stopFallbackLoop();
+      if (!soundEnabled || isSpinning || document.hidden) return;
+      playFallbackPulse();
+      fallbackTimerId = setInterval(playFallbackPulse, 440);
+    }
+
+    function stopFallbackLoop() {
+      if (fallbackTimerId) {
+        clearInterval(fallbackTimerId);
+        fallbackTimerId = null;
+      }
+    }
+
     function playBackgroundLoop() {
-      if (!bgMusic || !soundEnabled || isSpinning) return;
-      bgMusic.play().catch(() => {});
+      if (!soundEnabled || isSpinning || document.hidden) return;
+
+      if (bgMusic && !bgMp3Failed) {
+        bgMusic.volume = 0.45;
+        bgMusic.play().then(() => {
+          stopFallbackLoop();
+        }).catch(() => {
+          // If autoplay or source isn't ready yet, keep fallback ready if file fails
+          if (bgMusic.error || bgMusic.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+            bgMp3Failed = true;
+            startFallbackLoop();
+          }
+        });
+      } else {
+        startFallbackLoop();
+      }
     }
 
     function pauseBackgroundLoop() {
       if (bgMusic && !bgMusic.paused) {
         bgMusic.pause();
       }
+      stopFallbackLoop();
     }
 
     function getAudioCtx(forceCreate = false) {
@@ -1073,6 +1150,7 @@
       loadCachedHistory();
       syncRaffleData();
       startSafeAutoSync(syncRaffleData, 20000);
+      playBackgroundLoop();
     });
   </script>
 </body>
