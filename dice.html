@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SCHWEP Dice Roll</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-color: #03261b;
+      color: #ffffff;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 20px 14px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      background-color: #064e3b;
+      background-image:
+        radial-gradient(circle at 50% 42%, rgba(52, 211, 153, 0.24), rgba(6, 78, 59, 0.78) 65%, rgba(2, 44, 34, 0.96) 100%),
+        repeating-radial-gradient(circle at 28px 28px, rgba(167, 243, 208, 0.06) 0, rgba(167, 243, 208, 0.06) 2px, transparent 2px, transparent 14px),
+        repeating-conic-gradient(from 0deg at 28px 28px, rgba(16, 185, 129, 0.08) 0deg 45deg, transparent 45deg 90deg);
+      background-size: 100% 100%, 56px 56px, 56px 56px;
+      box-shadow: 0 0 28px rgba(0, 0, 0, 0.55);
+    }
+
+    /* TOP BAR */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 4px 10px 4px;
+      z-index: 20;
+    }
+
+    .back-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #facc15 0%, #ca8a04 100%);
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 900;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4), inset 0 1px 1px #fef9c3;
+      flex-shrink: 0;
+    }
+
+    .wallet-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(6, 36, 28, 0.88);
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      border-radius: 999px;
+      padding: 4px 12px 4px 6px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .mini-coin {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #fef08a 0%, #eab308 62%, #a16207 100%);
+      color: #713f12;
+      font-size: 0.62rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+
+    .currency-tag {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #facc15;
+      letter-spacing: 0.4px;
+    }
+
+    .wallet-val {
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: #fef9c3;
+      letter-spacing: 0.2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .recharge-pill {
+      background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+      color: #0f172a;
+      border: 1px solid #fef08a;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .gear-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(6, 36, 28, 0.8);
+      border: 1.5px solid rgba(134, 239, 172, 0.45);
+      color: #facc15;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    /* SELECT OPTION */
+    .select-heading {
+      text-align: center;
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #fef9c3;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+      margin-bottom: 14px;
+      z-index: 15;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+      z-index: 15;
+    }
+
+    .option-card {
+      position: relative;
+      background: linear-gradient(180deg, #34d399 0%, #10b981 26%, #059669 78%, #047857 100%);
+      border: 2px solid #a7f3d0;
+      border-radius: 16px;
+      padding: 20px 6px 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 7px 14px rgba(0, 0, 0, 0.42), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .option-card.selected {
+      border-color: #fde047;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.7), 0 8px 16px rgba(0, 0, 0, 0.48), inset 0 2px 4px rgba(255, 255, 255, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .mult-ribbon {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 44px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #86efac 0%, #22c55e 45%, #15803d 100%);
+      border: 2px solid #dcfce7;
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.38);
+      white-space: nowrap;
+    }
+
+    .option-card.selected .mult-ribbon {
+      background: linear-gradient(180deg, #fef08a 0%, #eab308 55%, #ca8a04 100%);
+      border-color: #ffffff;
+      color: #0f172a;
+      text-shadow: none;
+    }
+
+    .option-range {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.15;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .win-pill {
+      background: linear-gradient(180deg, #064e3b 0%, #022c22 100%);
+      border: 1px solid rgba(167, 243, 208, 0.4);
+      border-radius: 999px;
+      padding: 4px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .win-pill-top {
+      font-size: 0.62rem;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: #fef08a;
+      line-height: 1;
+    }
+
+    .win-pill-val {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .win-pill-val .dot-coin {
+      width: 13px;
+      height: 13px;
+      font-size: 0.55rem;
+    }
+
+    /* STAKE ROW */
+    .stake-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      z-index: 15;
+    }
+
+    .stake-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fef9c3;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+    }
+
+    .stake-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(180deg, #064e3b 0%, #022c22 100%);
+      border: 1.5px solid #a7f3d0;
+      border-radius: 10px;
+      padding: 4px 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .stake-select {
+      background: transparent;
+      border: none;
+      color: #fef08a;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      outline: none;
+      padding-right: 4px;
+    }
+
+    .stake-select option {
+      background: #064e3b;
+      color: #ffffff;
+    }
+
+    /* GLASS DOME & PEDESTAL */
+    .dome-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+      height: 205px;
+      margin: 0 auto 6px auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      z-index: 10;
+    }
+
+    .pedestal-glow {
+      position: absolute;
+      bottom: 4px;
+      width: 280px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(74, 222, 128, 0.65) 0%, rgba(16, 185, 129, 0.18) 60%, transparent 78%);
+      filter: blur(4px);
+      z-index: 1;
+    }
+
+    .pedestal-base {
+      position: relative;
+      width: 256px;
+      height: 54px;
+      border-radius: 18px 18px 90px 90px / 10px 10px 34px 34px;
+      background: linear-gradient(90deg, #064e3b 0%, #10b981 26%, #6ee7b7 50%, #10b981 74%, #064e3b 100%);
+      border-top: 2px solid #d1fae5;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55), inset 0 3px 8px rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      margin-top: -12px;
+    }
+
+    .pedestal-brand {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: rgba(209, 250, 229, 0.34);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      user-select: none;
+      margin-top: 6px;
+    }
+
+    .glass-dome {
+      position: relative;
+      width: 244px;
+      height: 158px;
+      border-radius: 122px 122px 24px 24px;
+      background:
+        radial-gradient(ellipse at 32% 18%, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.14) 38%, rgba(167, 243, 208, 0.06) 72%, rgba(52, 211, 153, 0.22) 100%);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      box-shadow:
+        inset 0 12px 24px rgba(255, 255, 255, 0.32),
+        inset 0 -10px 18px rgba(110, 231, 183, 0.28),
+        0 8px 20px rgba(0, 0, 0, 0.42);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 22px;
+      padding-bottom: 18px;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .glass-dome::before {
+      content: "";
+      position: absolute;
+      top: 12px;
+      left: 22px;
+      width: 56px;
+      height: 92px;
+      border-radius: 50%;
+      transform: rotate(-24deg);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.04) 100%);
+      pointer-events: none;
+    }
+
+    .die {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 75%, #cbd5e1 100%);
+      border-radius: 13px;
+      box-shadow:
+        0 7px 14px rgba(0, 0, 0, 0.45),
+        inset 0 2px 3px #ffffff,
+        inset 0 -3px 0 #94a3b8;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 7px;
+      gap: 2px;
+      z-index: 6;
+    }
+
+    .die.rolling {
+      animation: tumbleDie 0.24s infinite alternate ease-in-out;
+    }
+
+    @keyframes tumbleDie {
+      0% { transform: translateY(6px) translateX(-4px) rotate(-18deg) scale(0.96); }
+      50% { transform: translateY(-24px) translateX(5px) rotate(12deg) scale(1.04); }
+      100% { transform: translateY(-42px) translateX(-3px) rotate(26deg) scale(1.02); }
+    }
+
+    .pip {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #0f172a;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.65);
+      align-self: center;
+      justify-self: center;
+      opacity: 0;
+    }
+
+    .pip.red {
+      background: #dc2626;
+      width: 12px;
+      height: 12px;
+    }
+
+    .pip.show {
+      opacity: 1;
+    }
+
+    /* BIG WIN BANNER + FLOATING COINS */
+    .big-win-banner {
+      position: absolute;
+      top: 44px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.65);
+      font-size: 2.3rem;
+      font-weight: 900;
+      line-height: 1;
+      white-space: nowrap;
+      color: #fde047;
+      background: linear-gradient(180deg, #fef9c3 0%, #facc15 48%, #d97706 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 0 #78350f) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.7));
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s cubic-bezier(0.22, 1.2, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .big-win-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1.05);
+    }
+
+    .coin-burst-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 40;
+    }
+
+    .burst-coin {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fef9c3 0%, #facc15 58%, #b45309 100%);
+      border: 2px solid #fef08a;
+      color: #78350f;
+      font-size: 0.58rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45);
+      animation: coinFly var(--dur, 1.1s) cubic-bezier(0.18, 0.85, 0.32, 1) forwards;
+    }
+
+    @keyframes coinFly {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0deg) scale(0.7);
+      }
+      65% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx, 40px), var(--ty, -190px)) rotate(var(--rot, 360deg)) scale(1.05);
+      }
+    }
+
+    /* ROLL BUTTON */
+    .roll-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 8px;
+      z-index: 15;
+    }
+
+    .roll-btn {
+      width: 100%;
+      max-width: 224px;
+      height: 52px;
+      border: 2px solid #bbf7d0;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #4ade80 0%, #22c55e 28%, #16a34a 76%, #15803d 100%);
+      color: #ffffff;
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      box-shadow: 0 6px 0 #064e3b, 0 12px 22px rgba(0, 0, 0, 0.48), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+      transition: transform 0.1s ease;
+    }
+
+    .roll-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #064e3b, 0 6px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .roll-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .hold-auto-btn {
+      margin-top: 6px;
+      background: none;
+      border: none;
+      color: #a7f3d0;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .hold-auto-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .hold-auto-btn.active {
+      color: #facc15;
+    }
+
+    .status-line {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #ecfdf5;
+      min-height: 18px;
+      margin-bottom: 8px;
+      z-index: 15;
+    }
+
+    .status-line.win {
+      color: #fde047;
+    }
+
+    .status-line.lose {
+      color: #fecaca;
+    }
+
+    .status-line.warn {
+      color: #fde68a;
+    }
+
+    /* LAST 10 SERIES */
+    .series-panel {
+      background: linear-gradient(180deg, rgba(6, 48, 37, 0.92) 0%, rgba(2, 34, 26, 0.95) 100%);
+      border: 1.5px solid rgba(110, 231, 183, 0.35);
+      border-radius: 14px;
+      padding: 8px 8px 10px 8px;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5), 0 6px 14px rgba(0, 0, 0, 0.35);
+      z-index: 15;
+    }
+
+    .series-heading {
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #fef9c3;
+      margin-bottom: 8px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .series-row {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+    }
+
+    .series-slot {
+      height: 30px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #065f46 0%, #04392b 100%);
+      border: 1px solid rgba(167, 243, 208, 0.25);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+
+    .series-slot.empty {
+      color: rgba(255, 255, 255, 0.35);
+    }
+
+    .series-slot.hit {
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+      color: #0f172a;
+      border-color: #ffffff;
+    }
+  </style>
+  <script src="config.js"></script>
+</head>
+<body>
+  <div class="coin-burst-layer" id="coinBurstLayer"></div>
+
+  <div class="app-container">
+    <div class="top-bar">
+      <a href="home.html" class="back-circle" aria-label="Back">❮</a>
+
+      <div class="wallet-pill">
+        <span class="mini-coin">GHS</span>
+        <span class="wallet-val" id="balanceDisplay">--</span>
+      </div>
+
+      <div class="top-actions">
+        <a href="recharge.html" class="recharge-pill">Recharge</a>
+        <button type="button" class="gear-btn" id="soundBtn" onclick="toggleSound()" aria-label="Toggle Sound">
+          <i class="fa-solid fa-volume-high" id="soundIcon"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="select-heading">Select Option</div>
+
+    <div class="options-grid" id="optionsGrid">
+      <div class="option-card selected" data-option="low" onclick="selectOption('low')">
+        <span class="mult-ribbon">x2</span>
+        <div class="option-range">2-6</div>
+        <div class="win-pill">
+          <span class="win-pill-top">WIN</span>
+          <span class="win-pill-val"><span class="mini-coin dot-coin">₵</span><span id="winLow">4 GHS</span></span>
+        </div>
+      </div>
+
+      <div class="option-card" data-option="seven" onclick="selectOption('seven')">
+        <span class="mult-ribbon">x3</span>
+        <div class="option-range">7</div>
+        <div class="win-pill">
+          <span class="win-pill-top">WIN</span>
+          <span class="win-pill-val"><span class="mini-coin dot-coin">₵</span><span id="winSeven">6 GHS</span></span>
+        </div>
+      </div>
+
+      <div class="option-card" data-option="high" onclick="selectOption('high')">
+        <span class="mult-ribbon">x2</span>
+        <div class="option-range">8-12</div>
+        <div class="win-pill">
+          <span class="win-pill-top">WIN</span>
+          <span class="win-pill-val"><span class="mini-coin dot-coin">₵</span><span id="winHigh">4 GHS</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stake-bar">
+      <label for="stakeSelect" class="stake-title">Stake</label>
+      <div class="stake-box">
+        <span class="currency-tag">GHS</span>
+        <select id="stakeSelect" class="stake-select" onchange="onStakeChange()" disabled>
+          <option value="1">1</option>
+          <option value="2" selected>2</option>
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="40">40</option>
+          <option value="80">80</option>
+          <option value="160">160</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="dome-wrap">
+      <div class="big-win-banner" id="bigWinBanner">+0 GHS</div>
+      <div class="pedestal-glow"></div>
+      <div class="glass-dome">
+        <div class="die" id="die1"></div>
+        <div class="die" id="die2"></div>
+      </div>
+      <div class="pedestal-base">
+        <span class="pedestal-brand">SCHWEP</span>
+      </div>
+    </div>
+
+    <div class="roll-section">
+      <button type="button" class="roll-btn" id="rollBtn" onclick="rollDice()" disabled>ROLL</button>
+      <button type="button" class="hold-auto-btn" id="autoBtn" onclick="toggleAutoRoll()" disabled>HOLD FOR AUTO: OFF</button>
+    </div>
+
+    <div class="status-line" id="statusLine">Loading wallet...</div>
+
+    <div class="series-panel">
+      <div class="series-heading">Last 10 Series</div>
+      <div class="series-row" id="seriesRow"></div>
+    </div>
+  </div>
+
+  <script>
+    const OPTIONS = {
+      low: { label: '2-6', multiplier: 2, check: (sum) => sum >= 2 && sum <= 6 },
+      seven: { label: '7', multiplier: 3, check: (sum) => sum === 7 },
+      high: { label: '8-12', multiplier: 2, check: (sum) => sum >= 8 && sum <= 12 }
+    };
+
+    const PIP_MAP = {
+      1: [4],
+      2: [2, 6],
+      3: [2, 4, 6],
+      4: [0, 2, 6, 8],
+      5: [0, 2, 4, 6, 8],
+      6: [0, 2, 3, 5, 6, 8]
+    };
+
+    let selectedOption = 'low';
+    let stakeAmount = 2;
+    let currentBalance = null;
+    let isAuthenticated = false;
+    let isRolling = false;
+    let autoRollEnabled = false;
+    let autoTimer = null;
+    let soundOn = true;
+    let audioCtx = null;
+    let seriesHistory = [];
+
+    const balanceEl = document.getElementById('balanceDisplay');
+    const stakeSelectEl = document.getElementById('stakeSelect');
+    const rollBtnEl = document.getElementById('rollBtn');
+    const autoBtnEl = document.getElementById('autoBtn');
+    const statusEl = document.getElementById('statusLine');
+    const soundIconEl = document.getElementById('soundIcon');
+
+    function resolveBaseUrl() {
+      if (typeof API_BASE_URL !== 'undefined' && API_BASE_URL) {
+        return API_BASE_URL.startsWith('http') ? API_BASE_URL : 'https://' + API_BASE_URL;
+      }
+      const hostname = window.location.hostname;
+      if (hostname === 'localhost' || hostname === '127.0.0.1') {
+        return 'http://localhost:8080';
+      }
+      return 'https://schwep-back-production.up.railway.app';
+    }
+
+    function getAuthToken() {
+      return (
+        localStorage.getItem('token') ||
+        localStorage.getItem('userToken') ||
+        localStorage.getItem('authToken') ||
+        sessionStorage.getItem('token') ||
+        ''
+      );
+    }
+
+    function getAuthHeaders() {
+      const token = getAuthToken();
+      return {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
+      };
+    }
+
+    function getAudioCtx() {
+      if (!soundOn) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.08, type = 'triangle', gainPeak = 0.08, delay = 0) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const t = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(gainPeak, t + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + duration + 0.01);
+    }
+
+    function playWinBurstSound() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+        playTone(n, 0.16, 'triangle', 0.12, i * 0.07);
+      });
+    }
+
+    function playLoseSound() {
+      playTone(240, 0.22, 'sawtooth', 0.07, 0);
+      playTone(145, 0.24, 'sawtooth', 0.06, 0.08);
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      if (soundIconEl) {
+        soundIconEl.className = soundOn ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+      }
+      if (soundOn) {
+        playTone(640, 0.06, 'sine', 0.06);
+      }
+    }
+
+    function renderDieFaces(el, value) {
+      if (!el) return;
+      const active = PIP_MAP[value] || PIP_MAP[1];
+      el.innerHTML = Array.from({ length: 9 }, (_, idx) => {
+        const shown = active.includes(idx) ? ' show' : '';
+        const red = (value === 1 && idx === 4) ? ' red' : '';
+        return `<span class="pip${shown}${red}"></span>`;
+      }).join('');
+    }
+
+    function updateBalanceUI() {
+      balanceEl.textContent =
+        typeof currentBalance === 'number' && Number.isFinite(currentBalance)
+          ? Number(currentBalance).toFixed(2)
+          : '--';
+    }
+
+    function updateWinCards() {
+      stakeAmount = Number(stakeSelectEl.value) || 2;
+      document.getElementById('winLow').textContent = `${(stakeAmount * 2).toFixed(0)} GHS`;
+      document.getElementById('winSeven').textContent = `${(stakeAmount * 3).toFixed(0)} GHS`;
+      document.getElementById('winHigh').textContent = `${(stakeAmount * 2).toFixed(0)} GHS`;
+    }
+
+    function setControlsLock(locked) {
+      isRolling = locked;
+      const disabled = locked || !isAuthenticated;
+      rollBtnEl.disabled = disabled;
+      autoBtnEl.disabled = disabled;
+      stakeSelectEl.disabled = disabled;
+    }
+
+    function setStatus(text, type = '') {
+      statusEl.textContent = text;
+      statusEl.className = `status-line ${type}`.trim();
+    }
+
+    function stopAutoRoll() {
+      autoRollEnabled = false;
+      if (autoTimer) {
+        clearTimeout(autoTimer);
+        autoTimer = null;
+      }
+      autoBtnEl.textContent = 'HOLD FOR AUTO: OFF';
+      autoBtnEl.classList.remove('active');
+    }
+
+    function selectOption(key) {
+      if (isRolling || !OPTIONS[key]) return;
+      selectedOption = key;
+      document.querySelectorAll('.option-card').forEach((card) => {
+        card.classList.toggle('selected', card.dataset.option === key);
+      });
+      playTone(620, 0.05, 'sine', 0.05);
+      renderSeries();
+    }
+
+    function onStakeChange() {
+      updateWinCards();
+      playTone(540, 0.05, 'sine', 0.05);
+    }
+
+    function renderSeries() {
+      const row = document.getElementById('seriesRow');
+      const opt = OPTIONS[selectedOption];
+      row.innerHTML = Array.from({ length: 10 }, (_, i) => {
+        const val = seriesHistory[i];
+        if (val === undefined || val === null) {
+          return `<div class="series-slot empty">_</div>`;
+        }
+        const hit = opt && opt.check(val) ? ' hit' : '';
+        return `<div class="series-slot${hit}">${val}</div>`;
+      }).join('');
+    }
+
+    function spawnCoinBurst() {
+      const layer = document.getElementById('coinBurstLayer');
+      if (!layer) return;
+      const total = 22;
+      for (let i = 0; i < total; i++) {
+        const coin = document.createElement('div');
+        coin.className = 'burst-coin';
+        coin.textContent = 'GHS';
+        const startX = window.innerWidth * (0.3 + Math.random() * 0.4);
+        const startY = window.innerHeight * (0.48 + Math.random() * 0.14);
+        const tx = ((Math.random() - 0.5) * 260).toFixed(0) + 'px';
+        const ty = (-140 - Math.random() * 240).toFixed(0) + 'px';
+        const rot = ((Math.random() > 0.5 ? 1 : -1) * (320 + Math.random() * 420)).toFixed(0) + 'deg';
+        const dur = (0.85 + Math.random() * 0.55).toFixed(2) + 's';
+
+        coin.style.left = startX + 'px';
+        coin.style.top = startY + 'px';
+        coin.style.setProperty('--tx', tx);
+        coin.style.setProperty('--ty', ty);
+        coin.style.setProperty('--rot', rot);
+        coin.style.setProperty('--dur', dur);
+
+        layer.appendChild(coin);
+        setTimeout(() => coin.remove(), 1500);
+      }
+    }
+
+    function showBigWin(amount) {
+      const banner = document.getElementById('bigWinBanner');
+      banner.textContent = `+${Number(amount).toFixed(0)} GHS`;
+      banner.classList.add('show');
+      spawnCoinBurst();
+      playWinBurstSound();
+      setTimeout(() => banner.classList.remove('show'), 1650);
+    }
+
+    function toggleAutoRoll() {
+      if (!isAuthenticated || isRolling) return;
+      if (autoRollEnabled) {
+        stopAutoRoll();
+        setStatus('Auto roll stopped.');
+        return;
+      }
+      autoRollEnabled = true;
+      autoBtnEl.textContent = 'HOLD FOR AUTO: ON';
+      autoBtnEl.classList.add('active');
+      rollDice();
+    }
+
+    function extractBalanceFromProfile(payload) {
+      const target = payload?.user || payload?.data || payload?.profile || payload;
+      const candidate =
+        target?.balance ??
+        target?.wallet_balance ??
+        target?.walletBalance ??
+        target?.wallet?.balance ??
+        payload?.balance ??
+        payload?.wallet_balance;
+      const parsed = Number(candidate);
+      return Number.isFinite(parsed) ? Number(parsed.toFixed(2)) : null;
+    }
+
+    async function loadUserWalletAndHistory() {
+      if (!getAuthToken()) {
+        isAuthenticated = false;
+        stopAutoRoll();
+        setControlsLock(false);
+        updateBalanceUI();
+        setStatus('Please log in to play Dice Roll with your wallet.', 'warn');
+        return;
+      }
+
+      const baseUrl = resolveBaseUrl();
+      const headers = getAuthHeaders();
+      const profileEndpoints = [
+        `${baseUrl}/api/game/dice/wallet`,
+        `${baseUrl}/api/user/profile`,
+        `${baseUrl}/api/auth/me`,
+        `${baseUrl}/api/wallet`
+      ];
+
+      let lastError = 'Unable to verify wallet session. Please log in again.';
+
+      for (const endpoint of profileEndpoints) {
+        try {
+          const res = await fetch(endpoint, { method: 'GET', headers });
+          if (res.status === 401 || res.status === 403) {
+            isAuthenticated = false;
+            stopAutoRoll();
+            setControlsLock(false);
+            updateBalanceUI();
+            setStatus('Session expired. Please log in again.', 'warn');
+            return;
+          }
+          if (res.ok) {
+            const data = await res.json();
+            const fetchedBalance = extractBalanceFromProfile(data);
+            if (fetchedBalance !== null) {
+              currentBalance = fetchedBalance;
+              isAuthenticated = true;
+              break;
+            }
+            if (data?.message) {
+              lastError = data.message;
+            }
+          } else {
+            const errData = await res.json().catch(() => null);
+            lastError = errData?.message || `Wallet check failed (${res.status}).`;
+          }
+        } catch (_) {
+          lastError = `Cannot reach backend (${baseUrl}).`;
+        }
+      }
+
+      if (!isAuthenticated) {
+        stopAutoRoll();
+        setControlsLock(false);
+        updateBalanceUI();
+        setStatus(lastError, 'warn');
+        return;
+      }
+
+      try {
+        const histRes = await fetch(`${baseUrl}/api/game/dice/history`, { method: 'GET', headers });
+        if (histRes.ok) {
+          const histData = await histRes.json();
+          const rawList = Array.isArray(histData.history)
+            ? histData.history
+            : Array.isArray(histData.sums)
+              ? histData.sums
+              : [];
+          seriesHistory = rawList
+            .map((item) => (typeof item === 'number' ? item : Number(item?.sum ?? item?.total)))
+            .filter((n) => Number.isInteger(n) && n >= 2 && n <= 12)
+            .slice(0, 10);
+          renderSeries();
+        }
+      } catch (_) {
+        // Keep empty slots until rounds are played
+      }
+
+      setControlsLock(false);
+      updateBalanceUI();
+      setStatus('Choose 2-6, 7, or 8-12 and tap ROLL.');
+    }
+
+    async function rollDice() {
+      if (isRolling || !isAuthenticated) return;
+
+      stakeAmount = Number(stakeSelectEl.value) || 2;
+      if (stakeAmount <= 0 || Number.isNaN(stakeAmount)) {
+        stopAutoRoll();
+        setStatus('Select a valid stake amount.', 'warn');
+        return;
+      }
+
+      if (typeof currentBalance === 'number' && stakeAmount > currentBalance) {
+        stopAutoRoll();
+        setStatus(`Insufficient balance for ${stakeAmount} GHS stake.`, 'warn');
+        return;
+      }
+
+      const baseUrl = resolveBaseUrl();
+      setControlsLock(true);
+      setStatus(`Placing ${stakeAmount} GHS on ${OPTIONS[selectedOption].label}...`);
+
+      const die1El = document.getElementById('die1');
+      const die2El = document.getElementById('die2');
+      die1El.classList.add('rolling');
+      die2El.classList.add('rolling');
+
+      const ticker = setInterval(() => {
+        renderDieFaces(die1El, Math.floor(Math.random() * 6) + 1);
+        renderDieFaces(die2El, Math.floor(Math.random() * 6) + 1);
+        playTone(680 + Math.random() * 240, 0.035, 'sine', 0.045);
+      }, 95);
+
+      try {
+        const [res] = await Promise.all([
+          fetch(`${baseUrl}/api/game/dice`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ option: selectedOption, stake: stakeAmount })
+          }),
+          new Promise((resolve) => setTimeout(resolve, 1150))
+        ]);
+
+        const data = await res.json().catch(() => null);
+        clearInterval(ticker);
+        die1El.classList.remove('rolling');
+        die2El.classList.remove('rolling');
+
+        if (!res.ok || !data || !data.success) {
+          if (res.status === 401 || res.status === 403) {
+            isAuthenticated = false;
+          }
+          stopAutoRoll();
+          setStatus(data?.message || 'Could not process dice roll.', 'warn');
+          setControlsLock(false);
+          return;
+        }
+
+        const d1 = Number(data.die1);
+        const d2 = Number(data.die2);
+        const sum = Number.isFinite(Number(data.sum)) ? Number(data.sum) : d1 + d2;
+        const payout = Number(data.payout || 0);
+        const serverBalance = Number(data.balance);
+
+        if (d1 >= 1 && d1 <= 6) renderDieFaces(die1El, d1);
+        if (d2 >= 1 && d2 <= 6) renderDieFaces(die2El, d2);
+
+        if (Number.isFinite(serverBalance)) {
+          currentBalance = Number(serverBalance.toFixed(2));
+          updateBalanceUI();
+        }
+
+        if (Number.isInteger(sum) && sum >= 2 && sum <= 12) {
+          seriesHistory.unshift(sum);
+          seriesHistory = seriesHistory.slice(0, 10);
+          renderSeries();
+        }
+
+        const optLabel = OPTIONS[selectedOption].label;
+        if (data.won) {
+          showBigWin(payout);
+          setStatus(`Rolled ${d1} + ${d2} = ${sum} • Won +${payout.toFixed(2)} GHS on ${optLabel}!`, 'win');
+        } else {
+          playLoseSound();
+          setStatus(`Rolled ${d1} + ${d2} = ${sum} • Lost ${stakeAmount.toFixed(2)} GHS on ${optLabel}.`, 'lose');
+        }
+
+        setControlsLock(false);
+
+        if (autoRollEnabled) {
+          if (typeof currentBalance === 'number' && currentBalance < stakeAmount) {
+            stopAutoRoll();
+            setStatus('Auto roll stopped: balance too low for next stake.', 'warn');
+            return;
+          }
+          autoTimer = setTimeout(() => {
+            if (autoRollEnabled && !isRolling) rollDice();
+          }, 1250);
+        }
+      } catch (_) {
+        clearInterval(ticker);
+        die1El.classList.remove('rolling');
+        die2El.classList.remove('rolling');
+        stopAutoRoll();
+        setStatus('Network error while contacting server.', 'warn');
+        setControlsLock(false);
+      }
+    }
+
+    window.addEventListener('pagehide', stopAutoRoll);
+    window.addEventListener('beforeunload', stopAutoRoll);
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderDieFaces(document.getElementById('die1'), 2);
+      renderDieFaces(document.getElementById('die2'), 5);
+      updateBalanceUI();
+      updateWinCards();
+      renderSeries();
+      loadUserWalletAndHistory();
+    });
+  </script>
+</body>
+</html>

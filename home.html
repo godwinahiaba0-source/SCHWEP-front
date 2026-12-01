@@ -177,7 +177,7 @@
       100% { transform: translateX(-100%); }
     }
 
-    /* 2 X 3 GRID BUTTONS */
+    /* ACTION GRID BUTTONS */
     .action-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -201,6 +201,10 @@
       box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
       text-decoration: none;
       transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .grid-btn.span-full {
+      grid-column: 1 / -1;
     }
 
     .grid-btn:active {
@@ -231,6 +235,11 @@
 
     .btn-profit {
       background: linear-gradient(90deg, #0d9488, #0f766e);
+    }
+
+    .btn-dice {
+      background: linear-gradient(90deg, #059669, #047857);
+      border: 1px solid #a7f3d0;
     }
 
     /* UNIQUE SCHWEP FEATURE CARDS */
@@ -577,7 +586,7 @@
       </div>
     </div>
 
-    <!-- 2 X 3 GRID -->
+    <!-- ACTION GRID -->
     <div class="action-grid">
       <a href="recharge.html" class="grid-btn btn-recharge">Recharge</a>
       <a href="withdraw.html" class="grid-btn btn-withdraw">Withdrawal</a>
@@ -585,6 +594,10 @@
       <a href="raffle.html" class="grid-btn btn-fund">Lucky Wheel</a>
       <a href="spar.html" class="grid-btn btn-redblack">Red / Black</a>
       <a href="bonus.html" class="grid-btn btn-profit">Gift Code</a>
+      <a href="dice.html" class="grid-btn btn-dice span-full">
+        <i class="fa-solid fa-dice"></i>
+        <span>Dice Roll</span>
+      </a>
     </div>
 
     <!-- FEATURE CARDS -->
