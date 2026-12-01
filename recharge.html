@@ -1026,9 +1026,9 @@
 
           if (data.newBalance !== undefined) {
             localStorage.setItem('userBalance', data.newBalance);
-            showToast(`Deposit confirmed! New Balance: GH₵ ${parseFloat(data.newBalance).toFixed(2)}`, 'success');
+            showToast(`Recharge submitted! New Balance: GH₵ ${parseFloat(data.newBalance).toFixed(2)}`, 'success');
           } else {
-            showToast(`Your ${channelName} deposit of GH₵ ${amount.toFixed(2)} has been submitted!`, 'success');
+            showToast(`Your ${channelName} recharge of GH₵ ${amount.toFixed(2)} has been submitted!`, 'success');
           }
         } else {
           const errData = await response.json().catch(() => ({}));
