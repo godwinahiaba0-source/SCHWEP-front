@@ -571,7 +571,8 @@
       'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'
     ];
 
-    let currentUserAvatar = null;
+    const DEFAULT_AVATAR = AVATAR_OPTIONS[0];
+    let currentUserAvatar = DEFAULT_AVATAR;
     let cachedProfile = null;
     let cachedSummary = null;
     let fetchCounter = 0;
@@ -588,16 +589,16 @@
     }
 
     function applyAvatarToDom(avatarUrl) {
-      currentUserAvatar = avatarUrl || null;
-      const avatarEl = document.getElementById('display-avatar');
-      if (!avatarEl) return;
+      const cleanUrl = (typeof avatarUrl === 'string' && avatarUrl.trim())
+        ? avatarUrl.trim()
+        : DEFAULT_AVATAR;
 
-      if (currentUserAvatar) {
-        avatarEl.src = currentUserAvatar;
-      } else {
-        avatarEl.removeAttribute('src');
+      currentUserAvatar = cleanUrl;
+      const avatarEl = document.getElementById('display-avatar');
+      if (avatarEl) {
+        avatarEl.src = cleanUrl;
       }
-      buildAvatarGrid(currentUserAvatar);
+      buildAvatarGrid(cleanUrl);
     }
 
     function renderProfileData(p) {
@@ -609,9 +610,8 @@
         phoneEl.textContent = String(identifier);
       }
 
-      if (Object.prototype.hasOwnProperty.call(p, 'avatar')) {
-        applyAvatarToDom(p.avatar);
-      }
+      const savedAvatar = p.avatar ?? p.avatar_url ?? null;
+      applyAvatarToDom(savedAvatar);
 
       const vipEl = document.getElementById('display-vip');
       const liveVipLevel = p.vipLevel ?? p.vip_level;
