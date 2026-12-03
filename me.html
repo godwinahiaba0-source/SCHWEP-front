@@ -571,7 +571,7 @@
       'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'
     ];
 
-    let currentUserAvatar = 'sch12.jpg';
+    let currentUserAvatar = null;
     let cachedProfile = null;
     let cachedSummary = null;
     let fetchCounter = 0;
@@ -587,6 +587,19 @@
       return localStorage.getItem('userToken') || localStorage.getItem('token');
     }
 
+    function applyAvatarToDom(avatarUrl) {
+      currentUserAvatar = avatarUrl || null;
+      const avatarEl = document.getElementById('display-avatar');
+      if (!avatarEl) return;
+
+      if (currentUserAvatar) {
+        avatarEl.src = currentUserAvatar;
+      } else {
+        avatarEl.removeAttribute('src');
+      }
+      buildAvatarGrid(currentUserAvatar);
+    }
+
     function renderProfileData(p) {
       if (!p || typeof p !== 'object') return;
 
@@ -596,11 +609,8 @@
         phoneEl.textContent = String(identifier);
       }
 
-      const avatarEl = document.getElementById('display-avatar');
-      if (avatarEl && p.avatar) {
-        currentUserAvatar = p.avatar;
-        avatarEl.src = p.avatar;
-        buildAvatarGrid(currentUserAvatar);
+      if (Object.prototype.hasOwnProperty.call(p, 'avatar')) {
+        applyAvatarToDom(p.avatar);
       }
 
       const vipEl = document.getElementById('display-vip');
@@ -651,7 +661,10 @@
     async function selectNewAvatar(avatarSrc) {
       const token = getAuthToken();
       const baseUrl = getBaseUrl();
-      if (!token) return;
+      if (!token) {
+        window.location.href = 'login.html';
+        return;
+      }
 
       try {
         const res = await fetch(`${baseUrl}/api/user/update-avatar`, {
@@ -664,21 +677,28 @@
         });
 
         const data = await res.json();
-        if (res.ok && data.success) {
-          currentUserAvatar = data.avatar || avatarSrc;
-          if (cachedProfile) {
-            cachedProfile.avatar = currentUserAvatar;
+        if (!res.ok || !data.success) {
+          if (typeof showToast === 'function') {
+            showToast(data.message || 'Failed to save avatar.', 'error');
           }
-          const avatarEl = document.getElementById('display-avatar');
-          if (avatarEl) avatarEl.src = currentUserAvatar;
-          closeAvatarModal();
-          buildAvatarGrid(currentUserAvatar);
-          if (typeof showToast === 'function' && data.message) {
-            showToast(data.message, 'success');
-          }
+          return;
+        }
+
+        const savedAvatar = data.avatar;
+        if (cachedProfile) {
+          cachedProfile.avatar = savedAvatar;
+        }
+        applyAvatarToDom(savedAvatar);
+        closeAvatarModal();
+
+        if (typeof showToast === 'function') {
+          showToast(data.message || 'Avatar updated.', 'success');
         }
       } catch (err) {
         console.error('Error updating avatar:', err);
+        if (typeof showToast === 'function') {
+          showToast('Network error updating avatar.', 'error');
+        }
       }
     }
 
