@@ -439,17 +439,17 @@
 
     // Must stay aligned with PRIZES in spinController.js
     const RAFFLE_PRIZES = [
-  { label: '0.50 GHS', amount: 0.5, weight: 8 },
-  { label: '1.00 GHS', amount: 1, weight: 6 },
-  { label: '3.00 GHS', amount: 3, weight: 5 },
-  { label: '5.00 GHS', amount: 5, weight: 3 },
-  { label: '10.00 GHS', amount: 10, weight: 2 },
-  { label: '15.00 GHS', amount: 15, weight: 1 },
-  { label: '50.00 GHS', amount: 50, weight: 0.5 },
-  { label: '250.00 GHS', amount: 250, weight: 0.3 },
-  { label: '1,000.00 GHS', amount: 1000, weight: 0.2 },
-  { label: '0.00 GHS', amount: 0, weight: 70 }
-];
+      { label: '0.50 GHS', amount: 0.5, weight: 8 },
+      { label: '1.00 GHS', amount: 1, weight: 6 },
+      { label: '3.00 GHS', amount: 3, weight: 5 },
+      { label: '5.00 GHS', amount: 5, weight: 3 },
+      { label: '10.00 GHS', amount: 10, weight: 2 },
+      { label: '15.00 GHS', amount: 15, weight: 1 },
+      { label: '50.00 GHS', amount: 50, weight: 0.5 },
+      { label: '250.00 GHS', amount: 250, weight: 0.3 },
+      { label: '1,000.00 GHS', amount: 1000, weight: 0.2 },
+      { label: '0.00 GHS', amount: 0, weight: 70 }
+    ];
 
     const SPIN_HISTORY_KEY = 'schwep_raffle_history_v2';
     const MUSIC_MUTED_KEY = 'schwep_raffle_music_muted';
@@ -542,7 +542,6 @@
         bgMusic.play().then(() => {
           stopFallbackLoop();
         }).catch(() => {
-          // If autoplay or source isn't ready yet, keep fallback ready if file fails
           if (bgMusic.error || bgMusic.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
             bgMp3Failed = true;
             startFallbackLoop();
@@ -801,7 +800,7 @@
     function findPrizeIndexByAmount(amount) {
       const numeric = Number(amount);
       if (Number.isNaN(numeric)) return -1;
-      return PRIZES.findIndex(p => Math.abs(p.amount - numeric) < 0.001);
+      return RAFFLE_PRIZES.findIndex(p => Math.abs(p.amount - numeric) < 0.001);
     }
 
     function drawWheel() {
@@ -811,11 +810,11 @@
       const size = canvas.width;
       const center = size / 2;
       const radius = center - 2;
-      const sliceAngle = (2 * Math.PI) / PRIZES.length;
+      const sliceAngle = (2 * Math.PI) / RAFFLE_PRIZES.length;
 
       ctx.clearRect(0, 0, size, size);
 
-      PRIZES.forEach((prize, index) => {
+      RAFFLE_PRIZES.forEach((prize, index) => {
         const startAngle = index * sliceAngle - Math.PI / 2;
         const endAngle = startAngle + sliceAngle;
         const isGold = index % 2 === 0;
@@ -1078,11 +1077,11 @@
 
       const finalPrizeAmount = Number(spinResult.rewardAmount) || 0;
       const matchedIdx = findPrizeIndexByAmount(finalPrizeAmount);
-      const winningIndex = matchedIdx >= 0 ? matchedIdx : PRIZES.length - 1;
-      const finalPrizeLabel = spinResult.rewardLabel || PRIZES[winningIndex].label;
+      const winningIndex = matchedIdx >= 0 ? matchedIdx : RAFFLE_PRIZES.length - 1;
+      const finalPrizeLabel = spinResult.rewardLabel || RAFFLE_PRIZES[winningIndex].label;
 
       const canvas = document.getElementById('wheelCanvas');
-      const sliceDeg = 360 / PRIZES.length;
+      const sliceDeg = 360 / RAFFLE_PRIZES.length;
       const sliceCenterDeg = winningIndex * sliceDeg + sliceDeg / 2;
       const stopAngleMod = (((360 - sliceCenterDeg) % 360) + 360) % 360;
       const targetDeg = 6 * 360 + stopAngleMod;
