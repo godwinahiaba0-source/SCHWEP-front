@@ -437,18 +437,18 @@
   <script>
     const SPIN_COST = 5.0;
 
-    // Exact prizes and winning probabilities (total = 100%) - aligned with backend
+    // Exact prizes and winning probabilities from table (total = 100%)
     const RAFFLE_PRIZES = [
-      { label: '0.50 GHS', amount: 0.5, weight: 4 },
-      { label: '1.00 GHS', amount: 1, weight: 8 },
-      { label: '3.00 GHS', amount: 3, weight: 30 },
-      { label: '5.00 GHS', amount: 5, weight: 35 },
-      { label: '10.00 GHS', amount: 10, weight: 3 },
-      { label: '15.00 GHS', amount: 15, weight: 2 },
-      { label: '50.00 GHS', amount: 50, weight: 3 },
-      { label: '250.00 GHS', amount: 250, weight: 0.0 },
-      { label: '1,000.00 GHS', amount: 1000, weight: 0.0 },
-      { label: '0.00 GHS', amount: 0, weight: 15 }
+      { label: '0.00 GHS', amount: 0, weight: 12.5 },
+      { label: '0.50 GHS', amount: 0.5, weight: 12.5 },
+      { label: '1.00 GHS', amount: 1, weight: 12.5 },
+      { label: '3.00 GHS', amount: 3, weight: 12.5 },
+      { label: '5.00 GHS', amount: 5, weight: 12.5 },
+      { label: '10.00 GHS', amount: 10, weight: 12.5 },
+      { label: '15.00 GHS', amount: 15, weight: 12.5 },
+      { label: '50.00 GHS', amount: 50, weight: 12.5 },
+      { label: '250.00 GHS', amount: 250, weight: 0 },
+      { label: '1,000.00 GHS', amount: 1000, weight: 0 }
     ];
 
     const SPIN_HISTORY_KEY = 'schwep_raffle_history_v2';
@@ -1077,7 +1077,7 @@
 
       const finalPrizeAmount = Number(spinResult.rewardAmount) || 0;
       const matchedIdx = findPrizeIndexByAmount(finalPrizeAmount);
-      const winningIndex = matchedIdx >= 0 ? matchedIdx : RAFFLE_PRIZES.length - 1;
+      const winningIndex = matchedIdx >= 0 ? matchedIdx : 0;
       const finalPrizeLabel = spinResult.rewardLabel || RAFFLE_PRIZES[winningIndex].label;
 
       const canvas = document.getElementById('wheelCanvas');
